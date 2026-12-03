@@ -1,0 +1,5 @@
+1. Bottom UI panels: Small text (e.g., "m19") is hard to read. Fix: Increase font size.
+2. Bottom UI panels: Text vanishes during squint test. Fix: Use bolder fonts or higher contrast colors.
+3. Center UI box: "Reset Space" text is too small. Fix: Increase font size.
+4. Center UI box: "Reset Space" text is misaligned with the white box. Fix: Align text and box to the same baseline.
+5. Bottom UI panels: Unit cards are too crowded. Fix: Increase horizontal spacing between cards.

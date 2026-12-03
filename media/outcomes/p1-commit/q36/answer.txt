@@ -1,0 +1,5 @@
+implement audio system with dynamic mixing and spatialization
+
+- add audio.c/h and mixer.c/h for sound playback and mixing
+- update build.sh to include SDL audio and ALSA/PulseAudio libs
+- integrate audio into main loop, HUD, and test screens

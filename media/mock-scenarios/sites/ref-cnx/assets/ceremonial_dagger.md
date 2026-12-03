@@ -1,1 +1,0 @@
-A ceremonial bronze dagger with an ochre-dyed wooden hilt featuring intricate carved motifs. The blade is leaf-shaped and slightly curved, tapering to a sharp point. Gold inlays trace the centerline of the blade. The hilt ends with decorative terminals. The bronze body has developed a warm golden-brown surface patina over centuries of burial.

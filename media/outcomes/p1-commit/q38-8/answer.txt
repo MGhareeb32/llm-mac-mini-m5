@@ -1,0 +1,6 @@
+Add spatial audio system with SDL3 mixer and UI tracking
+
+- Implement cue scheduling, spatial binning, and procedural reverb in audio.c
+- Add SDL3-based mixer for WAV loading, voice management, and audio recording
+- Integrate audio HUD logging and track UI hover state for interaction sounds
+- Enable SDL audio backend and update build scripts with required system dependencies

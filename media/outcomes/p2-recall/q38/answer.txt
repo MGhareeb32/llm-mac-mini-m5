@@ -1,0 +1,241 @@
+Based on the provided git log and diffs, here are the commits that touch audio, the mixer, or test screens:
+
+1.  **Hash:** `9e81e3f0c5c416fd954aa0ec03874b1572faebd7`
+    **Subject:** Individual duels; melee / ranged / mounted everywhere; three deployment presets; accept test screens
+    **Files Changed:**
+    *   `.progress/20261129-014332.webp`
+    *   `.progress/20261129-024125.webp`
+    *   `.progress/20261129-024351.webp`
+    *   `.progress/20261129-024837.webp`
+    *   `.progress/20261129-025221.webp`
+    *   `.progress/20261129-025929.webp`
+    *   `.progress/20261129-034123.webp`
+    *   `src/audio/audio.c`
+    *   `src/console/console_def.h`
+    *   `src/console/element_hud.c`
+    *   `src/console/examples_hud.c`
+    *   `src/deployment/deployment.c`
+    *   `src/deployment/deployment.h`
+    *   `src/deployment/deployment_hud.c`
+    *   `src/deployment/deployment_render.c`
+    *   `src/deployment/deployment_render_test_unit.c`
+    *   `src/deployment/deployment_test_unit.c`
+    *   `src/device/main.c`
+    *   `src/game/settings_def.h`
+    *   `src/game/state.c`
+    *   `src/game/state.h`
+    *   `src/game/world.c`
+    *   `src/game/world.h`
+    *   `src/game/world_test_unit.c`
+    *   `src/gore/gore_def.h`
+    *   `src/gore/gore_test_unit.c`
+    *   `src/hitcircle/hitcircle.c`
+    *   `src/hitcircle/hitcircle.h`
+    *   `src/mission/mission.c`
+    *   `src/mission/mission.h`
+    *   `src/mission/missions_def.h`
+    *   `src/rendering/debug_render.c`
+    *   `src/rendering/frame.h`
+    *   `src/rendering/hud.h`
+    *   `src/rendering/render.c`
+    *   `src/rendering/render_gpu.h`
+    *   `src/rendering/render_meshes.c`
+    *   `src/soldier/hits_test_unit.c`
+    *   `src/soldier/soldier.c`
+    *   `src/soldier/soldier.h`
+    *   `src/soldier/soldier_hud.c`
+    *   `src/soldier/soldier_render.c`
+    *   `src/soldier/soldier_test_unit.c`
+    *   `src/soldier/soldiers.c`
+    *   `src/soldier/soldiers_test_unit.c`
+    *   `src/squad/card_hud.c`
+    *   `src/squad/cavalry.c` (deleted)
+    *   `src/squad/cavalry.h` (deleted)
+    *   `src/squad/cavalry_test_unit.c` (deleted)
+    *   `src/squad/mounted.c`
+    *   `src/squad/mounted.h`
+    *   `src/squad/mounted_test_unit.c`
+    *   `src/squad/squad.c`
+    *   `src/squad/squad.h`
+    *   `src/squad/squad_render.c`
+    *   `src/squad/squad_test_unit.c`
+    *   `src/test_scenario/arms.c`
+    *   `src/test_scenario/fight.c`
+    *   `src/test_scenario/metric.c`
+    *   `src/test_scenario/metrics_def.h`
+    *   `src/test_scenario/report.c`
+    *   `src/test_scenario/results.c`
+    *   `src/test_scenario/scenarios.c`
+    *   `src/test_scenario/sweep.c`
+    *   `src/test_scenario/test_scenario.h`
+    *   `src/test_scenario/watch.c`
+    *   `src/test_unit/main.c`
+    *   `src/test_unit/test_unit.h`
+    *   `test_screen/arrow.txt`
+    *   `test_screen/atmosphere_battle_close.png`
+    *   `test_screen/atmosphere_dusk.png`
+    *   `test_screen/atmosphere_morning_mist.png`
+    *   `test_screen/atmosphere_shadow_close.png`
+    *   `test_screen/atmosphere_shadow_far.png`
+    *   `test_screen/atmosphere_sky_rise.png`
+    *   `test_screen/atmosphere_sun_high.png`
+    *   `test_screen/atmosphere_sun_low.png`
+    *   `test_screen/deployment.txt`
+    *   `test_screen/deployment_ghost_blue.png`
+    *   `test_screen/deployment_preview_own.png`
+    *   `test_screen/gore_aftermath.png`
+    *   `test_screen/gore_clash.png`
+    *   `test_screen/gore_close.png`
+    *   `test_screen/ground_grid.png`
+    *   `test_screen/melee.txt`
+    *   `test_screen/cavalry.txt` (renamed to `test_screen/mounted.txt`)
+    *   `test_screen/paint_divider_picker.png`
+    *   `test_screen/paint_env_menu.png`
+    *   `test_screen/paint_ground_picker.png`
+    *   `test_screen/paint_team_picker.png`
+    *   `test_screen/post_all.png`
+    *   `test_screen/post_no_fog.png`
+    *   `test_screen/post_no_tilt.png`
+    *   `test_screen/post_no_tone_map.png`
+    *   `test_screen/post_none.png`
+    *   `test_screen/volley.txt` (renamed to `test_screen/ranged.txt`)
+    *   `test_screen/section_gore.png`
+    *   `test_screen/section_hit.png`
+    *   `test_screen/section_hover.png`
+    *   `test_screen/section_levels.png`
+    *   `test_screen/section_melee_hint.png`
+    *   `test_screen/section_melee_menu.png`
+    *   `test_screen/section_melee_radius_more.png`
+    *   `test_screen/section_post.png`
+    *   `test_screen/section_skin_tones.png`
+    *   `test_screen/section_soldier.png`
+    *   `test_screen/section_squad.png`
+    *   `test_screen/section_sun_tip.png`
+    *   `test_screen/sight_deutan.png`
+    *   `test_screen/sight_protan.png`
+    *   `test_screen/sight_squint.png`
+    *   `test_screen/sight_tritan.png`
+    *   `test_screen/sight_values.png`
+    *   `test_screen/soldier_aim_draw.png`
+    *   `test_screen/soldier_dash_impact.png`
+    *   `test_screen/soldier_fade_0.png`
+    *   `test_screen/soldier_fade_5.png`
+    *   `test_screen/soldier_fat.png`
+    *   `test_screen/soldier_picked.png`
+    *   `test_screen/soldier_ranged_flight.png`
+    *   `test_screen/soldier_ranged_land.png`
+    *   `test_screen/soldier_run_16.png`
+    *   `test_screen/soldier_volley_flight.png` (deleted)
+    *   `test_screen/soldier_volley_land.png` (deleted)
+    *   `test_screen/ui_color.png`
+    *   `test_screen/ui_display.png`
+    *   `test_screen/ui_dropdown.png`
+    *   `test_screen/ui_scrolled.png`
+    *   `test_screen/ui_tall.png`
+    *   `test_screen/ui_text.png`
+    *   `test_screen/ui_typing.png`
+    *   `test_screen/wireframe_close.png`
+    *   `test_screen/wireframe_spray.png`
+    **Test Scenes:** `arrow`, `atmosphere_battle_close`, `atmosphere_dusk`, `atmosphere_morning_mist`, `atmosphere_shadow_close`, `atmosphere_shadow_far`, `atmosphere_sky_rise`, `atmosphere_sun_high`, `atmosphere_sun_low`, `deployment`, `deployment_ghost_blue`, `deployment_preview_own`, `gore_aftermath`, `gore_clash`, `gore_close`, `ground_grid`, `melee`, `mounted` (renamed from cavalry), `paint_divider_picker`, `paint_env_menu`, `paint_ground_picker`, `paint_team_picker`, `post_all`, `post_no_fog`, `post_no_tilt`, `post_no_tone_map`, `post_none`, `ranged` (renamed from volley), `section_gore`, `section_hit`, `section_hover`, `section_levels`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_post`, `section_skin_tones`, `section_soldier`, `section_squad`, `section_sun_tip`, `sight_deutan`, `sight_protan`, `sight_squint`, `sight_tritan`, `sight_values`, `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_picked`, `soldier_ranged_flight`, `soldier_ranged_land`, `soldier_run_16`, `ui_color`, `ui_display`, `ui_dropdown`, `ui_scrolled`, `ui_tall`, `ui_text`, `ui_typing`, `wireframe_close`, `wireframe_spray`
+
+2.  **Hash:** `535e0856caf4925ff9b881fbf16a02f6e5804423`
+    **Subject:** Rename attack volumes to hitcircles; hitcircles of one squad salvo never hit a soldier twice
+    **Files Changed:**
+    *   `src/arrow/arrow.c`
+    *   `src/arrow/arrow.h`
+    *   `src/arrow/arrow_render.c`
+    *   `src/arrow/arrow_test_unit.c`
+    *   `src/atmosphere/atmosphere_render.c`
+    *   `src/audio/audio.c`
+    *   `src/console/console_hud.c`
+    *   `src/game/looks.h`
+    *   `src/game/settings_def.h`
+    *   `src/game/world.c`
+    *   `src/game/world.h`
+    *   `src/hitcircle/hitcircle.c`
+    *   `src/hitcircle/hitcircle.h`
+    *   `src/rendering/debug_def.h`
+    *   `src/rendering/debug_render.c`
+    *   `src/rendering/frame.h`
+    *   `src/rendering/frame_test_unit.c`
+    *   `src/rendering/render.c`
+    *   `src/rendering/render_gpu.h`
+    *   `src/rendering/render_meshes.c`
+    *   `src/soldier/soldier.c`
+    *   `src/soldier/soldier_test_unit.c`
+    *   `src/soldier/soldiers.c`
+    *   `src/squad/cavalry_test_unit.c`
+    *   `src/squad/squad.c`
+    *   `src/squad/squad.h`
+    *   `src/test_scenario/arms.c`
+    *   `src/test_scenario/watch.c`
+    *   `src/volume/volume.c` (deleted)
+    *   `src/volume/volume.h` (deleted)
+    *   `test_screen/gore_aftermath.png`
+    *   `test_screen/gore_clash.png`
+    *   `test_screen/gore_close.png`
+    *   `test_screen/section_gore.png`
+    *   `test_screen/section_melee_hint.png`
+    *   `test_screen/section_melee_menu.png`
+    *   `test_screen/section_melee_radius_more.png`
+    *   `test_screen/section_soldier.png`
+    *   `test_screen/wireframe_close.png`
+    *   `test_screen/wireframe_spray.png`
+    **Test Scenes:** `gore_aftermath`, `gore_clash`, `gore_close`, `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_soldier`, `wireframe_close`, `wireframe_spray`
+
+3.  **Hash:** `237da3da06ed63d732ecc052a4eed1628647178e`
+    **Subject:** All melee soldiers kick; hit cancels dash and frees rider; cut cavalry replans; drop behind-target preference; accept test screens
+    **Files Changed:**
+    *   `src/game/settings_def.h`
+    *   `src/soldier/soldier.c`
+    *   `src/soldier/soldier.h`
+    *   `src/soldier/soldier_test_unit.c`
+    *   `src/soldier/soldiers.c`
+    *   `src/soldier/soldiers_test_unit.c`
+    *   `src/squad/cavalry.c`
+    *   `src/squad/cavalry_test_unit.c`
+    *   `src/squad/squad.c`
+    *   `src/squad/squad_test_unit.c`
+    *   `src/test_scenario/arms.c`
+    *   `test_screen/atmosphere_battle_close.png`
+    *   `test_screen/atmosphere_morning_mist.png`
+    *   `test_screen/atmosphere_shadow_close.png`
+    *   `test_screen/atmosphere_shadow_far.png`
+    *   `test_screen/atmosphere_sky_rise.png`
+    *   `test_screen/deployment_preview_own.png`
+    *   `test_screen/gore_aftermath.png`
+    *   `test_screen/gore_clash.png`
+    *   `test_screen/gore_close.png`
+    *   `test_screen/paint_env_menu.png`
+    *   `test_screen/section_gore.png`
+    *   `test_screen/section_melee_hint.png`
+    *   `test_screen/section_melee_menu.png`
+    *   `test_screen/section_melee_radius_more.png`
+    *   `test_screen/section_skin_tones.png`
+    *   `test_screen/section_squad.png`
+    *   `test_screen/sight_deutan.png`
+    *   `test_screen/sight_protan.png`
+    *   `test_screen/sight_squint.png`
+    *   `test_screen/sight_tritan.png`
+    *   `test_screen/sight_values.png`
+    *   `test_screen/soldier_aim_draw.png`
+    *   `test_screen/soldier_dash_impact.png`
+    *   `test_screen/soldier_fade_0.png`
+    *   `test_screen/soldier_fade_5.png`
+    *   `test_screen/soldier_fat.png`
+    *   `test_screen/soldier_picked.png`
+    *   `test_screen/soldier_run_16.png`
+    *   `test_screen/soldier_volley_flight.png`
+    *   `test_screen/soldier_volley_land.png`
+    *   `test_screen/wireframe_close.png`
+    *   `test_screen/wireframe_spray.png`
+    **Test Scenes:** `atmosphere_battle_close`, `atmosphere_morning_mist`, `atmosphere_shadow_close`, `atmosphere_shadow_far`, `atmosphere_sky_rise`, `deployment_preview_own`, `gore_aftermath`, `gore_clash`, `gore_close`, `paint_env_menu`, `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_skin_tones`, `section_squad`, `sight_deutan`, `sight_protan`, `sight_squint`, `sight_tritan`, `sight_values`, `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_picked`, `soldier_run_16`, `soldier_volley_flight`, `soldier_volley_land`, `wireframe_close`, `wireframe_spray`
+
+4.  **Hash:** `6c71026417e78ee52eb655daf769072e2b84de04`
+    **Subject:** Progress frame
+    **Files Changed:**
+    *   `.progress/20261128-232053.webp`
+    **Test Scenes:** None (Progress frames are not test screens)
+
+5.  **Hash:** `5c0149c11f7b60322c03db9aaa9251475aa26b37`
+    **Subject

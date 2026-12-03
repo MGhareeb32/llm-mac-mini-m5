@@ -1,0 +1,6 @@
+Implement spatial audio system and mixer
+
+- Add audio engine with distance attenuation, panning, and pooling
+- Implement a WAV-based mixer with reverb and dynamic ducking
+- Integrate audio cues into game state and UI debug logging
+- Update build system to include audio dependencies and SDL3 audio

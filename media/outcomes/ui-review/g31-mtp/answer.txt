@@ -1,0 +1,4 @@
+1. Overlap: Weapon dropdown menu obscures "Pos" and "Rot" labels and inputs. Fix: Position the dropdown list to open below the selection box.
+2. Unreadable text: "L" and "H" labels are too small and low contrast. Fix: Increase font size and brightness for these labels.
+3. Unreadable text: Text inside "Pos" and "Rot" input fields is too small. Fix: Increase font size and use a higher contrast color.
+4. Misalignment: Icon inside "Muster" button is not centered with the text. Fix: Center the icon and text within the button.

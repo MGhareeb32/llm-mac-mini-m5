@@ -1,0 +1,5 @@
+Card stats 6-8 px on dark busy backgrounds, unreadable
+Pale formation/selection outlines vanish at squint; orange cut by screen edge
+Melee clusters blur into pink-purple mass; combat glow on red
+Fighting label small low-contrast; Space hint cramped, checkbox misaligned
+Cards flush at bottom edge, selected card raised, looks clipped

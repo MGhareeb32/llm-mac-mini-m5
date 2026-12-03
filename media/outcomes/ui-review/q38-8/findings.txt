@@ -1,0 +1,5 @@
+Levy value '24' clipped by right edge
+Pos/Rot colour bars touch vertically
+Pos/Rot gradient bars need borders vs panel
+Morale text contrast over orange fill
+Weapon dropdown left edge misaligned with Pos label

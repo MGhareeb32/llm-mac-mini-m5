@@ -1,0 +1,5 @@
+Bottom-left cards: tiny icons/numbers cramped, hard to read
+Bottom-right red cards: tiny low-contrast glyphs blur into noise
+Far-left red unit clipped by screen border
+Right-edge red units cut off by frame
+Fighting panel text ('Reset'/'Spawn') and checkbox small and tight

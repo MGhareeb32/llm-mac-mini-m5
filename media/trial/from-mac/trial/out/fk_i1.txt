@@ -1,13 +1,0 @@
-  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:04<00:13,  4.49s/it] 50%|█████     | 2/4 [00:06<00:05,  2.84s/it] 75%|███████▌  | 3/4 [00:07<00:02,  2.30s/it]100%|██████████| 4/4 [00:09<00:00,  2.05s/it]100%|██████████| 4/4 [00:09<00:00,  2.38s/it]
-INFO: Image saved successfully at: img/fk_i1_1_seed_1.png
-INFO: Metadata embedded successfully at: img/fk_i1_1_seed_1.png
-  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:01<00:05,  1.85s/it] 50%|█████     | 2/4 [00:03<00:03,  1.75s/it] 75%|███████▌  | 3/4 [00:05<00:01,  1.71s/it]100%|██████████| 4/4 [00:06<00:00,  1.70s/it]100%|██████████| 4/4 [00:06<00:00,  1.72s/it]
-INFO: Image saved successfully at: img/fk_i1_2_seed_2.png
-INFO: Metadata embedded successfully at: img/fk_i1_2_seed_2.png
-  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:01<00:05,  1.87s/it] 50%|█████     | 2/4 [00:03<00:03,  1.78s/it] 75%|███████▌  | 3/4 [00:05<00:01,  1.77s/it]100%|██████████| 4/4 [00:07<00:00,  1.77s/it]100%|██████████| 4/4 [00:07<00:00,  1.78s/it]
-INFO: Image saved successfully at: img/fk_i1_3_seed_3.png
-INFO: Metadata embedded successfully at: img/fk_i1_3_seed_3.png
-  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:01<00:05,  1.93s/it] 50%|█████     | 2/4 [00:03<00:03,  1.86s/it] 75%|███████▌  | 3/4 [00:05<00:01,  1.84s/it]100%|██████████| 4/4 [00:07<00:00,  1.84s/it]100%|██████████| 4/4 [00:07<00:00,  1.85s/it]
-INFO: Image saved successfully at: img/fk_i1_4_seed_4.png
-INFO: Metadata embedded successfully at: img/fk_i1_4_seed_4.png
-Peak MLX memory: 5.49 GB

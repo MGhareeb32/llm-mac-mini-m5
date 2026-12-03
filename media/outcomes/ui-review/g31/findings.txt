@@ -1,0 +1,5 @@
+Weapon dropdown covers Pos/Rot inputs
+Weapon dropdown covers colour picker
+Low-contrast text in Pos/Rot fields
+Low-contrast H and L labels
+Banners raised row not aligned with button grid above

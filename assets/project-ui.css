@@ -1,0 +1,51 @@
+.project-ui { color:var(--ink); font:var(--label)/1.4 var(--font); }
+.project-ui :is(#ui,#panel,#left-panel) { padding:var(--panel-pad); }
+.project-ui .title { padding:var(--row-pad); text-shadow:none; }
+.project-ui :is(#ui,#nav,#material-selector,.controls-row,.slider-group,.row,.slider,.timeline-info) { gap:var(--stack-gap); }
+.project-ui :is(#models,#model-list,#model-picker,#materials) { gap:var(--space-1); }
+.project-ui nav#materials { padding:var(--space-1); }
+.project-ui :is(#panel section,.panel-section) { margin-bottom:var(--stack-gap); }
+.project-ui :is(.controls-row,.slider-group,.timeline-info) { margin-bottom:var(--space-1); }
+.project-ui #timeline .timeline-content { padding:var(--stack-gap); }
+.project-ui :is(.title h1,#asset-name,#asset-info h2,#panel h2:not(section h2)) {
+ color:var(--ink); font:600 var(--title)/1.25 var(--font); letter-spacing:normal;
+}
+.project-ui :is(#panel section h2,#panel h3,.panel-section h3) {
+ color:var(--secondary); font:600 var(--label)/1.35 var(--font); text-transform:none; letter-spacing:normal; margin:0 0 var(--space-1);
+}
+.project-ui :is(#description,.timeline-info,#status,.slider output,.slider-group label,.slider-group span,
+ .file,.tl-gutter,#counter,#ruler .tick span),.project-ui #ruler::after { color:var(--secondary); }
+.project-ui #counter { opacity:1; }
+.project-ui :is(#description,#asset-desc) { font:400 var(--label)/1.45 var(--font); }
+.project-ui :is(#status,.timeline-info,.slider output,.slider-group span,.slider-group label,.tl-gutter,#ruler .tick span,#counter,#tl-ruler) { font-size:var(--meta); font-variant-numeric:tabular-nums; }
+.project-ui #source { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:var(--control-radius); background:var(--surface); }
+.project-ui #controls #panel { max-height:calc(100dvh - 40px); overflow:auto; }
+.project-ui .arrow { padding:0; font-size:1.875rem; line-height:1; }
+.project-ui :is(#model-picker,#model-list,#models) button { overflow:hidden; padding:var(--space-half); }
+.project-ui :is(#model-picker,#model-list,#models) button.active {
+ outline:0; box-shadow:0 0 0 2px var(--accent);
+}
+.project-ui :is(#model-picker,#model-list,#models) button:hover { opacity:1; }
+.project-ui :is(#model-picker,#model-list,#models) button:focus-visible {
+ outline:2px solid var(--ink); outline-offset:2px;
+}
+.project-ui :is(#model-list,#models) button span { font:600 var(--meta)/1.3 var(--font); }
+.project-ui input[type=file] { min-width:0; color:var(--secondary); font:400 var(--meta)/1.3 var(--font); }
+.project-ui input::file-selector-button {
+ cursor:pointer; font:600 var(--meta)/1.3 var(--font); padding:var(--row-pad);
+ color:var(--ink); background:var(--inset); border:1px solid var(--line-strong); border-radius:var(--control-radius);
+}
+.project-ui input::file-selector-button:hover { background:var(--hover); }
+.project-ui :is(#ruler,#tl-ruler) { background:var(--wash); border-color:var(--line); }
+.project-ui :is(.tl-head,.tl-gutter,.track) { border-color:var(--line); }
+.project-ui #time-label { color:var(--ink); }
+.project-ui .track.selected .tl-gutter { color:var(--ink); background:var(--wash); font-weight:700; }
+.project-ui :is(.tick,.tl-marker,.key,.key-marker) { background:var(--muted); border-color:var(--ink); }
+.project-ui #ruler .tick.major,.project-ui :is(#playhead,#tl-playhead,#progress-bar) { background:var(--ink); }
+.project-ui :is(.tl-marker,.key,.key-marker):is(.selected,:hover) {
+ background:var(--ink); box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--ink);
+}
+.project-ui #loading { color:var(--secondary); font-size:var(--label); }
+@media (prefers-reduced-motion:reduce) {
+ .project-ui :is(button,#loading) { transition:none; }
+}

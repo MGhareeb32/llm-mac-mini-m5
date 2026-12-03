@@ -1,0 +1,5 @@
+'24 men' too close to right edge of Levy input
+Morale bar too thin for the text
+'Spear' in dropdown too close to top border
+Text '439742E' overlaps the colour swatch
+L/H labels too close to colour bars

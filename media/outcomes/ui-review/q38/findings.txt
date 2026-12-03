@@ -1,0 +1,5 @@
+'24 men' clipped on the right of Levy field
+Morale 65% centred over fill boundary, hard to read on both backgrounds
+Red icon overlaps 'Spear' label box in Pos row
+Orange icon overlaps 'Sword' label box in Rot row
+Morale fill orange low contrast on dark brown

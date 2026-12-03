@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bronze Age Asset Browser</title>
+<link rel="icon" href="data:,">
+<style>@import url("style.css") layer(project);</style>
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.module.js">
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.core.js">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three-r187/build/three.module.js",
+    "three/addons/": "../../vendor/three-r187/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="../../scene-status.js"></script>
+<link rel="stylesheet" href="../../../assets/theme.css?v=system-type">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=system-type">
+<script defer src="../../../assets/media-status.js"></script>
+</head>
+<body class="project-ui" data-ready="0">
+<canvas id="view"></canvas>
+
+<header class="glass title">
+  <h1>Bronze Age Collection</h1>
+  <span id="counter"></span>
+</header>
+
+<button id="prev" class="arrow" aria-label="Previous asset">&#x2039;</button>
+<button id="next" class="arrow" aria-label="Next asset">&#x203A;</button>
+
+<aside id="panel" class="glass">
+  <h2 id="name"></h2>
+  <figure><img id="source" alt="Source image"></figure>
+  <p id="description"></p>
+</aside>
+
+<nav class="glass" id="materials" aria-label="Material">
+  <button data-material="gold"><i style="--c:#e8b84a"></i>Gold</button>
+  <button data-material="glass"><i style="--c:#cfe6ee"></i>Glass</button>
+  <button data-material="leather"><i style="--c:#6b3f22"></i>Leather</button>
+  <button data-material="bronze"><i style="--c:#b07a45"></i>Bronze</button>
+  <button data-material="ceramic"><i style="--c:#f1ece2"></i>Ceramic</button>
+  <button data-material="plastic"><i style="--c:#2f6fd0"></i>Plastic</button>
+</nav>
+
+<div class="glass" id="loading">Loading…</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

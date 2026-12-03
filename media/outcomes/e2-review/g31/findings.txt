@@ -1,0 +1,4 @@
+Bottom cards small low-contrast text (m19, m14)
+Blue units too similar to blue selection outlines
+Reset text lacks left padding in Fighting box
+Top-left blue shading inconsistent with other blue units

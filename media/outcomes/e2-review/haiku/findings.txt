@@ -1,0 +1,5 @@
+Bottom-left unit cards: stat text too small
+Bottom-right cards: low-contrast tiny stat text
+Fighting panel: Space label and Reset text tiny, cramped
+Pink selection highlight blends into red team units
+Peach/orange boundary outline same hue as red units

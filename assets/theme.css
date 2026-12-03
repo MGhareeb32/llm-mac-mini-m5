@@ -1,0 +1,118 @@
+:root {
+ color-scheme:light; font-size:100%;
+ --font:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+ --brand:1.25rem; --title:1.125rem; --body:.9375rem; --label:.8125rem; --meta:.75rem;
+ --space-half:.125rem; --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem;
+ --page-gutter:var(--space-6); --layout-gap:var(--space-4); --panel-pad:var(--space-4);
+ --stack-gap:var(--space-2); --row-pad:var(--space-1) var(--space-2);
+ --table-row-height:1.75rem; --control-height:2rem; --control-pad:var(--space-1) var(--space-3);
+ --ink:#262b30; --secondary:#464c52; --muted:#565e65; --paper:#fff;
+ --line:#c6cbcf; --line-strong:#9ca4aa; --wash:#e8ebed; --hover:#dde2e6;
+ --surface:#f5f6f7; --accent:#343d45; --on-accent:#fff;
+ --local-bg:#e0ebf5; --cloud-bg:#efe5f2; --local:#375e84; --cloud:#745383;
+ --best:#176041; --worst:#993939;
+ --radius:13px; --control-radius:7px;
+ --backdrop:#d2d6da;
+ --glass:#f3f5f6; --inset:#fafbfc; --glass-edge:#ffffffb8; --blur:none;
+ --table-sheet:#e5e9ec; --table-head:#e1e6ea; --table-label:#edf0f2; --table-band:#cdd3d8;
+ --table-baseline:#cfd7dd; --table-baseline-head:#c5ced5; --table-rule:#bac2c8;
+ --depth:0 1px 4px #252c3414;
+ --inner-depth:inset 0 1px 0 #ffffff52;
+ font-family:var(--font);
+}
+@supports (font:-apple-system-body) and (-webkit-touch-callout:none) {
+ :root { font:-apple-system-body; font-family:var(--font); --body:1rem; }
+}
+@media (pointer:coarse) {
+ :root { --body:1.0625rem; --label:.9375rem; --control-height:2.75rem; }
+}
+@media not (prefers-reduced-transparency:reduce) {
+ @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root {
+   --glass:rgb(249 250 251 / 74%);
+   --inset:rgb(255 255 255 / 48%);
+   --blur:blur(16px);
+   --table-sheet:rgb(136 143 149 / 16%);
+   --table-head:rgb(209 214 218 / 88%);
+   --table-label:rgb(238 240 242 / 88%);
+   --table-band:rgb(146 153 159 / 34%);
+   --table-baseline:rgb(93 104 113 / 17%);
+   --table-baseline-head:rgb(191 198 204 / 92%);
+   --table-rule:rgb(74 80 87 / 18%);
+  }
+ }
+}
+@media (max-width:960px), (orientation:landscape) and (max-height:760px) {
+ :root { --page-gutter:var(--space-3); --layout-gap:var(--space-3); --panel-pad:var(--space-3); }
+}
+@media (orientation:landscape) and (max-height:540px) {
+ :root {
+  --page-gutter:var(--space-2); --layout-gap:var(--space-2); --panel-pad:var(--space-2);
+  --control-height:1.75rem; --control-pad:var(--row-pad);
+ }
+}
+.glass,.media-status {
+ color:var(--ink); background:var(--glass); border:1px solid var(--glass-edge);
+ border-radius:var(--radius); box-shadow:var(--depth);
+ -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur);
+}
+.inset {
+ color:var(--ink); background:var(--inset); border:1px solid var(--line);
+ border-radius:var(--control-radius); box-shadow:var(--inner-depth);
+}
+:where(button,input,select,textarea,pre,code,kbd,samp) { font-family:var(--font); color:inherit; }
+:where(.action,.segment,.project-ui button,.field,.project-ui select,.project-ui input[type=number]) {
+ color:var(--ink); font:600 var(--label)/1.3 var(--font); border-radius:var(--control-radius);
+}
+:where(.action,.project-ui button,.field,.project-ui select,.project-ui input[type=number]) {
+ background:var(--inset); border:1px solid var(--line-strong); box-shadow:var(--inner-depth);
+}
+:where(.action,.segment,.project-ui button) { cursor:pointer; text-decoration:none; }
+:where(.action,.segment,.field,.project-ui button,.project-ui select,.project-ui input[type=number]) {
+ box-sizing:border-box; min-height:var(--control-height); padding:var(--control-pad);
+}
+:where(.segment) { background:transparent; border:1px solid transparent; }
+:where(.field,.project-ui select,.project-ui input[type=number]) { font-weight:500; }
+:where(.action,.segment,.project-ui button,.field,.project-ui select):enabled:hover,
+a:where(.action,.segment):hover { background:var(--hover); border-color:var(--line-strong); }
+:is(.primary,.segment[aria-current],.segment[aria-selected=true],.segment[aria-pressed=true],
+ .pick-row[aria-pressed=true],.project-ui button.active) {
+ background:var(--accent); color:var(--on-accent); border-color:var(--accent); box-shadow:none;
+}
+:is(.primary,.segment[aria-current],.segment[aria-selected=true],.segment[aria-pressed=true],
+ .pick-row[aria-pressed=true],.project-ui button.active):hover {
+ background:color-mix(in srgb,var(--accent) 90%,var(--backdrop)); color:var(--on-accent); border-color:var(--accent);
+}
+:where(input[type=range],input[type=checkbox],progress) { accent-color:var(--accent); }
+:where(button,select,input):disabled { opacity:.55; cursor:default; }
+:is(a,button,summary,select,input,textarea,[tabindex]):focus-visible {
+ outline:2px solid var(--ink); outline-offset:-2px; box-shadow:inset 0 0 0 4px white;
+}
+@media (prefers-reduced-motion:no-preference) {
+ :where(.action,.segment,.pick-row,.project-ui button,summary) { transition:border-color 120ms ease-out; }
+}
+
+.media-host { position:relative; }
+.media-status {
+ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+ display:grid; place-items:center; z-index:2; pointer-events:none;
+ border-radius:999px; padding:var(--row-pad); font:600 var(--meta)/1.3 var(--font);
+ text-align:center;
+}
+.media-status[hidden] { display:none!important; }
+.media-status[data-state="loading"] {
+ width:2rem; height:2rem; padding:0; font-size:0;
+ animation:media-status-appear 120ms 120ms backwards;
+}
+.media-status[data-state="loading"]::before {
+ content:''; width:14px; height:14px; box-sizing:border-box;
+ border:2px solid var(--line); border-top-color:var(--ink); border-radius:50%;
+ animation:media-spin .8s linear infinite;
+}
+.media-status.scene-status { position:fixed; top:var(--space-4); left:50%; transform:translateX(-50%); z-index:999; }
+@keyframes media-spin { to { transform:rotate(360deg); } }
+@keyframes media-status-appear { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+ .media-status[data-state="loading"] { width:auto; height:auto; padding:var(--row-pad); font-size:var(--meta); animation:none; }
+ .media-status[data-state="loading"]::before { display:none; }
+}

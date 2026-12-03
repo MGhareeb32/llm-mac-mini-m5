@@ -1,0 +1,3 @@
+Bottom cards: increase font size/weight of stats
+Bottom-right blue units brighter to match red
+Spears vanish at squint, thicken assets

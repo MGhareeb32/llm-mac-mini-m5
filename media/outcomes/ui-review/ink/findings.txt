@@ -1,0 +1,5 @@
+Levy '24' and 'mo' unit label clipped at right edge
+Morale 68% on crowded band with Levy
+Swatch overlaps gradient bar; tick marks unreadable
+Display and Text headers cut off at lower edge
+Tiny labels (mo, 68%, ticks) vanish under blur

@@ -1,0 +1,3 @@
+1. Unreadable text: Bottom UI unit cards (numeric stats). Fix: Increase font size and contrast for the numeric values (e.g., "m19").
+2. Squint test: Bottom UI unit cards (small icons). Fix: Increase the size and visual weight of the sword and shield icons.
+3. Unreadable text: Center "Fighting" box ("Reset Space"). Fix: Use a bolder font and higher contrast color for the "Reset Space" text.

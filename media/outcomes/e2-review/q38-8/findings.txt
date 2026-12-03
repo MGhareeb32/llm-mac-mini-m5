@@ -1,0 +1,5 @@
+Unit status panels dense, tiny text and icons
+White text on brown low contrast (cites '36.4','18.0m')
+Red robes similar to red damage effects/blood; hard to separate
+Fighting/Reset text very small
+Large red splash on right obscures units underneath
