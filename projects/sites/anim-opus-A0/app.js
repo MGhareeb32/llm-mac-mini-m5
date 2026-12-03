@@ -3,13 +3,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadLighting } from '../../lighting.js';
 import { VRMLoaderPlugin, VRMUtils, VRMHumanBoneList } from '@pixiv/three-vrm';
 import * as Anim from './anim.js';
 
 const $ = (id) => document.getElementById(id);
 const body = document.body;
 const canvas = $('view');
+let redraw = true;
+function invalidate() { redraw = true; }
 const panelEl = $('panel');
 const timelineEl = $('timeline');
 
@@ -22,12 +24,9 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x3a3f48);
-const pmrem = new THREE.PMREMGenerator(renderer);
-const roomEnv = new RoomEnvironment();
-scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environmentIntensity = 0.7;
-roomEnv.dispose();
-pmrem.dispose();
+const fill = new THREE.HemisphereLight(0xffffff, 0x777788, 0.55);
+scene.add(fill);
+loadLighting('room').then(map => { scene.environment = map; invalidate(); }).catch(() => {});
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
 camera.position.set(0, 1.2, 4);
@@ -36,7 +35,7 @@ const LIGHT_DIR = new THREE.Vector3(0.7, 3.2, 1.1).normalize();
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
 keyLight.position.copy(LIGHT_DIR).multiplyScalar(5);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(1024, 1024);
 keyLight.shadow.radius = 4;
 keyLight.shadow.blurSamples = 16;
 keyLight.shadow.bias = -0.0004;
@@ -60,6 +59,9 @@ scene.add(gizmoHelper);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = false;
+controls.addEventListener('change', invalidate);
+gizmo.addEventListener('change', invalidate);
+document.addEventListener('input', invalidate);
 controls.minDistance = 0.3;
 controls.maxDistance = 20;
 controls.maxPolarAngle = THREE.MathUtils.degToRad(84);  
@@ -107,6 +109,7 @@ function modelBones(vrm) {
 }
 
 function applyPose() {
+  invalidate();
   const vrm = state.vrm;
   if (!vrm) return;
   const pose = Anim.evaluate(state.tracks, state.time);
@@ -296,7 +299,7 @@ function fitView(info, front) {
 }
 
 function placeCamera(dir, front) {
-  const fit = fitView(measure(state.vrm), front);
+  const fit = fitView(state.info, front);
   state.lift = fit.lift;
   updateViewOffset();
   controls.target.copy(state.info.chest);
@@ -307,6 +310,7 @@ function placeCamera(dir, front) {
 
 function frameCharacter() {
   if (!state.info) return;
+  state.info = measure(state.vrm);
   const dir = new THREE.Vector3().copy(camera.position).sub(controls.target);
   if (dir.lengthSq() < 1e-8) dir.set(0, 0, 1);
   placeCamera(dir.normalize(), false);
@@ -355,8 +359,10 @@ function setModel(id) {
   state.modelId = id;
   setStatus(`Loading ${entry.name}…`);
   syncModelButtons();
-  const p = loader.loadAsync(entry.file).then(async (gltf) => {
+  const p = loader.loadAsync(entry.file, projectScene.progress).then(async (gltf) => {
     const vrm = gltf.userData.vrm;
+    VRMUtils.removeUnnecessaryVertices(vrm.scene);
+    VRMUtils.combineSkeletons(vrm.scene);
     if (token !== state.loadToken) {
       VRMUtils.deepDispose(gltf.scene);
       return state.loadPromise;
@@ -369,7 +375,7 @@ function setModel(id) {
     setStatus(entry.name);
     await waitFrame();
   }).catch((err) => {
-    if (token === state.loadToken) setStatus(`Failed to load ${entry.name}: ${err.message}`);
+    if (token === state.loadToken) projectScene.fail('The character could not be loaded. Check your connection and retry.');
     throw err;
   });
   state.loadPromise = p;
@@ -699,9 +705,10 @@ function deleteSelectedKey() {
 let lastW = 0, lastH = 0, lastDpr = 0;
 function syncSize() {
   const w = window.innerWidth, h = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = projectScene.pixelRatio();
   if (w === lastW && h === lastH && dpr === lastDpr) return;
   lastW = w; lastH = h; lastDpr = dpr;
+  invalidate();
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
   updateViewOffset();
@@ -713,7 +720,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - lastFrame) / 1000, 0.1);
   lastFrame = now;
-  syncSize();
+  if (!redraw && !state.playing && !state.frameWaiters.length) return;
+  redraw = false;
   if (state.playing) advancePlayback(performance.now());
   if (state.vrm) state.vrm.update(dt);
   renderer.render(scene, camera);
@@ -750,10 +758,10 @@ async function boot() {
   scene.remove(dummy);
   requestAnimationFrame(frame);
 
-  const res = await fetch('../../anim/base/models/index.json');
+  const res = await fetch('../../anim/base/models/index.json?v=viewer2');
   state.models = await res.json();
   buildModelButtons();
   if (state.models.length) await setModel(state.models[0].id);
 }
 
-boot().catch((err) => { console.warn(err); setStatus(`Error: ${err.message}`); });
+boot().catch(() => projectScene.fail('The animation editor could not open its model. Retry to load it again.'));

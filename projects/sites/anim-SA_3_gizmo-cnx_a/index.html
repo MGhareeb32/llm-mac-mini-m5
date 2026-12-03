@@ -102,11 +102,12 @@
     }
   }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=system-type">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=system-type">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0" data-time="0.000" data-playing="0">
+<script src="../../scene-status.js?v=viewer2"></script>
   <canvas id="canvas"></canvas>
   
   <div id="left-panel" class="glass">
@@ -197,14 +198,14 @@
       }
     }
   </script>
-<script type="module" src="../../scene-status.js"></script>
+
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { TransformControls } from 'three/addons/controls/TransformControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { loadLighting } from '../../lighting.js';
     import { VRMLoaderPlugin } from '@pixiv/three-vrm';
     import { VRMUtils } from '@pixiv/three-vrm';
 
@@ -219,15 +220,15 @@
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(projectScene.pixelRatio());
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.toneMappingExposure = 1;
 
     renderer.shadowMap.enabled = true;
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const env = new RoomEnvironment();
-    scene.environment = pmremGenerator.fromScene(env, 0.04).texture;
+    const fill = new THREE.HemisphereLight(0xffffff, 0x777788, 0.55);
+    scene.add(fill);
+    loadLighting('room').then(map => { scene.environment = map; renderer.render(scene, camera); }).catch(() => {});
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1);
     keyLight.position.set(2, 5, 3);
@@ -279,7 +280,7 @@
     let selectedBone = null;
     let modelId = '';
 
-    const modelIndex = await (await fetch('../../anim/base/models/index.json')).json();
+    const modelIndex = await (await fetch('../../anim/base/models/index.json?v=viewer2')).json();
 
     const modelPicker = document.getElementById('model-picker');
     modelIndex.forEach((m, i) => {
@@ -495,6 +496,7 @@
     }
 
     function play() {
+      if (isPlaying) return;
       lastTime = Date.now();
       isPlaying = true;
       playBtn.textContent = 'Pause';
@@ -522,7 +524,7 @@
       currentTime += dt * speed;
       
       if (loopCheckbox.checked) {
-        while (currentTime >= duration) currentTime -= duration;
+        currentTime %= duration;
       } else if (currentTime >= duration) {
         currentTime = duration;
         pause();
@@ -584,8 +586,6 @@
     function evaluate(t) {
       const result = {};
       
-      console.error("evaluate called with t=" + t);
-      console.error("Object.keys(keys) = " + JSON.stringify(Object.keys(keys)));
       
       if (vrm && vrm.humanoid && vrm.humanoid.humanBones) {
         for (const boneName of Object.keys(keys)) {
@@ -647,13 +647,16 @@
       return new VRMLoaderPlugin(parser);
     });
 
+    let modelRequest = 0;
     async function loadModel(id) {
       const modelData = modelIndex.find(m => m.id === id);
       if (!modelData) return null;
+      const request = ++modelRequest;
       
       document.body.dataset.ready = '0';
       
       if (vrm) {
+        gizmo.detach();
         if (vrm.scene.parent) {
           vrm.scene.parent.remove(vrm.scene);
         }
@@ -670,8 +673,11 @@
         }
       }
       
-      const gltf = await loader.loadAsync(modelData.file);
+      const gltf = await loader.loadAsync(modelData.file, event => { if (request === modelRequest) projectScene.progress(event); });
+      if (request !== modelRequest) { VRMUtils.deepDispose(gltf.scene); return; }
       vrm = gltf.userData.vrm;
+      VRMUtils.removeUnnecessaryVertices(vrm.scene);
+      VRMUtils.combineSkeletons(vrm.scene);
       
       if (!vrm && gltf.scenes.length > 0) {
         vrm = { scene: gltf.scene, humanoid: gltf.scene.humanoid };
@@ -712,6 +718,7 @@
         frameBtn.click();
       }
       
+      app.vrm = vrm;
       modelId = id;
       updateModelPicker();
       updateTimelineModel();
@@ -787,7 +794,7 @@
         return;
       }
       
-      duration = obj.duration || 4;
+      duration = Number.isFinite(obj.duration) && obj.duration > 0 ? obj.duration : 4;
       keys = {};
       
       if (obj.tracks) {
@@ -981,10 +988,12 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(projectScene.pixelRatio());
       render();
     });
 
+    controls.addEventListener('change', () => { if (!isPlaying) renderer.render(scene, camera); });
+    gizmo.addEventListener('change', () => { if (!isPlaying) renderer.render(scene, camera); });
     app.renderer = renderer;
     app.scene = scene;
     app.camera = camera;

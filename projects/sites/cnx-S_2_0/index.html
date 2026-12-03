@@ -43,11 +43,12 @@
     }
   }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=system-type">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=system-type">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0">
+<script src="../../scene-status.js?v=viewer2"></script>
   <canvas id="canvas"></canvas>
   <div id="controls">
     <div id="panel" class="glass">
@@ -70,7 +71,7 @@
     }
   }
   </script>
-<script type="module" src="../../scene-status.js"></script>
+
 
   <script type="module">
     import * as THREE from 'three';
@@ -80,13 +81,13 @@
 
     const canvas = document.getElementById('canvas');
     const scene = new THREE.Scene();
-    
+
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.set(0, 2, 10);
-    
+
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight, false);
-    renderer.setPixelRatio(2);
+    renderer.setPixelRatio(projectScene.pixelRatio());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -103,181 +104,152 @@
       texture.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = texture;
       scene.environment = texture;
-      const pmremGenerator = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmremGenerator.fromScene(scene, 0.04).texture;
-      
-      const materials = {
-        gold: new THREE.MeshStandardMaterial({
-          color: 0xffd700, metalness: 1.0, roughness: 0.2
-        }),
-        glass: new THREE.MeshPhysicalMaterial({
-          color: 0xffffff, metalness: 0.0, roughness: 0.0, transmission: 0.9, ior: 1.5
-        }),
-        leather: new THREE.MeshStandardMaterial({
-          color: 0x8b4513, metalness: 0.0, roughness: 0.9, sheen: 0.5, sheenColor: 0x8b4513, sheenRoughness: 0.5
-        }),
-        bronze: new THREE.MeshStandardMaterial({
-          color: 0xcd7f32, metalness: 1.0, roughness: 0.5
-        }),
-        ceramic: new THREE.MeshPhysicalMaterial({
-          color: 0xf5f5dc, metalness: 0.0, roughness: 0.3, clearcoat: 1.0, clearcoatRoughness: 0.1
-        }),
-        plastic: new THREE.MeshStandardMaterial({
-          color: 0xffffff, metalness: 0.0, roughness: 0.7
-        })
-      };
+      render();
+    }, undefined, () => {});
+    const fill = new THREE.HemisphereLight(0xffffff, 0x777777, 1.4);
+    scene.add(fill);
+    function render() { renderer.render(scene, camera); }
+    controls.addEventListener('change', render);
 
-      const loader = new GLTFLoader();
-      const assetsIndex = fetch('assets/index.json').then(r => r.json());
-      
-      let currentAssetIndex = 0;
-      let currentMaterial = materials.gold;
-      let currentMesh = null;
+    const materials = {
+      gold: new THREE.MeshStandardMaterial({
+        color: 0xffd700, metalness: 1.0, roughness: 0.2
+      }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0xffffff, metalness: 0.0, roughness: 0.0, transmission: 0.9, ior: 1.5
+      }),
+      leather: new THREE.MeshStandardMaterial({
+        color: 0x8b4513, metalness: 0.0, roughness: 0.9, sheen: 0.5, sheenColor: 0x8b4513, sheenRoughness: 0.5
+      }),
+      bronze: new THREE.MeshStandardMaterial({
+        color: 0xcd7f32, metalness: 1.0, roughness: 0.5
+      }),
+      ceramic: new THREE.MeshPhysicalMaterial({
+        color: 0xf5f5dc, metalness: 0.0, roughness: 0.3, clearcoat: 1.0, clearcoatRoughness: 0.1
+      }),
+      plastic: new THREE.MeshStandardMaterial({
+        color: 0xffffff, metalness: 0.0, roughness: 0.7
+      })
+    };
 
-      const assetNameEl = document.getElementById('asset-name');
-      const assetDescEl = document.getElementById('description');
-      const assetImgEl = document.getElementById('source');
-      const materialSelector = document.getElementById('material-selector');
-      const nextBtn = document.getElementById('next');
-      const prevBtn = document.getElementById('prev');
+    const loader = new GLTFLoader();
+    const assetsIndex = fetch('assets/index.json').then(r => r.json());
 
-      Object.keys(materials).forEach(matName => {
-        const btn = document.createElement('button');
-        btn.className = 'mat-btn' + (matName === 'gold' ? ' active' : '');
-        btn.dataset.material = matName;
-        btn.textContent = matName;
-        btn.onclick = () => {
-          document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentMaterial = materials[matName];
-          if (currentMesh) {
-            currentMesh.traverse((child) => {
-              if (child.isMesh) child.material = currentMaterial;
-            });
-          }
-          document.body.dataset.material = matName;
-          document.body.dataset.ready = '1';
-        };
-        materialSelector.appendChild(btn);
-      });
+    let currentAssetIndex = 0;
+    let currentMaterial = materials.gold;
+    let currentMesh = null;
 
-      const assets = [];
+    const assetNameEl = document.getElementById('asset-name');
+    const assetDescEl = document.getElementById('description');
+    const assetImgEl = document.getElementById('source');
+    const materialSelector = document.getElementById('material-selector');
+    const nextBtn = document.getElementById('next');
+    const prevBtn = document.getElementById('prev');
 
-      assetsIndex.then(index => {
-        assets.push(...index);
-        loadAsset(0);
-      });
-
-      function loadAsset(index) {
-        if (index < 0) index = assets.length - 1;
-        if (index >= assets.length) index = 0;
-        currentAssetIndex = index;
-        const asset = assets[currentAssetIndex];
-
+    Object.keys(materials).forEach(matName => {
+      const btn = document.createElement('button');
+      btn.className = 'mat-btn' + (matName === 'gold' ? ' active' : '');
+      btn.dataset.material = matName;
+      btn.textContent = matName;
+      btn.onclick = () => {
+        document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMaterial = materials[matName];
         if (currentMesh) {
-          currentMesh.traverse((child) => {
-            if (child.isMesh) {
-              const mesh = child;
-              if (mesh.geometry) {
-                mesh.geometry.dispose();
-              }
-              const mat = mesh.material;
-                  if (Array.isArray(mat)) {
-                    mat.forEach((m) => {
-                      if (m.map) m.map.dispose();
-                      if (m.normalMap) m.normalMap.dispose();
-                      if (m.color) delete m.color;
-                      if (m.roughnessMap) m.roughnessMap.dispose();
-                      if (m.metalnessMap) m.metalnessMap.dispose();
-                      if (m.clearcoatMap) m.clearcoatMap.dispose();
-                      if (m.transmissionMap) m.transmissionMap.dispose();
-                      if (m.envMap) m.envMap.dispose();
-                      m.dispose();
-                    });
-                  } else if (mat) {
-                    if (mat.map) mat.map.dispose();
-                    if (mat.normalMap) mat.normalMap.dispose();
-                    if (mat.color) delete mat.color;
-                    if (mat.roughnessMap) mat.roughnessMap.dispose();
-                    if (mat.metalnessMap) mat.metalnessMap.dispose();
-                    if (mat.clearcoatMap) mat.clearcoatMap.dispose();
-                    if (mat.transmissionMap) mat.transmissionMap.dispose();
-                    if (mat.envMap) mat.envMap.dispose();
-                    mat.dispose();
-                  }
-            }
-          });
-          scene.remove(currentMesh);
-          currentMesh = null;
-        }
-
-        document.body.dataset.asset = asset.id;
-        document.body.dataset.ready = '0';
-
-        assetNameEl.textContent = asset.name;
-        assetDescEl.textContent = 'Loading description...';
-        
-        assetImgEl.src = `assets/${asset.id}.png`;
-
-        loader.load(`assets/${asset.id}.glb`, (gltf) => {
-          currentMesh = gltf.scene;
-          scene.add(currentMesh);
-          
           currentMesh.traverse((child) => {
             if (child.isMesh) child.material = currentMaterial;
           });
-
-          const bbox = new THREE.Box3().setFromObject(currentMesh);
-          const size = bbox.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const scale = 10 / maxDim;
-          currentMesh.scale.set(scale, scale, scale);
-          currentMesh.position.set(0, size.y * scale / 2, 0);
-          const objectCenterY = size.y * scale / 2;
-          camera.position.set(0, objectCenterY, 10);
-          camera.lookAt(0, objectCenterY, 0);
-
-          controls.target.set(0, objectCenterY, 0);
-          controls.update();
-
-          fetch(`assets/${asset.id}.md`).then(r => r.text()).then(text => {
-            assetDescEl.textContent = text.trim();
-            document.body.dataset.ready = '1';
-          }).catch(() => {
-            assetDescEl.textContent = 'Description unavailable.';
-            document.body.dataset.ready = '1';
-          });
-        }, undefined, (err) => {
-          assetDescEl.textContent = `Error loading model: ${err}`;
-          document.body.dataset.ready = '1';
-        });
-      }
-
-      nextBtn.onclick = () => loadAsset(currentAssetIndex + 1);
-      prevBtn.onclick = () => loadAsset(currentAssetIndex - 1);
-
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') loadAsset(currentAssetIndex + 1);
-        if (e.key === 'ArrowLeft') loadAsset(currentAssetIndex - 1);
-      });
-
-      const resizeCanvas = () => {
-        const canvas = renderer.domElement;
-        const rect = canvas.getBoundingClientRect();
-        renderer.setSize(rect.width, rect.height, false);
+        }
+        document.body.dataset.material = matName;
+        render();
       };
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      function animate() {
-        requestAnimationFrame(animate);
-        controls.update();
-        renderer.render(scene, camera);
-      }
-      animate();
-    }, undefined, (err) => {
-      console.error('HDR load error:', err);
+      materialSelector.appendChild(btn);
     });
+
+    const assets = [];
+
+    assetsIndex.then(index => {
+      assets.push(...index);
+      loadAsset(0);
+    });
+
+    let requestId = 0;
+    function loadAsset(index) {
+      if (!assets.length) return;
+      const request = ++requestId;
+      if (index < 0) index = assets.length - 1;
+      if (index >= assets.length) index = 0;
+      currentAssetIndex = index;
+      const asset = assets[currentAssetIndex];
+
+      if (currentMesh) {
+        currentMesh.traverse(child => { if (child.isMesh) child.geometry.dispose(); });
+        scene.remove(currentMesh);
+        currentMesh = null;
+      }
+
+      document.body.dataset.asset = asset.id;
+      document.body.dataset.ready = '0';
+
+      assetNameEl.textContent = asset.name;
+      assetDescEl.textContent = 'Loading description...';
+
+      assetImgEl.src = `assets/${asset.id}.webp`;
+
+      loader.load(`assets/${asset.id}.glb`, (gltf) => {
+        if (request !== requestId) { gltf.scene.traverse(o => o.geometry?.dispose()); return; }
+        currentMesh = gltf.scene;
+        scene.add(currentMesh);
+
+        currentMesh.traverse((child) => {
+          if (child.isMesh) child.material = currentMaterial;
+        });
+
+        const bbox = new THREE.Box3().setFromObject(currentMesh);
+        const size = bbox.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 10 / maxDim;
+        currentMesh.scale.set(scale, scale, scale);
+        currentMesh.position.set(0, size.y * scale / 2, 0);
+        const objectCenterY = size.y * scale / 2;
+        camera.position.set(0, objectCenterY, 10);
+        camera.lookAt(0, objectCenterY, 0);
+
+        controls.target.set(0, objectCenterY, 0);
+        controls.update();
+
+        render();
+        document.body.dataset.ready = '1';
+        fetch(`assets/${asset.id}.md`).then(r => r.text()).then(text => {
+          if (request === requestId) assetDescEl.textContent = text.trim();
+        }).catch(() => {
+          if (request === requestId) assetDescEl.textContent = 'Description unavailable.';
+        });
+      }, event => { if (request === requestId) projectScene.progress(event); }, () => {
+        if (request === requestId) projectScene.fail('The 3D model could not be loaded. Retry to open it again.');
+      });
+    }
+
+    nextBtn.onclick = () => loadAsset(currentAssetIndex + 1);
+    prevBtn.onclick = () => loadAsset(currentAssetIndex - 1);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') loadAsset(currentAssetIndex + 1);
+      if (e.key === 'ArrowLeft') loadAsset(currentAssetIndex - 1);
+    });
+
+    const resizeCanvas = () => {
+      const canvas = renderer.domElement;
+      const rect = canvas.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(1, rect.height);
+      camera.updateProjectionMatrix();
+      render();
+    };
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    renderer.setAnimationLoop(() => controls.update());
   </script>
 </body>
 </html>

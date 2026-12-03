@@ -1,3 +1,4 @@
+import { loadLighting } from '../../lighting.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -5,8 +6,8 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 
-const ENV_URL = 'env/photo_studio_loft_hall_2k.hdr';
-const MAX_DPR = 2;
+const ENV_URL = 'env/studio.hdr';
+let dirty = true;
 const SIZE = 2;  
 const SKY_HEIGHT = 2.2;  
 
@@ -21,7 +22,7 @@ const ui = {
 };
 
 const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
+renderer.setPixelRatio(projectScene.pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,7 +99,7 @@ const shadowDarkness = { glass: 0.45 };
 
 const SHADOW_EXTENT = SIZE * 2;
 const shadow = (() => {
-  const res = 512;
+  const res = 256;
   const rt = new THREE.WebGLRenderTarget(res, res);
   const rtBlur = new THREE.WebGLRenderTarget(res, res);
   rt.texture.generateMipmaps = rtBlur.texture.generateMipmaps = false;
@@ -187,6 +188,7 @@ function applyMaterial() {
 }
 
 function setMaterial(name) {
+  dirty = true;
   if (!materials[name]) return;
   materialName = name;
   body.dataset.material = name;
@@ -223,6 +225,7 @@ function frame(root) {
 
 async function show(i) {
   const n = index.length;
+  if (!n) return;
   current = ((i % n) + n) % n;
   const { id, name } = index[current];
   const token = ++loadToken;
@@ -232,16 +235,15 @@ async function show(i) {
   ui.name.textContent = name;
   ui.counter.textContent = `${current + 1} / ${n}`;
   ui.source.alt = name;
-  ui.source.src = `assets/${id}.png`;
+  ui.source.src = `assets/${id}.webp`;
 
-  const [gltf, text] = await Promise.all([
-    gltfLoader.loadAsync(`assets/${id}.glb`),
-    fetch(`assets/${id}.md`).then((r) => r.text()),
-    ui.source.decode(),
-  ]);
+  ui.description.textContent = '';
+  fetch(`assets/${id}.md`).then(r => r.ok ? r.text() : '').then(text => {
+    if (token === loadToken) ui.description.textContent = text.trim();
+  }).catch(() => {});
+  const gltf = await gltfLoader.loadAsync(`assets/${id}.glb`, projectScene.progress);
   if (token !== loadToken) { disposeModel(gltf.scene); return; }
 
-  ui.description.textContent = text.trim();
   if (model) { scene.remove(model); disposeModel(model); }
   model = new THREE.Group();
   model.add(gltf.scene);
@@ -257,20 +259,24 @@ async function show(i) {
 }
 
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio, MAX_DPR);
+  const dpr = projectScene.pixelRatio();
   const w = ui.canvas.clientWidth, h = ui.canvas.clientHeight;
   const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
   if (renderer.getPixelRatio() === dpr && buf.x === Math.floor(w * dpr) && buf.y === Math.floor(h * dpr)) return;
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
+  dirty = true;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 
+controls.addEventListener('change', () => { dirty = true; });
 renderer.setAnimationLoop(() => {
   resize();
   controls.update();
+  if (!dirty && (loading || !needReady)) return;
+  dirty = false;
   renderer.render(scene, camera);
   if (needReady && !loading) {
     needReady = false;
@@ -286,25 +292,14 @@ window.addEventListener('keydown', (e) => {
 });
 for (const b of ui.materialButtons) b.addEventListener('click', () => setMaterial(b.dataset.material));
 
-async function precompile() {
-  let geo = null;
-  model?.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
-  if (!geo) return;
-  const tmp = new THREE.Scene();
-  for (const m of Object.values(materials)) tmp.add(new THREE.Mesh(geo, m));
-  await renderer.compileAsync(tmp, camera, scene);
-}
-
-setMaterial('gold');
-const envReady = new HDRLoader().loadAsync(ENV_URL).then((hdr) => {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromEquirectangular(hdr).texture;
-  pmrem.dispose();
-  hdr.mapping = THREE.EquirectangularReflectionMapping;
-  scene.background = hdr;
+const fill = new THREE.HemisphereLight(0xffffff, 0x999999, 1.2);
+scene.add(fill);
+loadLighting('studio').then(map => { scene.environment = map; dirty = true; }).catch(() => {});
+new HDRLoader().loadAsync(ENV_URL).then(hdr => {
   skybox = groundedSkybox(hdr);
   scene.add(skybox);
-});
-index = await fetch('assets/index.json').then((r) => r.json());
-await Promise.all([envReady, show(0)]);
-precompile();
+  dirty = true;
+}).catch(() => {});
+setMaterial('gold');
+index = await fetch('assets/index.json').then(r => r.json());
+await show(0);

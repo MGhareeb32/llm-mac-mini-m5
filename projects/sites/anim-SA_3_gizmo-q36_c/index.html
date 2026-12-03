@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VRM Animation Editor</title>
 <style>
 @layer project {
@@ -60,11 +61,12 @@ input[type=range] { width: 100%; margin: 2px 0; }
 .key-row { height: 22px; position: relative; }
 }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=system-type">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=system-type">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui">
+<script src="../../scene-status.js?v=viewer2"></script>
 <div id="panel" class="glass">
   <h3>Model Picker</h3>
   <div id="model-list"></div>
@@ -109,7 +111,7 @@ input[type=range] { width: 100%; margin: 2px 0; }
   }
 }
 </script>
-<script type="module" src="../../scene-status.js"></script>
+
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -117,7 +119,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadLighting } from '../../lighting.js';
 
 const gltfLoader = new GLTFLoader();
 gltfLoader.register(parser => new VRMLoaderPlugin(parser));
@@ -127,7 +129,7 @@ document.body.insertBefore(canvas, document.body.firstChild);
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(projectScene.pixelRatio());
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -139,17 +141,14 @@ scene.background = new THREE.Color(0x87CEEB);
 const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 1.6, 4);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-const roomEnv = new RoomEnvironment();
-const envTex = pmrem.fromScene(roomEnv, 0.04).texture;
-scene.environment = envTex;
-roomEnv.dispose();
-pmrem.dispose();
+const fill = new THREE.HemisphereLight(0xffffff, 0x777788, 0.55);
+scene.add(fill);
+loadLighting('room').then(map => { scene.environment = map; invalidate(); }).catch(() => {});
 
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
 keyLight.position.set(3, 5, 4);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(1024, 1024);
 keyLight.shadow.camera.left = -5;
 keyLight.shadow.camera.right = 5;
 keyLight.shadow.camera.top = 5;
@@ -180,8 +179,7 @@ gizmo.addEventListener('objectChange', () => {
   updateSlidersFromSelected();
   updateTimelineMarkers();
 });
-gizmo.addEventListener('mousedown', () => { controls.enabled = false; });
-gizmo.addEventListener('mouseup', () => { controls.enabled = true; });
+gizmo.addEventListener('dragging-changed', event => { controls.enabled = !event.value; });
 scene.add(gizmo.getHelper());
 
 let currentModel = null;  
@@ -194,24 +192,30 @@ let isPlaying = false;
 let playStartTime = 0;
 let playStartT = 0;
 let playing = false;
-let shadowMeshes = [];  
+let modelRequest = 0;
+let redraw = true;
+function invalidate() { redraw = true; }
+controls.addEventListener('change', invalidate);
+gizmo.addEventListener('change', invalidate);
+document.addEventListener('input', invalidate);
 
 const loader = gltfLoader;
 
 function loadModel(url, id) {
   return new Promise((resolve, reject) => {
     document.body.dataset.ready = '0';
-    if (shadowMeshes.length > 0) {
-      shadowMeshes.forEach(sm => { scene.remove(sm); VRMUtils.deepDispose(sm); });
-      shadowMeshes = [];
-    }
-    if (currentModel) { VRMUtils.deepDispose(currentModel); currentModel.traverse(c => scene.remove(c)); }
+    const request = ++modelRequest;
+    gizmo.detach();
+    if (currentModel) { scene.remove(currentModel); VRMUtils.deepDispose(currentModel); }
     keysToBones = {};  
     currentModel = null;
     currentVRM = null;
     const resolvedUrl = url.startsWith('./') ? url.slice(2) : url;
     loader.load(resolvedUrl, (gltf) => {
+      if (request !== modelRequest) { VRMUtils.deepDispose(gltf.scene); resolve(); return; }
       const vrm = gltf.userData.vrm;
+      VRMUtils.removeUnnecessaryVertices(vrm.scene);
+      VRMUtils.combineSkeletons(vrm.scene);
       currentVRM = vrm;
       const model = gltf.scene;
 
@@ -222,16 +226,6 @@ function loadModel(url, id) {
         if (c.isMesh && c.geometry && c.material) {
           c.castShadow = true;
           c.receiveShadow = true;
-          const m = c.material;
-          const isMToon = m && (m.isMToonMaterial || (m.extensions && m.extensions.isMToonMaterial));
-          if (isMToon) {
-            const sMesh = new THREE.Mesh(c.geometry.clone(), new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9, metalness: 0 }));
-            sMesh.castShadow = true;
-            sMesh.raycast = () => {};
-            sMesh.userData.shadowCaster = true;
-            scene.add(sMesh);
-            shadowMeshes.push(sMesh);
-          }
         }
       });
 
@@ -253,7 +247,7 @@ function loadModel(url, id) {
 
       renderer.render(scene, camera);
       resolve();
-    }, undefined, reject);
+    }, event => { if (request === modelRequest) projectScene.progress(event); }, err => { if (request === modelRequest) reject(err); else resolve(); });
   });
 }
 
@@ -303,7 +297,7 @@ const modelList = document.getElementById('model-list');
 let modelIndexData = [];
 
 async function loadModels() {
-  const resp = await fetch('../../anim/base/models/index.json');
+  const resp = await fetch('../../anim/base/models/index.json?v=viewer2');
   modelIndexData = await resp.json();
   modelIndexData.forEach(m => {
     const btn = document.createElement('button');
@@ -438,13 +432,13 @@ const tlPlayhead = document.getElementById('tl-playhead');
 const tlMarkerRow = document.getElementById('tl-marker-row');
 const keyList = document.getElementById('key-list');
 
-function updateTimeline() {
+function updateTimeline(rebuild = true) {
   const tl = document.getElementById('timeline');
   const w = tl.clientWidth;
   const px = (currentTime / DURATION) * w;
   tlPlayhead.style.left = px + 'px';
   document.body.dataset.time = currentTime.toFixed(3);
-  updateTimelineMarkers();
+  if (rebuild) updateTimelineMarkers();
 }
 
 function updateTimelineMarkers() {
@@ -787,6 +781,7 @@ function setTime(t) {
 }
 
 function applyPoseAtTime(t) {
+  invalidate();
   if (!currentVRM || !currentVRM.humanoid) return;
   const bones = currentVRM.humanoid.humanBones;
   const boneNames = Object.keys(keys);
@@ -856,6 +851,8 @@ let lastFrameTime = 0;
 function renderLoop(timestamp) {
   requestAnimationFrame(renderLoop);
 
+  if (!isPlaying && !redraw) return;
+  redraw = false;
   if (lastFrameTime === 0) lastFrameTime = timestamp;
 
   if (isPlaying && currentVRM) {
@@ -864,18 +861,13 @@ function renderLoop(timestamp) {
     currentTime = playStartT + elapsed * speed;
     const loop = document.getElementById('loop').checked;
     if (loop) {
-      while (currentTime >= DURATION) currentTime -= DURATION;
+      currentTime %= DURATION;
     } else {
       if (currentTime > DURATION) { currentTime = DURATION; pause(); }
     }
     applyPoseAtTime(currentTime);
-    updateTimeline();
+    updateTimeline(false);
   }
-
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
 
   if (currentVRM) {
     const hips = currentVRM.humanoid.getNormalizedBoneNode('hips');
@@ -899,41 +891,20 @@ function renderLoop(timestamp) {
   lastFrameTime = timestamp;
 }
 
-window.addEventListener('resize', () => {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio, 2);
-  canvas.style.width = w + 'px';
-  canvas.style.height = h + 'px';
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  panelEl.style.width = '280px';
-  panelEl.style.height = h + 'px';
-  const tlW = w - 280;
-  tlEl.style.left = '280px';
-  tlEl.style.width = (tlW > 0 ? tlW : 1640) + 'px';
-  tlEl.style.height = '140px';
-  renderer.setSize(w, h);
-  renderer.setPixelRatio(dpr);
-  camera.aspect = w / h;
+function resize() {
+  invalidate();
+  renderer.setPixelRatio(projectScene.pixelRatio());
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  drawRuler();
-  updateTimeline();
-});
+}
+window.addEventListener('resize', resize);
+resize();
 
 const tlObserver = new ResizeObserver(() => { drawRuler(); updateTimeline(); });
 tlObserver.observe(document.getElementById('timeline'));
 
 window.__frames = (n) => new Promise(res => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-
-canvas.style.cssText = 'position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:0;';
-canvas.width = 1920;
-canvas.height = 1080;
-
-const panelEl = document.getElementById('panel');
-const tlEl = document.getElementById('timeline');
-panelEl.style.cssText = 'position:absolute;top:0;left:0;width:280px;height:1080px;z-index:1;';
-tlEl.style.cssText = 'position:absolute;bottom:0;left:280px;width:1640px;height:140px;z-index:1;';
 
 document.body.dataset.model = '';
 document.body.dataset.ready = '0';

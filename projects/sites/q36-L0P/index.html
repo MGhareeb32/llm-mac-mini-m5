@@ -35,11 +35,12 @@
   #loading { color: #aaa; font-size: 14px; text-align: center; padding: 40px 0; }
 }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=system-type">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=system-type">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui">
+<script src="../../scene-status.js?v=viewer2"></script>
 <div id="ui" class="glass">
   <div id="nav">
     <button id="prev">&#9664;</button>
@@ -67,7 +68,7 @@
   }
 }
 </script>
-<script type="module" src="../../scene-status.js"></script>
+
 
 <script type="module">
 import * as THREE from 'three';
@@ -75,16 +76,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/RGBELoader.js';
 
-const UI_WIDTH = 320;
+const sceneWidth = () => Math.max(1, innerWidth - document.getElementById('ui').offsetWidth);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, (window.innerWidth - UI_WIDTH) / window.innerHeight, 0.01, 100);
+const camera = new THREE.PerspectiveCamera(45, (sceneWidth()) / window.innerHeight, 0.01, 100);
 camera.position.set(0, 0.5, 3);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth - UI_WIDTH, window.innerHeight);
-renderer.domElement.style.width = (window.innerWidth - UI_WIDTH) + 'px';
+renderer.setPixelRatio(projectScene.pixelRatio());
+renderer.setSize(sceneWidth(), window.innerHeight);
+renderer.domElement.style.width = (sceneWidth()) + 'px';
 renderer.domElement.style.height = window.innerHeight + 'px';
 renderer.domElement.style.position = 'absolute';
 renderer.domElement.style.left = '0px';
@@ -276,9 +277,14 @@ async function showAsset(index) {
     document.body.dataset.ready = '0';
 
     document.getElementById('assetName').textContent = asset.name;
-    document.getElementById('description').textContent = descriptions[id] || '';
+    const description = document.getElementById('description');
+    description.textContent = descriptions[id] || '';
+    if (!descriptions[id]) fetch('assets/' + id + '.md').then(r => r.ok ? r.text() : '').then(text => {
+      descriptions[id] = text.trim();
+      if (document.body.dataset.asset === id) description.textContent = descriptions[id];
+    }).catch(() => {});
     const srcImg = document.getElementById('source');
-    srcImg.src = 'assets/' + id + '.png';
+    srcImg.src = 'assets/' + id + '.webp';
 
     const loadDiv = document.getElementById('loading');
     loadDiv.style.display = 'block';
@@ -337,7 +343,7 @@ async function showAsset(index) {
     renderer.render(scene, camera);
 
   } catch(e) {
-    document.getElementById('loading').textContent = 'Error: ' + e.message;
+    projectScene.fail('The model could not be opened. Retry to load it again.');
     console.error(e);
     document.body.dataset.ready = '0';
   } finally {
@@ -348,13 +354,6 @@ async function showAsset(index) {
 async function init() {
   const resp = await fetch('assets/index.json');
   indexData = await resp.json();
-
-  for (const asset of indexData) {
-    try {
-      const resp2 = await fetch('assets/' + asset.id + '.md');
-      descriptions[asset.id] = await resp2.text();
-    } catch {}
-  }
 
   const matContainer = document.getElementById('materials');
   for (const name of Object.keys(materialDefs)) {
@@ -385,31 +384,28 @@ async function init() {
     if (e.key === 'ArrowRight') showAsset(currentIndex + 1);
   });
 
-  await loadEnvMap('env/env_map.hdr');
+  loadEnvMap('env/env_map.hdr').then(() => renderer.render(scene, camera)).catch(() => {});
   await showAsset(0);
   window.app = { renderer, scene, camera };
-  renderer.setAnimationLoop(animate);
-}
-
-function animate() {
-  try { controls.update(); } catch(e) {}
-  renderer.render(scene, camera);
+  controls.addEventListener('change', () => renderer.render(scene, camera));
+  renderer.setAnimationLoop(() => controls.update());
 }
 
 window.addEventListener('resize', () => {
   try {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    const w = window.innerWidth - UI_WIDTH;
+    renderer.setPixelRatio(projectScene.pixelRatio());
+    const w = sceneWidth();
     const h = window.innerHeight;
     renderer.setSize(w, h);
     renderer.domElement.style.width = w + 'px';
     renderer.domElement.style.height = h + 'px';
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
   } catch(e) {}
 });
 
-init().catch(console.error);
+init().catch(() => projectScene.fail('The viewer could not open its assets. Please retry.'));
 </script>
 </body>
 </html>
