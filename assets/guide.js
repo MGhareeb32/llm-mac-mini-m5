@@ -46,18 +46,6 @@ function billingUnit(task){
 
 function unitPrice(value){return cash(value,4)}
 
-function cloudCostTable(group){
- const priced=group.filter(t=>cloudPrices[t.id]);
- if(!priced.length)return '<p class="empty-cost inset">The study recorded no cloud price for a passing run in this category.</p>';
- const ids=orderedModels(priced.flatMap(t=>Object.keys(cloudPrices[t.id])));
- return table(['Task',...ids.map(modelBadge)],priced.map(t=>{
-  const values=ids.map(id=>cloudPrices[t.id][id]);
-  const unit=billingUnit(t.id);
-  const label=trialLink(t.id,t.title)+(unit==='task'?'':'<small class="model-place">Per '+e(unit)+'</small>');
-  return [label,...comparisonCells(values.map(v=>v===undefined?'—':unitPrice(v)),values,true)];
- }));
-}
-
 function taskMixEditor(){
  const choices=movableTasks.map(id=>{
   const task=tasks.find(t=>t.id===id);

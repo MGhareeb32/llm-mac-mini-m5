@@ -140,7 +140,6 @@ function projects(){
 }
 let selectedRole='task';
 let matrixArea='gameplay';
-let matrixMode='scores';
 let machineMode='hardware';
 const ompRoles = [
  {id:'main', label:'main', model:'opus', purpose:'Coordinate a whole project.', projects:['browser3d','vrm']},
@@ -320,25 +319,25 @@ function detail(t){
 function evidence(taskId){
  const chosen=tasks.find(t=>t.id===taskId);
  if(chosen)matrixArea=chosen.area.id;
- $('main').innerHTML=`<section class="slide" aria-label="All models"><div class="glass panel matrix-panel"><div class="matrix-tools"><div id="matrixTabs" class="workload-tabs tab-strip inset"></div>${segmented("matrixMode","Matrix measure",[["scores","Scores"],["cost","Cloud cost"]],matrixMode)}</div><div id="matrixPage"><div id="matrixBody"></div></div></div></section>${chosen?`<section class="slide" aria-label="Trial details">${detail(chosen)}</section>`:''}`;
- const drawMatrix=area=>{
+ $('main').innerHTML=`<section class="slide" aria-label="All models"><div class="glass panel matrix-panel"><div id="matrixTabs" class="workload-tabs tab-strip inset"></div><div id="matrixPage"><div id="matrixBody"></div></div></div></section>${chosen?`<section class="slide" aria-label="Trial details">${detail(chosen)}</section>`:''}`;
+ workloadTabs('matrixTabs','matrixPage',matrixArea,area=>{
   matrixArea=area;
   const group=tasks.filter(t=>t.area.id===area);
   const verdict=`<div class="matrix-verdict inset">${tag(group[0].area.verdict)} <span>${e(group[0].area.conclusion)}</span></div>`;
-  if(matrixMode==='cost'){
-   $('matrixBody').innerHTML=verdict+cloudCostTable(group)+(group.some(t=>cloudPrices[t.id])?'<p class="small">USD per task or indicated unit, using the best passing run per model. Study prices use logged costs or token counts at trial rates. A dash means no comparable price.</p>':'');
-   return;
-  }
   const tested=orderedModels(group.flatMap(t=>t.attempts.map(run=>run.model)));
   const headers=['Task','Study verdict',...tested.map(id=>`${modelBadge(id)}<small class="model-place">${e(models[id].where)}</small>`)];
   const rows=group.map(t=>{
-   const picks=tested.map(id=>best(t,id));
-   return [trialLink(t.id,t.title),tag(t.winner),...scoreCells(picks)];
+   const scores=scoreCells(tested.map(id=>best(t,id)));
+   const prices=tested.map(id=>cloudPrices[t.id]?.[id]);
+   const amounts=comparisonCells(prices.map(v=>v==null?'':unitPrice(v)),prices,true);
+   const unit=billingUnit(t.id);
+   const label=trialLink(t.id,t.title)+(unit==='task'?'':`<small class="model-place">Cost per ${e(unit)}</small>`);
+   const cells=scores.map((score,i)=>prices[i]==null?score:`${score}<sub class="score-cost" title="Cloud cost per ${e(unit)} at study rates">${amounts[i]}</sub>`);
+   return [label,tag(t.winner),...cells];
   });
-  $('matrixBody').innerHTML=verdict+table(headers,rows)+`<p class="small">A tie means comparable outcomes, even when scores differ. A dash means untested. Bold marks the highest comparable score, including ties. Three-part ratings use their average. ${e(study.scale)}. </p>`;
- };
- workloadTabs('matrixTabs','matrixPage',matrixArea,drawMatrix);
- wireSegments('matrixMode',mode=>{matrixMode=mode;drawMatrix(matrixArea)});
+  const priceNote=group.some(t=>cloudPrices[t.id])?' Small prices show the cloud cost in USD per task or indicated unit, at study rates. The lowest cost is bold.':'';
+  $('matrixBody').innerHTML=verdict+table(headers,rows)+`<p class="small">A tie means comparable outcomes, even when scores differ. A dash means untested. Bold marks the highest comparable score, including ties. Three-part ratings use their average. ${e(study.scale)}.${priceNote}</p>`;
+ });
  $('matrixBody').onclick=event=>{
    const row=event.target.closest('tbody tr');
    if(!row||window.getSelection()?.toString())return;

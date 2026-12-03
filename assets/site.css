@@ -129,6 +129,7 @@ strong .model-chip { font-weight:700; }
 #matrixBody td a { font-weight:600; }
 #matrixBody td a::after { content:" →"; white-space:nowrap; }
 #matrixBody .small { margin-top:var(--stack-gap); }
+.score-cost { display:block; margin-top:var(--space-half); font-size:var(--meta); line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #matrixBody th .model-chip { white-space:nowrap; }
 .project-result { padding:var(--stack-gap); }
 .project-result p { margin:var(--space-1) 0; font-size:var(--label); }
@@ -277,18 +278,15 @@ input[type=range] { width:100%; }
  .model-record > summary .tag { grid-column:2; }
 }
 
-.section-tools,.matrix-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-1) var(--stack-gap); }
+.section-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-1) var(--stack-gap); }
 .hardware-panel { min-height:0; }
 .hardware-panel > p,.fit-panel > p { margin:var(--space-1) 0 var(--stack-gap); }
 .hardware-panel > p:last-child,.fit-panel > p:last-child { margin:var(--stack-gap) 0 0; }
 .fit-panel { overflow:auto; min-height:0; }
 .pair-list,.recipe-steps .inside { display:grid; gap:var(--stack-gap); }
-.pair-card,.recipe-steps .inside,.empty-cost { padding:var(--stack-gap); }
+.pair-card,.recipe-steps .inside { padding:var(--stack-gap); }
 .pair-card p { margin-top:var(--space-1); }
 .pair-card .sectionline { flex-wrap:wrap; }
-.matrix-tools { margin-bottom:var(--stack-gap); }
-.matrix-tools .workload-tabs { min-width:0; margin:0; flex:0 1 auto; }
-#matrixMode { flex:none; }
 .setup-layout { display:grid; grid-template-columns:minmax(13rem,.7fr) minmax(0,2fr); align-items:start; gap:var(--layout-gap); }
 .recipe-picker,.recipe-detail { min-width:0; }
 .recipe-list h3 { margin:var(--stack-gap) 0 var(--space-1); }
@@ -317,7 +315,7 @@ input[type=range] { width:100%; }
  .setup-layout { grid-template-columns:minmax(0,1fr); }
  .recipe-select { display:block; margin-top:var(--space-1); }
  .recipe-list { display:none; }
- .section-tools,.matrix-tools { align-items:start; }
+ .section-tools { align-items:start; }
 }
 .fit-notes { margin-top:var(--stack-gap); }
 .fit-notes .inside { display:grid; gap:var(--space-1); padding:var(--stack-gap); }
