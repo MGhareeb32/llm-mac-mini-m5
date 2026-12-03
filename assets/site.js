@@ -140,6 +140,8 @@ function projects(){
 }
 let selectedRole='task';
 let matrixArea='gameplay';
+let matrixMode='scores';
+let machineMode='hardware';
 const ompRoles = [
  {id:'main', label:'main', model:'opus', purpose:'Coordinate a whole project.', projects:['browser3d','vrm']},
  {id:'plan', label:'plan', model:'opus', purpose:'Plan a change before implementing it.', examples:['planning','e4-lockstep']},
@@ -227,10 +229,17 @@ function compareMacs(){
   {label:'Model benchmarks',rows:models},
   {label:'Media generation',rows:media}
  ];
- return `<section class="glass panel mac-comparison"><h2>Compare Macs</h2><p class="small">M5 Pro mini (16-core GPU) is the measured 1× baseline. Other Macs are estimates.</p>${groupedTable(headers,groups)}<p class="small">Bold marks the best value. Multipliers compare throughput or video render time. Prices are for 1 TB at Apple US, before tax, on Dec 3, 2026.</p></section>`;
+ return `<section class="glass panel mac-comparison"><div class="sectionline section-tools"><h2>Compare Macs</h2>${segmented("machineMode","Mac comparison",[["hardware","Hardware"],["fits","What fits"]],machineMode)}</div><div id="hardwarePanel" class="hardware-panel"><p class="small">M5 Pro mini (16-core GPU) is the measured 1× baseline. Other Macs are estimates.</p>${groupedTable(headers,groups)}<p class="small">Bold marks the best value. Multipliers compare throughput or video render time. Prices are for 1 TB at Apple US, before tax, on Dec 3, 2026.</p></div><div id="fitPanel" class="fit-panel" hidden>${fitPanel()}</div></section>`;
 }
 function routes(){
  $('main').innerHTML=`<section class="slide home-split" aria-label="Mac comparison and OMP roles">${compareMacs()}<section class="glass panel home-roles"><div class="sectionline"><h2>OMP roles</h2></div><div class="router task-mappings"><aside class="finder"><div id="roleList" class="pick-list"></div></aside><section id="roleCard" aria-label="Selected role and examples" aria-live="polite"></section></div></section></section>`;
+ const showMachine=mode=>{
+  machineMode=mode;
+  $('hardwarePanel').hidden=mode!=='hardware';
+  $('fitPanel').hidden=mode!=='fits';
+ };
+ wireSegments('machineMode',showMachine);
+ showMachine(machineMode);
  $('roleList').innerHTML=ompRoles.map(role=>{
   const local=localTieModels(role);
   const picks=local.length?local:[role.model];
@@ -278,6 +287,7 @@ function detail(t){
  const entries=ids.map((id,i)=>{
   const runs=t.attempts.filter(x=>x.model===id);
   const top=best(t,id);
+  const price=cloudPrices[t.id]?.[id];
   const own=media.filter(m=>m.owner===id).map(m=>m.item);
   const metric=(label,key,lower)=>[label,...comparisonCells(runs.map(x=>x[key]),runs.map(x=>x.score==='invalid'?null:x[key]),lower)];
   const rows=[
@@ -300,7 +310,7 @@ function detail(t){
   }else{
    artifact=`<p>No output file available. ${e(top.result)}</p>`;
   }
-  return `<details class="model-record disclosure"><summary>${modelBadge(id)}${tag(models[id].where)}<span>${topScores[i]}</span><span class="run-preview">${e(top.result)}</span></summary>
+  return `<details class="model-record disclosure"><summary>${modelBadge(id)}${tag(models[id].where)}<span>${topScores[i]}</span><span class="run-preview">${price!=null?`<b>${unitPrice(price)} / ${billingUnit(t.id)}</b> · `:''}${e(top.result)}</span></summary>
    <div class="inside"><section class="inset final-artifact"><h3>${t.id==='parallel'?'Measured outcome':'Final artifact'}</h3>${artifact}</section>
    <div class="run-columns"><details class="inset disclosure"><summary>Recorded runs (${runs.length})</summary>${table(['Measurement',...runs.map((_,i)=>'Run '+(i+1))],rows)}</details>
    <details class="inset disclosure"><summary>Inputs &amp; other files</summary><p>${e(t.experiment)}</p>${shared.length?`<h4>Shared trial files</h4><div class="trial-gallery">${gallery(shared)}</div>`:''}${others.length?`<h4>Other model artifacts</h4><div class="trial-gallery">${gallery(others)}</div>`:''}</details></div></div></details>`;
@@ -310,28 +320,34 @@ function detail(t){
 function evidence(taskId){
  const chosen=tasks.find(t=>t.id===taskId);
  if(chosen)matrixArea=chosen.area.id;
- $('main').innerHTML=`<section class="slide" aria-label="All models"><div class="glass panel matrix-panel"><div id="matrixTabs" class="workload-tabs tab-strip inset"></div><div id="matrixPage"><div id="matrixBody"></div></div></div></section>${chosen?`<section class="slide" aria-label="Trial details">${detail(chosen)}</section>`:''}`;
- workloadTabs('matrixTabs','matrixPage',matrixArea,area=>{
+ $('main').innerHTML=`<section class="slide" aria-label="All models"><div class="glass panel matrix-panel"><div class="matrix-tools"><div id="matrixTabs" class="workload-tabs tab-strip inset"></div>${segmented("matrixMode","Matrix measure",[["scores","Scores"],["cost","Cloud cost"]],matrixMode)}</div><div id="matrixPage"><div id="matrixBody"></div></div></div></section>${chosen?`<section class="slide" aria-label="Trial details">${detail(chosen)}</section>`:''}`;
+ const drawMatrix=area=>{
   matrixArea=area;
   const group=tasks.filter(t=>t.area.id===area);
+  const verdict=`<div class="matrix-verdict inset">${tag(group[0].area.verdict)} <span>${e(group[0].area.conclusion)}</span></div>`;
+  if(matrixMode==='cost'){
+   $('matrixBody').innerHTML=verdict+cloudCostTable(group)+(group.some(t=>cloudPrices[t.id])?'<p class="small">USD per task or indicated unit, using the best passing run per model. Study prices use logged costs or token counts at trial rates. A dash means no comparable price.</p>':'');
+   return;
+  }
   const tested=orderedModels(group.flatMap(t=>t.attempts.map(run=>run.model)));
   const headers=['Task','Study verdict',...tested.map(id=>`${modelBadge(id)}<small class="model-place">${e(models[id].where)}</small>`)];
   const rows=group.map(t=>{
    const picks=tested.map(id=>best(t,id));
    return [trialLink(t.id,t.title),tag(t.winner),...scoreCells(picks)];
   });
-  const category=study.areas.find(item=>item.id===area);
-  $('matrixBody').innerHTML=`<div class="matrix-verdict inset">${tag(category.verdict)} <span>${e(category.conclusion)}</span></div>`+table(headers,rows)+`<p class="small">A tie means comparable outcomes, even when scores differ. A dash means untested. Bold marks the highest comparable score, including ties. Three-part ratings use their average. ${e(study.scale)}. </p>`;
-  $('matrixBody').querySelector('tbody').onclick=event=>{
-   const row=event.target.closest('tr');
+  $('matrixBody').innerHTML=verdict+table(headers,rows)+`<p class="small">A tie means comparable outcomes, even when scores differ. A dash means untested. Bold marks the highest comparable score, including ties. Three-part ratings use their average. ${e(study.scale)}. </p>`;
+ };
+ workloadTabs('matrixTabs','matrixPage',matrixArea,drawMatrix);
+ wireSegments('matrixMode',mode=>{matrixMode=mode;drawMatrix(matrixArea)});
+ $('matrixBody').onclick=event=>{
+   const row=event.target.closest('tbody tr');
    if(!row||window.getSelection()?.toString())return;
    const target=row.querySelector('a');
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
    if(location.hash===target.hash)evidence(target.hash.slice('#matrix/'.length));
    else location.hash=target.hash;
-  };
- });
+ };
  if(chosen){
   prepareSlides(1);
   for(const preview of document.querySelectorAll('[data-preview]')){
@@ -363,7 +379,7 @@ function newQuiz(previous){
  });
  return {draw,answers:[],sides:draw.map(()=>Math.random()<.5?'l':'c'),revealing:false,
   bill:previous?.bill??defaultCloudBill,price:previous?.price??String(baselineMiniPrice),power:previous?.power??'5',
-  part:null,months:previous?.months??36};
+  mix:validTaskMix(previous?.mix),mode:'share',part:null,months:previous?.months??36};
 }
 function restoreQuiz(){
  const initial=newQuiz();
@@ -375,7 +391,7 @@ function restoreQuiz(){
   if(!Array.isArray(draw)||draw.length!==roundPools.length) return initial;
   if(!roundPools.every((pool,i)=>pool.some(round=>round.id===draw[i]))) return initial;
   return {
-   ...initial,...saved,draw,
+   ...initial,...saved,draw,mix:validTaskMix(saved.mix),mode:saved.mode==='tasks'?'tasks':'share',
    bill:saved.bill===''?defaultCloudBill:(saved.bill??defaultCloudBill),
    price:saved.price||initial.price,
    revealing:saved.revealing===true&&saved.answers.length>0
@@ -477,9 +493,11 @@ function calculatorFields(){
      <input id="price" class="field" type="number" required min="0" max="1000000" step="any" value="${e(q.price)}">
      <small>Default: M5 Pro mini, 16-core GPU · ${cash(baselineMiniPrice)}</small>
     </label>
-    <label>Local share of bill <b id="pct"></b><input type="range" min="0" max="100" id="part" value="${q.part}"></label>
+    ${select('shareMode','Estimate savings from',[['share','Share of my cloud bill'],['tasks','Monthly tasks moved to Mac']],q.mode)}
+    <div id="shareEditor"><label>Local share of bill <b id="pct"></b><input type="range" min="0" max="100" id="part" value="${q.part}"></label>
+    <p class="small">Your quiz picks set the starting percentage. Adjust it to match the charges you could drop.</p></div>
+    ${taskMixEditor()}
     <label>Local running cost · USD/month<input id="power" class="field" type="number" min="0" max="1000000" step="any" value="${e(q.power)}"></label>
-    <p class="small">Each example counts equally. “Either works” counts as locally usable. Adjust for the charges you could actually drop.</p>
    </div></details>
   </div></div>`;
 }
@@ -489,6 +507,11 @@ function updateProjection(){
  for(const field of amounts) q[field]=$(field).value;
  q.part=Number($('part').value);
  q.months=Number($('months').value);
+ q.mode=$('shareMode').value;
+ $('shareEditor').hidden=q.mode!=='share';
+ $('mixEditor').hidden=q.mode!=='tasks';
+ const estimated=Object.entries(q.mix).reduce((total,[key,count])=>total+mixValue(key,count),0);
+ $('mixValue').textContent=Object.keys(q.mix).length?`${unitPrice(estimated)} in cloud use per month. Savings are capped at your cloud bill.`:'Set a monthly count to include a task.';
  $('pct').textContent=q.part+'%';
  saveQuiz();
 
@@ -502,7 +525,8 @@ function updateProjection(){
   return;
  }
  const bill=Number(q.bill),price=Number(q.price);
- const saving=bill*q.part/100-Number(q.power);
+ const displaced=q.mode==='tasks'?Math.min(bill,estimated):bill*q.part/100;
+ const saving=displaced-Number(q.power);
  const running=bill-saving,difference=q.months*saving-price;
  let headline='No payback at this rate';
  if(saving>0) headline=price===0?'Savings start immediately':`Break-even in ${Math.ceil(price/saving)} months`;
@@ -533,7 +557,14 @@ function quizResults(){
  nav.before(toolbar);
  toolbar.append(nav);
  toolbar.insertAdjacentHTML('beforeend','<button id="restart" class="action">Retake quiz ↻</button>');
- for(const id of ['price','bill','power','part','months']) $(id).oninput=updateProjection;
+ drawMix();
+ $('mixAdd').onclick=()=>{
+  if(!$('mixCount').reportValidity())return;
+  q.mix[$('mixChoice').value]=Number($('mixCount').value);
+  drawMix();updateProjection();
+ };
+ $('mixChoice').onchange=()=>{$('mixCount').value=q.mix[$('mixChoice').value]??1};
+ for(const id of ['price','bill','power','part','months','shareMode']) $(id).oninput=updateProjection;
  updateProjection();
  $('restart').onclick=()=>{
   q=newQuiz(q);
@@ -544,13 +575,13 @@ function quizResults(){
 }
 function render(){
  const [requested,id,runId]=location.hash.slice(1).split('/');
- const section=({routes:'roles',roles:'roles',matrix:'matrix',projects:'projects',quiz:'quiz',machines:'roles',home:'roles'})[requested]||'roles';
+ const section=({routes:'roles',roles:'roles',matrix:'matrix',projects:'projects',setup:'setup',quiz:'quiz',machines:'roles',home:'roles'})[requested]||'roles';
  const project=section==='projects'&&study.scenarios.find(p=>p.id===id);
  const run=project&&project.runs.find(r=>r.id===runId&&r.site);
  document.body.classList.toggle('viewing-demo',Boolean(run));
  document.title=siteTitle;
  if(run){projectViewer(project,run);return}
- const sections=[['matrix','Matrix'],['projects','Agent Projects'],['quiz','Blind quiz']];
+ const sections=[['matrix','Matrix'],['projects','Agent Projects'],['setup','Setup'],['quiz','Blind quiz']];
  const homeLink=document.querySelector('.brand');
  if(section==='roles')homeLink.setAttribute('aria-current','page');
  else homeLink.removeAttribute('aria-current');
@@ -559,6 +590,7 @@ function render(){
  if(section==='roles')routes();
  else if(section==='matrix')evidence(id);
  else if(section==='projects')projects();
+ else if(section==='setup')setupPage(id);
  else if(section==='quiz')quiz();
 }
 window.addEventListener('hashchange',()=>{
