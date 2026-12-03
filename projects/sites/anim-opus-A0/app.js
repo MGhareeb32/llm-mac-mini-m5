@@ -359,14 +359,14 @@ function setModel(id) {
   state.modelId = id;
   setStatus(`Loading ${entry.name}…`);
   syncModelButtons();
-  const p = loader.loadAsync(entry.file, projectScene.progress).then(async (gltf) => {
+  const p = loader.loadAsync(entry.file, event => { if (token === state.loadToken) projectScene.progress(event); }).then(async (gltf) => {
     const vrm = gltf.userData.vrm;
-    VRMUtils.removeUnnecessaryVertices(vrm.scene);
-    VRMUtils.combineSkeletons(vrm.scene);
     if (token !== state.loadToken) {
       VRMUtils.deepDispose(gltf.scene);
-      return state.loadPromise;
+      return;
     }
+    VRMUtils.removeUnnecessaryVertices(vrm.scene);
+    VRMUtils.combineSkeletons(vrm.scene);
     VRMUtils.rotateVRM0(vrm);
     vrm.scene.traverse((o) => {
       if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
@@ -374,8 +374,10 @@ function setModel(id) {
     swapModel(vrm);
     setStatus(entry.name);
     await waitFrame();
+    if (token === state.loadToken) body.dataset.ready = '1';
   }).catch((err) => {
-    if (token === state.loadToken) projectScene.fail('The character could not be loaded. Check your connection and retry.');
+    if (token !== state.loadToken) return;
+    projectScene.fail('The character could not be loaded. Check your connection and retry.');
     throw err;
   });
   state.loadPromise = p;
@@ -728,7 +730,6 @@ function frame(now) {
   if (state.frameWaiters.length) {
     const waiters = state.frameWaiters;
     state.frameWaiters = [];
-    if (state.vrm) body.dataset.ready = '1';
     for (const r of waiters) r();
   }
 }
@@ -758,7 +759,7 @@ async function boot() {
   scene.remove(dummy);
   requestAnimationFrame(frame);
 
-  const res = await fetch('../../anim/base/models/index.json?v=viewer2');
+  const res = await fetch('../../anim/base/models/index.json?v=viewer3');
   state.models = await res.json();
   buildModelButtons();
   if (state.models.length) await setModel(state.models[0].id);

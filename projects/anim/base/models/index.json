@@ -2,37 +2,37 @@
  {
   "id": "sakurada_fumiriya",
   "name": "Sakurada Fumiriya",
-  "file": "../../anim/base/models/sakurada_fumiriya-web.vrm",
+  "file": "../../anim/base/models/sakurada_fumiriya-web.vrm?v=3",
   "thumb": "../../anim/base/models/sakurada_fumiriya.jpg"
  },
  {
   "id": "vrm1_sample",
   "name": "VRM1 Constraint Twist Sample",
-  "file": "../../anim/base/models/vrm1_sample-web.vrm",
+  "file": "../../anim/base/models/vrm1_sample-web.vrm?v=3",
   "thumb": "../../anim/base/models/vrm1_sample.jpg"
  },
  {
   "id": "avatarsample_d",
   "name": "Sendagaya Shibu (AvatarSample D)",
-  "file": "../../anim/base/models/avatarsample_d-web.vrm",
+  "file": "../../anim/base/models/avatarsample_d-web.vrm?v=3",
   "thumb": "../../anim/base/models/avatarsample_d.jpg"
  },
  {
   "id": "sendagaya_shino",
   "name": "Sendagaya Shino",
-  "file": "../../anim/base/models/sendagaya_shino-web.vrm",
+  "file": "../../anim/base/models/sendagaya_shino-web.vrm?v=3",
   "thumb": "../../anim/base/models/sendagaya_shino.jpg"
  },
  {
   "id": "avatarsample_g",
   "name": "Victoria Rubin (AvatarSample G)",
-  "file": "../../anim/base/models/avatarsample_g-web.vrm",
+  "file": "../../anim/base/models/avatarsample_g-web.vrm?v=3",
   "thumb": "../../anim/base/models/avatarsample_g.jpg"
  },
  {
   "id": "avatarsample_e",
   "name": "Bibi (AvatarSample E)",
-  "file": "../../anim/base/models/avatarsample_e-web.vrm",
+  "file": "../../anim/base/models/avatarsample_e-web.vrm?v=3",
   "thumb": "../../anim/base/models/avatarsample_e.jpg"
  }
 ]

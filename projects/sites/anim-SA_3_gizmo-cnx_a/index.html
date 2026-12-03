@@ -4,6 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VRM Animation Editor</title>
+<script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three-r187/build/three.module.js",
+        "three/addons/": "../../vendor/three-r187/examples/jsm/",
+        "@pixiv/three-vrm": "../../vendor/three-vrm/three-vrm.module.js"
+      }
+    }
+  </script>
+<link rel="preload" href="../../anim/base/models/sakurada_fumiriya-web.vrm?v=3" as="fetch" crossorigin>
+<link rel="preload" href="../../anim/base/models/index.json?v=viewer3" as="fetch" crossorigin>
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.module.js">
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.core.js">
+<link rel="modulepreload" href="../../vendor/three-vrm/three-vrm.module.js">
   <style>
 @layer project {
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -102,12 +116,12 @@
     }
   }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer3">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer3">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0" data-time="0.000" data-playing="0">
-<script src="../../scene-status.js?v=viewer2"></script>
+<script src="../../scene-status.js?v=viewer3"></script>
   <canvas id="canvas"></canvas>
   
   <div id="left-panel" class="glass">
@@ -189,15 +203,7 @@
     </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "../../vendor/three-r187/build/three.module.js",
-        "three/addons/": "../../vendor/three-r187/examples/jsm/",
-        "@pixiv/three-vrm": "../../vendor/three-vrm/three-vrm.module.js"
-      }
-    }
-  </script>
+
 
   <script type="module">
     import * as THREE from 'three';
@@ -280,7 +286,7 @@
     let selectedBone = null;
     let modelId = '';
 
-    const modelIndex = await (await fetch('../../anim/base/models/index.json?v=viewer2')).json();
+    const modelIndex = await (await fetch('../../anim/base/models/index.json?v=viewer3')).json();
 
     const modelPicker = document.getElementById('model-picker');
     modelIndex.forEach((m, i) => {
@@ -673,7 +679,15 @@
         }
       }
       
-      const gltf = await loader.loadAsync(modelData.file, event => { if (request === modelRequest) projectScene.progress(event); });
+      let gltf;
+      try {
+        gltf = await loader.loadAsync(modelData.file, event => {
+          if (request === modelRequest) projectScene.progress(event);
+        });
+      } catch (error) {
+        if (request === modelRequest) projectScene.fail('The character could not be loaded. Check your connection and retry.');
+        return;
+      }
       if (request !== modelRequest) { VRMUtils.deepDispose(gltf.scene); return; }
       vrm = gltf.userData.vrm;
       VRMUtils.removeUnnecessaryVertices(vrm.scene);
@@ -765,10 +779,6 @@
 
     async function setModel(id) {
       await loadModel(id);
-    }
-
-    if (modelIndex.length > 0) {
-      await setModel(modelIndex[0].id);
     }
 
     function exportJSON() {
@@ -1011,6 +1021,7 @@
     app.exportJSON = exportJSON;
     app.importJSON = importJSON;
     app.exportGLB = exportGLB;
+    if (modelIndex.length) setModel(modelIndex[0].id);
 
     lastTime = Date.now();
     animationId = requestAnimationFrame(loop);

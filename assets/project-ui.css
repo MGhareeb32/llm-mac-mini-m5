@@ -75,3 +75,5 @@ body:has(.viewer-status) #loading { display:none; }
 .viewer-opening::before { grid-column:1; grid-row:2; }
 .viewer-opening:not(.viewer-error) span:not(.media-status) { grid-column:1; grid-row:2; padding-left:1.5rem; }
 .project-ui { --blur:none; }
+.viewer-status:not(.viewer-error) { pointer-events:none; }
+.viewer-status button { pointer-events:auto; }

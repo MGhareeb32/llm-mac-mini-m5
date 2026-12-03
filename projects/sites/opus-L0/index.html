@@ -4,10 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bronze Age Asset Browser</title>
-<link rel="icon" href="data:,">
-<style>@import url("style.css") layer(project);</style>
-<link rel="modulepreload" href="../../vendor/three-r187/build/three.module.js">
-<link rel="modulepreload" href="../../vendor/three-r187/build/three.core.js">
 <script type="importmap">
 {
   "imports": {
@@ -16,13 +12,20 @@
   }
 }
 </script>
+<link rel="preload" href="assets/crested-helmet.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/index.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.module.js">
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.core.js">
+<link rel="icon" href="data:,">
+<style>@import url("style.css") layer(project);</style>
 
-<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
+
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer3">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer3">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0">
-<script src="../../scene-status.js?v=viewer2"></script>
+<script src="../../scene-status.js?v=viewer3"></script>
 <canvas id="view"></canvas>
 
 <header class="glass title">
@@ -30,8 +33,8 @@
   <span id="counter"></span>
 </header>
 
-<button id="prev" class="arrow" aria-label="Previous asset">&#x2039;</button>
-<button id="next" class="arrow" aria-label="Next asset">&#x203A;</button>
+<button disabled id="prev" class="arrow" aria-label="Previous asset">&#x2039;</button>
+<button disabled id="next" class="arrow" aria-label="Next asset">&#x203A;</button>
 
 <aside id="panel" class="glass">
   <h2 id="name"></h2>
@@ -50,6 +53,6 @@
 
 <div class="glass" id="loading">Loading…</div>
 
-<script type="module" src="main.js?v=viewer2"></script>
+<script type="module" src="main.js?v=viewer3"></script>
 </body>
 </html>

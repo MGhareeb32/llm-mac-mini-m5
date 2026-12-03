@@ -37,13 +37,14 @@
     document.body.dataset.ready = '0';
   }
   function sync() {
-    if (failed) return;
     if (document.body.dataset.ready === '1') {
+      failed = false;
+      panel.classList.remove('viewer-error');
       clearTimeout(timeout);
       panel.hidden = true;
       panel.classList.remove('viewer-opening');
       preview.hidden = true;
-    } else if (panel.hidden) {
+    } else if (!failed && panel.hidden) {
       loading('Opening scene…');
     }
   }
@@ -59,6 +60,7 @@
   window.projectScene = {
     fail, loading,
     progress(event) {
+      if (document.body.dataset.ready === '1') return;
       const message = 'Loading model · ' + (event.loaded / 1048576).toFixed(1) + ' MiB';
       if (!failed && text.textContent !== message) loading(message);
     },

@@ -4,6 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Bronze Age Asset Browser</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../vendor/three-r170/build/three.module.js",
+    "three/addons/": "../../vendor/three-r170/examples/jsm/",
+    "three/addons/controls/OrbitControls.js": "../../vendor/three-r168/examples/jsm/controls/OrbitControls.js",
+    "three/addons/RGBELoader.js": "../../vendor/three-r168/examples/jsm/loaders/RGBELoader.js",
+    "../../vendor/three-r170/examples/utils/BufferGeometryUtils.js": "../../vendor/three-r187/examples/jsm/utils/BufferGeometryUtils.js"
+  }
+}
+</script>
+<link rel="preload" href="assets/crested_helmet.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/index.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="../../vendor/three-r170/build/three.module.js">
 <style>
 @layer project {
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -35,16 +49,16 @@
   #loading { color: #aaa; font-size: 14px; text-align: center; padding: 40px 0; }
 }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer3">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer3">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui">
-<script src="../../scene-status.js?v=viewer2"></script>
+<script src="../../scene-status.js?v=viewer3"></script>
 <div id="ui" class="glass">
   <div id="nav">
-    <button id="prev">&#9664;</button>
-    <button id="next">&#9654;</button>
+    <button disabled id="prev">&#9664;</button>
+    <button disabled id="next">&#9654;</button>
   </div>
   <div id="asset-info">
     <h2 id="assetName">Loading…</h2>
@@ -57,17 +71,7 @@
   <div id="loading">Loading 3D model…</div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "../../vendor/three-r170/build/three.module.js",
-    "three/addons/": "../../vendor/three-r170/examples/jsm/",
-    "three/addons/controls/OrbitControls.js": "../../vendor/three-r168/examples/jsm/controls/OrbitControls.js",
-    "three/addons/RGBELoader.js": "../../vendor/three-r168/examples/jsm/loaders/RGBELoader.js",
-    "../../vendor/three-r170/examples/utils/BufferGeometryUtils.js": "../../vendor/three-r187/examples/jsm/utils/BufferGeometryUtils.js"
-  }
-}
-</script>
+
 
 
 <script type="module">
@@ -385,6 +389,8 @@ async function init() {
   });
 
   loadEnvMap('env/env_map.hdr').then(() => renderer.render(scene, camera)).catch(() => {});
+  document.getElementById('prev').disabled = false;
+  document.getElementById('next').disabled = false;
   await showAsset(0);
   window.app = { renderer, scene, camera };
   controls.addEventListener('change', () => renderer.render(scene, camera));

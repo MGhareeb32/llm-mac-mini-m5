@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VRM Animation Editor</title>
-<link rel="icon" href="data:,">
-<style>@import url("style.css") layer(project);</style>
 <script type="importmap">
 {
   "imports": {
@@ -15,13 +13,21 @@
   }
 }
 </script>
+<link rel="preload" href="../../anim/base/models/sakurada_fumiriya-web.vrm?v=3" as="fetch" crossorigin>
+<link rel="preload" href="../../anim/base/models/index.json?v=viewer3" as="fetch" crossorigin>
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.module.js">
+<link rel="modulepreload" href="../../vendor/three-r187/build/three.core.js">
+<link rel="modulepreload" href="../../vendor/three-vrm/three-vrm.module.js">
+<link rel="icon" href="data:,">
+<style>@import url("style.css") layer(project);</style>
 
-<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
+
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer3">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer3">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0" data-playing="0" data-time="0.000">
-<script src="../../scene-status.js?v=viewer2"></script>
+<script src="../../scene-status.js?v=viewer3"></script>
 <canvas id="view"></canvas>
 
 <aside id="panel" class="glass">
@@ -87,6 +93,6 @@
   <div id="playhead-layer"><div id="playhead"></div></div>
 </div>
 
-<script type="module" src="./app.js?v=viewer2"></script>
+<script type="module" src="./app.js?v=viewer3"></script>
 </body>
 </html>

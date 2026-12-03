@@ -241,7 +241,15 @@ async function show(i) {
   fetch(`assets/${id}.md`).then(r => r.ok ? r.text() : '').then(text => {
     if (token === loadToken) ui.description.textContent = text.trim();
   }).catch(() => {});
-  const gltf = await gltfLoader.loadAsync(`assets/${id}.glb`, projectScene.progress);
+  let gltf;
+  try {
+    gltf = await gltfLoader.loadAsync(`assets/${id}.glb`, event => {
+      if (token === loadToken) projectScene.progress(event);
+    });
+  } catch (error) {
+    if (token === loadToken) projectScene.fail('The 3D model could not be opened. Check your connection and retry.');
+    return;
+  }
   if (token !== loadToken) { disposeModel(gltf.scene); return; }
 
   if (model) { scene.remove(model); disposeModel(model); }
@@ -302,4 +310,6 @@ new HDRLoader().loadAsync(ENV_URL).then(hdr => {
 }).catch(() => {});
 setMaterial('gold');
 index = await fetch('assets/index.json').then(r => r.json());
+document.getElementById('prev').disabled = false;
+document.getElementById('next').disabled = false;
 await show(0);

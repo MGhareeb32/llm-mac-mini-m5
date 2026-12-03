@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bronze Age Asset Browser</title>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../../vendor/three-r168/build/three.module.js",
+      "three/addons/": "../../vendor/three-r168/examples/jsm/"
+    }
+  }
+  </script>
+<link rel="preload" href="assets/crested_helmet.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/index.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="../../vendor/three-r168/build/three.module.js">
   <style>
 @layer project {
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -43,12 +54,12 @@
     }
   }
 </style>
-<link rel="stylesheet" href="../../../assets/theme.css?v=viewer2">
-<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer2">
+<link rel="stylesheet" href="../../../assets/theme.css?v=viewer3">
+<link rel="stylesheet" href="../../../assets/project-ui.css?v=viewer3">
 <script defer src="../../../assets/media-status.js"></script>
 </head>
 <body class="project-ui" data-ready="0">
-<script src="../../scene-status.js?v=viewer2"></script>
+<script src="../../scene-status.js?v=viewer3"></script>
   <canvas id="canvas"></canvas>
   <div id="controls">
     <div id="panel" class="glass">
@@ -57,20 +68,13 @@
       <div id="description"></div>
       <div id="material-selector"></div>
       <div id="nav">
-        <button id="prev">&lt; Prev</button>
-        <button id="next">Next &gt;</button>
+        <button disabled id="prev">&lt; Prev</button>
+        <button disabled id="next">Next &gt;</button>
       </div>
     </div>
   </div>
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "../../vendor/three-r168/build/three.module.js",
-      "three/addons/": "../../vendor/three-r168/examples/jsm/"
-    }
-  }
-  </script>
+
 
 
   <script type="module">
@@ -170,6 +174,8 @@
 
     assetsIndex.then(index => {
       assets.push(...index);
+      prevBtn.disabled = false;
+      nextBtn.disabled = false;
       loadAsset(0);
     });
 
