@@ -79,6 +79,7 @@
 
   <script type="module">
     import * as THREE from 'three';
+    import { lightPreview } from '../../preview-lighting.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
@@ -103,11 +104,13 @@
 
     window.app = { renderer, camera, scene };
 
+    const removePreviewLights = lightPreview(scene);
     const rgbeLoader = new RGBELoader();
-    rgbeLoader.load('env/environment.hdr', (texture) => {
+    rgbeLoader.load('env/environment.hdr?v=4', (texture) => {
       texture.mapping = THREE.EquirectangularReflectionMapping;
       scene.background = texture;
       scene.environment = texture;
+      removePreviewLights();
       render();
     }, undefined, () => {});
     const fill = new THREE.HemisphereLight(0xffffff, 0x777777, 1.4);

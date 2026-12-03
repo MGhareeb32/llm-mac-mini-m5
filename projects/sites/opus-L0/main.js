@@ -1,3 +1,4 @@
+import { lightPreview } from '../../preview-lighting.js';
 import { loadLighting } from '../../lighting.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -302,7 +303,12 @@ for (const b of ui.materialButtons) b.addEventListener('click', () => setMateria
 
 const fill = new THREE.HemisphereLight(0xffffff, 0x999999, 1.2);
 scene.add(fill);
-loadLighting('studio').then(map => { scene.environment = map; dirty = true; }).catch(() => {});
+const removePreviewLights = lightPreview(scene);
+loadLighting('studio').then(map => {
+  scene.environment = map;
+  removePreviewLights();
+  dirty = true;
+}).catch(() => {});
 new HDRLoader().loadAsync(ENV_URL).then(hdr => {
   skybox = groundedSkybox(hdr);
   scene.add(skybox);
