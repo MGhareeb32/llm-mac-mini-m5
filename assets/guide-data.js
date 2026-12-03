@@ -1,73 +1,18 @@
-const cloudPrices = {
- "p3-ring": {
-  "haiku": 0.0006808,
-  "sonnet": 0.020696,
-  "opus": 0.034152
- },
- "p7-color": {
-  "haiku": 0.0013136,
-  "sonnet": 0.026422,
-  "opus": 0.040144
- },
- "omp-edit": {
-  "sonnet": 0.058359,
-  "haiku": 0.004013855
- },
- "e4-rename": {
-  "sonnet": 0.0551,
-  "opus": 0.1244
- },
- "e4-perf": {
-  "sonnet": 1.0223,
-  "opus": 3.2988
- },
- "e4-helpers": {
-  "sonnet": 0.178,
-  "opus": 0.4474
- },
- "e4-lockstep": {
-  "sonnet": 0.3464
- },
- "p1-commit": {
-  "haiku": 0.0036792,
-  "sonnet": 0.074004,
-  "opus": 0.146988
- },
- "scout": {
-  "haiku": 0.002089395
- },
- "p6-cached": {
-  "haiku": 0.0124994,
-  "sonnet": 0.0277908,
-  "opus": 0.94384
- },
- "p2-recall": {
-  "haiku": 0.127678,
-  "sonnet": 0.519242,
-  "opus": 1.055044
- },
- "p5-barks": {
-  "sonnet": 0.012868,
-  "opus": 0.017996
- },
- "e2-review": {
-  "sonnet": 0.039264,
-  "opus": 0.047548
- },
- "ui-review": {
-  "haiku": 0.0004552,
-  "sonnet": 0.014414,
-  "opus": 0.013628
- },
- "ip4-icons": {
-  "sonnet": 0.104162,
-  "opus": 0.146864
- },
- "i1-icon": {
-  "gptimg": 0.0049
- }
+const movableModels = {
+ "p3-ring": ["haiku", "sonnet", "opus"],
+ "p7-color": ["haiku", "sonnet", "opus"],
+ "omp-edit": ["sonnet", "haiku"],
+ "e4-rename": ["sonnet", "opus"],
+ "e4-helpers": ["sonnet", "opus"],
+ "p1-commit": ["haiku", "sonnet", "opus"],
+ "scout": ["haiku"],
+ "p6-cached": ["haiku", "sonnet", "opus"],
+ "p2-recall": ["haiku", "sonnet", "opus"],
+ "p5-barks": ["sonnet", "opus"],
+ "ui-review": ["haiku", "sonnet", "opus"],
+ "ip4-icons": ["sonnet", "opus"],
+ "i1-icon": ["gptimg"]
 };
-const movableTasks = ["p3-ring", "p7-color", "omp-edit", "e4-rename", "e4-helpers", "p1-commit", "scout", "p6-cached", "p2-recall", "p5-barks", "ui-review", "ip4-icons", "i1-icon"];
 const setupProfiles = {
  "q36": {
   "use": "Commit messages and one-file edits",

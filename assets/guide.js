@@ -40,6 +40,13 @@ function setupPage(selected){
  };
 }
 
+const movableTasks=Object.keys(movableModels);
+const repeatParts={'omp-edit':['worker'],'p6-cached':['p6'],'i1-icon':['icons']};
+function repeatPrice(task,model){
+ const parts=repeatParts[task]||jobParts[task];
+ const total=parts.reduce((usd,part)=>usd+studyCharges[part].usd[model],0);
+ return task==='i1-icon'?total/4:total;
+}
 function billingUnit(task){
  return ({'i1-icon':'image','e2-review':'3-screen review','ip4-icons':'3-sheet sort'})[task]||'task';
 }
@@ -49,9 +56,9 @@ function unitPrice(value){return cash(value,4)}
 function taskMixEditor(){
  const choices=movableTasks.map(id=>{
   const task=tasks.find(t=>t.id===id);
-  return `<optgroup label="${e(task.title)}">${orderedModels(Object.keys(cloudPrices[id])).map(m=>`<option value="${id}/${m}">${e(task.title)} · ${e(name(m))} · ${unitPrice(cloudPrices[id][m])}/${billingUnit(id)}</option>`).join('')}</optgroup>`;
+  return `<optgroup label="${e(task.title)}">${orderedModels(movableModels[id]).map(m=>`<option value="${id}/${m}">${e(task.title)} · ${e(name(m))} · ${unitPrice(repeatPrice(id,m))}/${billingUnit(id)}</option>`).join('')}</optgroup>`;
  }).join('');
- return `<div id="mixEditor"><p class="small">Choose cloud tasks you would move to your Mac. Each price uses the unit shown at study rates.</p>
+ return `<div id="mixEditor"><p class="small">Choose cloud tasks you would move to your Mac. Each count buys one indicated unit at study rates. Use the Matrix to see what all trials and branches cost together.</p>
  <label>Task and cloud model<select class="field" id="mixChoice">${choices}</select></label>
  <div class="mix-entry"><label>Units per month<input id="mixCount" type="number" min="1" max="1000000" step="1" value="1" class="field" required></label><button type="button" id="mixAdd" class="action">Set count</button></div>
  <div id="mixRows"></div><p class="small" id="mixValue" aria-live="polite"></p></div>`;
@@ -61,19 +68,19 @@ function validTaskMix(mix){
  if(!mix||typeof mix!=='object')return {};
  return Object.fromEntries(Object.entries(mix).filter(([key,count])=>{
   const [task,model]=key.split('/');
-  return movableTasks.includes(task)&&Object.hasOwn(cloudPrices[task],model)&&key===`${task}/${model}`&&Number.isInteger(count)&&count>0&&count<=1000000;
+  return movableTasks.includes(task)&&movableModels[task].includes(model)&&key===`${task}/${model}`&&Number.isInteger(count)&&count>0&&count<=1000000;
  }));
 }
 
 function mixValue(key,count){
  const [task,model]=key.split('/');
- return cloudPrices[task][model]*count;
+ return repeatPrice(task,model)*count;
 }
 
 function drawMix(){
  const rows=Object.entries(q.mix).map(([key,count])=>{
   const [task,model]=key.split('/');
-  return `<div class="mix-row"><span>${e(tasks.find(t=>t.id===task).title)} · ${modelBadge(model)}<small>${count} × ${unitPrice(cloudPrices[task][model])} = ${unitPrice(mixValue(key,count))}/mo</small></span><button class="action" type="button" data-remove="${e(key)}" aria-label="Remove ${e(task)} ${e(name(model))}">Remove</button></div>`;
+  return `<div class="mix-row"><span>${e(tasks.find(t=>t.id===task).title)} · ${modelBadge(model)}<small>${count} × ${unitPrice(repeatPrice(task,model))} = ${unitPrice(mixValue(key,count))}/mo</small></span><button class="action" type="button" data-remove="${e(key)}" aria-label="Remove ${e(task)} ${e(name(model))}">Remove</button></div>`;
  });
  $('mixRows').innerHTML=rows.join('');
  for(const button of $('mixRows').querySelectorAll('[data-remove]'))button.onclick=()=>{

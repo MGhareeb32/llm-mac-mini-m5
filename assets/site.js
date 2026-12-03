@@ -116,18 +116,42 @@ function best(t,id){
  const rated=runs.filter(x=>score(x.score)!==null);
  return (rated.length?rated:runs).sort((a,b)=>(graded(b)??-1)-(graded(a)??-1))[0];
 }
+function jobCost(job,model){
+ const parts=(jobParts[job]||[]).map(id=>studyCharges[id]).filter(part=>Object.hasOwn(part.usd,model));
+ const local=models[model].where==='local';
+ const amount=parts.length?parts.reduce((sum,part)=>sum+part.usd[model],0):local?0:null;
+ const estimated=parts.some(part=>part.estimated);
+ let label=amount==null?'Unpriced':(estimated?'≈':'')+unitPrice(amount);
+ if(job==='browser3d'&&model==='opus')label+=' tracked';
+ const breakdown=parts.map(part=>part.label+' '+(part.estimated?'≈':'')+unitPrice(part.usd[model])).join(' + ');
+ const note=breakdown||(local?'All model inference ran locally. Mac hardware and electricity are separate.':'The study recorded usage without a dollar price.');
+ return {amount,estimated,label,note};
+}
+function taskSpend(task,costs){
+ if(costs.some(cost=>cost.amount==null))return 'Study total · Unpriced';
+ const total=costs.reduce((sum,cost)=>sum+cost.amount,0);
+ const label=task.id==='planning'?'Parent job':'All models';
+ return label+' · '+(costs.some(cost=>cost.estimated)?'≈':'')+unitPrice(total);
+}
+function scoreCost(score,amount,title){
+ return `${score}<sub class="score-cost" title="${e(title)}">${amount}</sub>`;
+}
 const projectName=project=>project.id==='browser3d'?'3D asset browser':'Animation editor';
 function projectResults(project){
  const title=projectName(project);
  const total=project.total;
  const totals=project.runs.map(run=>run.passed);
  const ratings=comparisonCells(totals.map(value=>value+'/'+total),totals);
+ const costs=project.runs.map(run=>jobCost(project.id,run.model));
+ const amounts=comparisonCells(costs.map(c=>c.label),costs.map(c=>c.amount),true);
  const results=project.runs.map((run,i)=>{
   const {outcome}=run;
   const demo='#projects/'+project.id+'/'+run.id;
-  return `<a class="project-result pick-row" href="${e(demo)}" target="_blank" rel="noopener" aria-label="Open ${e(title)} by ${e(name(run.model))}, run ${e(run.id)} (new tab)"><div class="sectionline">${modelBadge(run.model)}${ratings[i]}</div><p>${e(outcome)}</p><div class="project-action"><small>${e(run.id)}</small><span>Open project ↗</span></div></a>`;
+  const cost=costs[i],stages=projectStages[project.id][run.model];
+  const scope=stages===1?'1 recorded stage':stages+' recorded stages';
+  return `<a class="project-result pick-row" href="${e(demo)}" target="_blank" rel="noopener" aria-label="Open ${e(title)} by ${e(name(run.model))}, ${e(cost.label)} in API usage across ${e(scope)} (new tab)"><div class="sectionline">${modelBadge(run.model)}<span class="project-score">${scoreCost(ratings[i],amounts[i],cost.note)}</span></div><p>${e(outcome)}</p><div class="project-action"><small>${e(run.id)} · ${e(scope)}</small><span>Open project ↗</span></div></a>`;
  }).join('');
- return `<section class="glass panel project"><h2>${title}</h2><p>${e(project.goal)}</p><div class="pick-list">${results}</div></section>`;
+ return `<section class="glass panel project"><h2>${title}</h2><p>${e(project.goal)}</p><div class="pick-list">${results}</div><p class="small job-note"><b>Opus</b> · ${e(jobCost(project.id,'opus').note)}. ${e(costNotes[project.id]||'')}</p></section>`;
 }
 function projectViewer(project,run){
  const src=run.site+'/index.html?v=viewer4';
@@ -136,7 +160,7 @@ function projectViewer(project,run){
  $('main').innerHTML=`<section class="demo-frame"><div class="demo-toolbar glass"><div>${modelBadge(run.model)} <span>${e(title)}</span></div><a class="action" href="#projects">← Agent Projects</a></div><iframe src="${e(src)}" title="${e(title+' by '+name(run.model))}" allowfullscreen></iframe></section>`;
 }
 function projects(){
- $('main').innerHTML=`<section class="slide project-slide"><p class="slide-note glass">Best fully graded run per model. Equal scores use the last matching run in the study’s run list.</p><div class="project-columns">${study.scenarios.map(projectResults).join('')}</div></section>`;
+ $('main').innerHTML=`<section class="slide project-slide"><p class="slide-note glass">Scores show each model’s best graded build. Prices include API usage across its recorded stages, branches and reviews. ≈ marks a study-rate estimate. Mac hardware and electricity are separate.</p><div class="project-columns">${study.scenarios.map(projectResults).join('')}</div></section>`;
 }
 let selectedRole='task';
 let matrixArea='gameplay';
@@ -286,7 +310,7 @@ function detail(t){
  const entries=ids.map((id,i)=>{
   const runs=t.attempts.filter(x=>x.model===id);
   const top=best(t,id);
-  const price=cloudPrices[t.id]?.[id];
+  const cost=jobCost(t.id,id);
   const own=media.filter(m=>m.owner===id).map(m=>m.item);
   const metric=(label,key,lower)=>[label,...comparisonCells(runs.map(x=>x[key]),runs.map(x=>x.score==='invalid'?null:x[key]),lower)];
   const rows=[
@@ -309,12 +333,12 @@ function detail(t){
   }else{
    artifact=`<p>No output file available. ${e(top.result)}</p>`;
   }
-  return `<details class="model-record disclosure"><summary>${modelBadge(id)}${tag(models[id].where)}<span>${topScores[i]}</span><span class="run-preview">${price!=null?`<b>${unitPrice(price)} / ${billingUnit(t.id)}</b> · `:''}${e(top.result)}</span></summary>
-   <div class="inside"><section class="inset final-artifact"><h3>${t.id==='parallel'?'Measured outcome':'Final artifact'}</h3>${artifact}</section>
+  return `<details class="model-record disclosure"><summary>${modelBadge(id)}${tag(models[id].where)}<span>${scoreCost(topScores[i],e(cost.label),cost.note)}</span><span class="run-preview">${e(top.result)}</span></summary>
+   <div class="inside"><p class="small job-note"><b>Job API cost · ${e(cost.label)}</b> · ${e(cost.note)}</p><section class="inset final-artifact"><h3>${t.id==='parallel'?'Measured outcome':'Final artifact'}</h3>${artifact}</section>
    <div class="run-columns"><details class="inset disclosure"><summary>Recorded runs (${runs.length})</summary>${table(['Measurement',...runs.map((_,i)=>'Run '+(i+1))],rows)}</details>
    <details class="inset disclosure"><summary>Inputs &amp; other files</summary><p>${e(t.experiment)}</p>${shared.length?`<h4>Shared trial files</h4><div class="trial-gallery">${gallery(shared)}</div>`:''}${others.length?`<h4>Other model artifacts</h4><div class="trial-gallery">${gallery(others)}</div>`:''}</details></div></div></details>`;
  }).join('');
- return `<section class="glass panel trialdetail"><div class="sectionline"><span class="kicker">Trial record · ${e(t.area.title)}</span>${tag(t.winner)}</div><h2>${e(t.title)}</h2><p>${e(t.why)}</p><div class="pick-list">${entries}</div></section>`;
+ return `<section class="glass panel trialdetail"><div class="sectionline"><span class="kicker">Trial record · ${e(t.area.title)}</span>${tag(t.winner)}</div><h2>${e(t.title)}</h2><p>${e(t.why)}</p><p class="small job-note"><b>${e(taskSpend(t,ids.map(id=>jobCost(t.id,id))))}</b> · API usage. ${e(costNotes[t.id]||'Includes recorded attempts and branches.')} Mac hardware and electricity are separate.</p><div class="pick-list">${entries}</div></section>`;
 }
 function evidence(taskId){
  const chosen=tasks.find(t=>t.id===taskId);
@@ -327,16 +351,15 @@ function evidence(taskId){
   const tested=orderedModels(group.flatMap(t=>t.attempts.map(run=>run.model)));
   const headers=['Task','Study verdict',...tested.map(id=>`${modelBadge(id)}<small class="model-place">${e(models[id].where)}</small>`)];
   const rows=group.map(t=>{
-   const scores=scoreCells(tested.map(id=>best(t,id)));
-   const prices=tested.map(id=>cloudPrices[t.id]?.[id]);
-   const amounts=comparisonCells(prices.map(v=>v==null?'':unitPrice(v)),prices,true);
-   const unit=billingUnit(t.id);
-   const label=trialLink(t.id,t.title)+(unit==='task'?'':`<small class="model-place">Cost per ${e(unit)}</small>`);
-   const cells=scores.map((score,i)=>prices[i]==null?score:`${score}<sub class="score-cost" title="Cloud cost per ${e(unit)} at study rates">${amounts[i]}</sub>`);
+   const runs=tested.map(id=>best(t,id));
+   const costs=tested.map((id,i)=>runs[i]?jobCost(t.id,id):null);
+   const scores=scoreCells(runs);
+   const amounts=comparisonCells(costs.map(c=>c?.label),costs.map(c=>c?.amount),true);
+   const label=trialLink(t.id,t.title)+`<small class="model-place">${e(taskSpend(t,costs.filter(Boolean)))}</small>`;
+   const cells=scores.map((score,i)=>costs[i]?scoreCost(score,amounts[i],costs[i].note):score);
    return [label,tag(t.winner),...cells];
   });
-  const priceNote=group.some(t=>cloudPrices[t.id])?' Small prices show the cloud cost in USD per task or indicated unit, at study rates. The lowest cost is bold.':'';
-  $('matrixBody').innerHTML=verdict+table(headers,rows)+`<p class="small">A tie means comparable outcomes, even when scores differ. A dash means untested. Bold marks the highest comparable score, including ties. Three-part ratings use their average. ${e(study.scale)}.${priceNote}</p>`;
+  $('matrixBody').innerHTML=verdict+table(headers,rows)+`<p class="small">Below each score is that model’s job API cost, including retries and branches. ≈ means estimated at study rates. Mac hardware and electricity are separate. A dash means untested. The study can call a tie when outcomes are comparable. Bold marks the best score and lowest known spend. ${e(study.scale)}.</p>`;
  });
  $('matrixBody').onclick=event=>{
    const row=event.target.closest('tbody tr');

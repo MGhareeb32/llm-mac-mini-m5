@@ -130,6 +130,8 @@ strong .model-chip { font-weight:700; }
 #matrixBody td a::after { content:" →"; white-space:nowrap; }
 #matrixBody .small { margin-top:var(--stack-gap); }
 .score-cost { display:block; margin-top:var(--space-half); font-size:var(--meta); line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.job-note { margin-block:var(--space-1) var(--stack-gap); }
+.project-score { text-align:end; }
 #matrixBody th .model-chip { white-space:nowrap; }
 .project-result { padding:var(--stack-gap); }
 .project-result p { margin:var(--space-1) 0; font-size:var(--label); }
