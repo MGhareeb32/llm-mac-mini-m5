@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VRM Animation Editor</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #1a1a2e; font-family: system-ui, sans-serif; font-size: 13px; color: #ccc; }
+#canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+/* Left panel */
+#panel {
+  position: fixed; top: 0; left: 0; height: 100%; width: 280px; z-index: 1;
+  background: rgba(20,20,40,0.92); border-right: 1px solid #333;
+  overflow-y: auto; overflow-x: hidden; padding: 8px;
+  display: flex; flex-direction: column; gap: 6px;
+  pointer-events: auto;
+}
+#panel h3 { font-size: 12px; text-transform: uppercase; color: #888; border-bottom: 1px solid #444; padding-bottom: 3px; margin-top: 4px; }
+#model-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.model-btn {
+  background: #222; border: 1px solid #444; border-radius: 3px; cursor: pointer; padding: 0;
+  width: 60px; height: 60px; overflow: hidden; display: block;
+}
+.model-btn.active { border-color: #0af; box-shadow: 0 0 4px #0af; }
+.model-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#bone-list { width: 100%; }
+#bone-list label { font-size: 11px; color: #888; }
+select#bone { width: 100%; padding: 4px; background: #222; color: #ccc; border: 1px solid #444; border-radius: 3px; pointer-events: auto; }
+
+.rotation-group { display: flex; flex-direction: column; gap: 3px; }
+.rot-row { display: flex; align-items: center; gap: 4px; }
+.rot-row label { width: 12px; text-align: right; font-size: 11px; color: #aaa; }
+input[type=range] { flex: 1; accent-color: #0af; pointer-events: auto; }
+input[type=range]::-webkit-slider-thumb { accent-color: #0af; }
+
+.controls { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.controls button, .controls select {
+  background: #222; color: #ccc; border: 1px solid #444; border-radius: 3px;
+  padding: 5px 8px; cursor: pointer; font-size: 12px; pointer-events: auto;
+}
+.controls button:hover { border-color: #0af; }
+.controls button.active { background: #0af; color: #000; }
+.controls input[type=checkbox] { accent-color: #0af; pointer-events: auto; }
+.controls select option { background: #222; color: #ccc; }
+.controls input[type=file] { font-size: 10px; pointer-events: auto; }
+
+/* Timeline */
+#timeline {
+  position: fixed; bottom: 0; left: 280px; right: 0; height: 180px; z-index: 1;
+  background: rgba(15,15,30,0.95); border-top: 1px solid #333;
+  overflow: hidden;
+  pointer-events: auto;
+}
+#timeline-canvas { display: block; cursor: crosshair; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<div id="panel">
+  <h3>Model</h3>
+  <div id="model-list"></div>
+  <h3>Bone</h3>
+  <div id="bone-list">
+    <label for="bone">Bone:</label>
+    <select id="bone"><option value="">— select —</option></select>
+  </div>
+  <h3>Rotation</h3>
+  <div class="rotation-group">
+    <div class="rot-row"><label>Rx</label><input type="range" id="rx" min="-180" max="180" value="0" step="0.1"></div>
+    <div class="rot-row"><label>Ry</label><input type="range" id="ry" min="-180" max="180" value="0" step="0.1"></div>
+    <div class="rot-row"><label>Rz</label><input type="range" id="rz" min="-180" max="180" value="0" step="0.1"></div>
+  </div>
+  <h3>Playback</h3>
+  <div class="controls">
+    <button id="play">▶ Play</button>
+    <label><input type="checkbox" id="loop" checked> Loop</label>
+    <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+    <button id="frame">Frame</button>
+    <button id="reset">Reset Cam</button>
+  </div>
+  <h3>Keys</h3>
+  <div class="controls">
+    <button id="addkey">Add Key</button>
+    <button id="export-json">Export JSON</button>
+    <button id="export-glb">Export GLB</button>
+    <label>Import <input type="file" id="import-json" accept=".json"></label>
+  </div>
+</div>
+
+<div id="timeline">
+  <canvas id="timeline-canvas"></canvas>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../anim/base/vendor/three/build/three.module.js",
+    "three/addons/": "../../anim/base/vendor/three/examples/jsm/",
+    "@pixiv/three-vrm": "../../anim/base/vendor/three-vrm/three-vrm.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { TransformControls } from "three/addons/controls/TransformControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { VRMLoaderPlugin, VRMUtils, VRMHumanBoneName } from "@pixiv/three-vrm";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// ─── State ──────────────────────────────────────────────────────────
+const state = {
+  models: null,
+  currentModelId: null,
+  vrm: null,
+  scene: null,
+  camera: null,
+  renderer: null,
+  controls: null,
+  gizmo: null,
+  keys: {},
+  currentTime: 0,
+  duration: 4,
+  playing: false,
+  loop: true,
+  speed: 1,
+  selectedBone: null,
+  firstModelLoaded: false,
+  lastFrameTime: 0,
+  playStartTime: 0,
+  playStartT: 0,
+  groundPlane: null,
+  directionalLight: null,
+  frameDistance: 3,
+  frameY: 1.0,
+};
+
+// ─── DOM refs ───────────────────────────────────────────────────────
+const canvas = document.querySelector("#canvas");
+const panel = document.querySelector("#panel");
+const timelineEl = document.querySelector("#timeline");
+const tlCanvas = document.querySelector("#timeline-canvas");
+const modelList = document.querySelector("#model-list");
+const boneSelect = document.querySelector("#bone");
+const rxSlider = document.querySelector("#rx");
+const rySlider = document.querySelector("#ry");
+const rzSlider = document.querySelector("#rz");
+const playBtn = document.querySelector("#play");
+const loopCheckbox = document.querySelector("#loop");
+const speedSelect = document.querySelector("#speed");
+const addKeyBtn = document.querySelector("#addkey");
+const exportJsonBtn = document.querySelector("#export-json");
+const importJsonInput = document.querySelector("#import-json");
+const exportGlbBtn = document.querySelector("#export-glb");
+const frameBtn = document.querySelector("#frame");
+const resetBtn = document.querySelector("#reset");
+
+// ─── Three.js setup ────────────────────────────────────────────────
+state.scene = new THREE.Scene();
+
+state.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+state.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+state.renderer.setClearColor(0x1a1a2e, 1);
+state.renderer.toneMapping = THREE.AgXToneMapping;
+state.renderer.toneMappingExposure = 1;
+state.renderer.outputColorSpace = THREE.SRGBColorSpace;
+state.renderer.shadowMap.enabled = true;
+state.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+state.renderer.setSize(window.innerWidth, window.innerHeight);
+
+// Environment lighting
+const pmrem = new THREE.PMREMGenerator(state.renderer);
+pmrem.compileEquirectangularShader();
+const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+state.scene.environment = envMap;
+pmrem.dispose();
+
+// Directional light with shadow
+state.directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+state.directionalLight.position.set(3, 5, 4);
+state.directionalLight.castShadow = true;
+state.directionalLight.shadow.mapSize.set(1024, 1024);
+state.directionalLight.shadow.camera.near = 0.5;
+state.directionalLight.shadow.camera.far = 20;
+state.directionalLight.shadow.camera.left = -4;
+state.directionalLight.shadow.camera.right = 4;
+state.directionalLight.shadow.camera.top = 4;
+state.directionalLight.shadow.camera.bottom = -4;
+state.directionalLight.shadow.bias = -0.001;
+state.scene.add(state.directionalLight);
+
+// Ground plane - wider for larger shadows
+const groundGeo = new THREE.PlaneGeometry(30, 30);
+const groundMat = new THREE.ShadowMaterial({ opacity: 0.3 });
+state.groundPlane = new THREE.Mesh(groundGeo, groundMat);
+state.groundPlane.rotation.x = -Math.PI / 2;
+state.groundPlane.position.y = -1.0;
+state.groundPlane.receiveShadow = true;
+state.scene.add(state.groundPlane);
+
+// Camera with wide FOV for large VRM models
+state.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 100);
+state.camera.position.set(0, 1.0, state.frameDistance);
+state.camera.lookAt(0, 0.9, 0);
+
+// OrbitControls
+state.controls = new OrbitControls(state.camera, state.renderer.domElement);
+state.controls.target.set(0, 0.9, 0);
+state.controls.enableDamping = true;
+state.controls.dampingFactor = 0.08;
+state.controls.update();
+
+// TransformControls (gizmo)
+state.gizmo = new TransformControls(state.camera, state.renderer.domElement);
+state.gizmo.addEventListener("objectChange", onGizmoChange);
+state.gizmo.addEventListener("dragging-changed", (e) => {
+  state.controls.enabled = !e.value;
+});
+state.gizmo.rotationMode = "xyz";
+state.gizmo.visible = false;
+state.scene.add(state.gizmo);
+
+const manager = new THREE.LoadingManager();
+
+// ─── Timeline drawing ───────────────────────────────────────────────
+let selectedMarker = null;
+
+function resizeTimeline() {
+  const w = timelineEl.clientWidth;
+  const h = timelineEl.clientHeight;
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  tlCanvas.width = Math.round(w * dpr);
+  tlCanvas.height = Math.round(h * dpr);
+  tlCanvas.style.width = w + "px";
+  tlCanvas.style.height = h + "px";
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const w = tlCanvas.clientWidth;
+  const h = tlCanvas.clientHeight;
+  const ctx = tlCanvas.getContext("2d");
+  ctx.clearRect(0, 0, w * 2, h * 2);
+
+  // Clear background
+  ctx.fillStyle = "#0a0a1a";
+  ctx.fillRect(0, 0, w, h);
+
+  const rulerH = 24;
+
+  // Ruler background
+  ctx.fillStyle = "#12122a";
+  ctx.fillRect(0, 0, w, rulerH);
+
+  // Ruler ticks
+  ctx.strokeStyle = "#444";
+  ctx.fillStyle = "#666";
+  ctx.font = "9px monospace";
+  ctx.textBaseline = "top";
+  for (let t = 0; t <= state.duration; t += 0.5) {
+    const x = (t / state.duration) * (w - 20) + 10;
+    const major = Math.abs(t % 1) < 0.01;
+    const tickH = major ? rulerH - 4 : rulerH - 10;
+    ctx.beginPath();
+    ctx.moveTo(x, rulerH - tickH);
+    ctx.lineTo(x, rulerH);
+    ctx.strokeStyle = major ? "#0af" : "#444";
+    ctx.lineWidth = major ? 1 : 0.5;
+    ctx.stroke();
+    if (major) {
+      ctx.fillText(t.toFixed(1) + "s", x + 3, 2);
+    }
+  }
+
+  // Playhead
+  const px = Math.max(10, Math.min(w - 10, (state.currentTime / state.duration) * (w - 20) + 10));
+  ctx.strokeStyle = "#f44";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(px, 0);
+  ctx.lineTo(px, h);
+  ctx.stroke();
+
+  // Key markers
+  const bones = Object.keys(state.keys);
+  let rowIdx = 0;
+  for (const bone of bones.sort()) {
+    const keys = state.keys[bone];
+    const ry = rulerH + rowIdx * 28 + 14;
+    rowIdx++;
+
+    for (const key of keys) {
+      const kx = (key.t / state.duration) * (w - 20) + 10;
+      ctx.beginPath();
+      ctx.moveTo(kx - 5, ry - 6);
+      ctx.lineTo(kx, ry - 12);
+      ctx.lineTo(kx + 5, ry - 6);
+      ctx.lineTo(kx + 5, ry);
+      ctx.lineTo(kx, ry + 5);
+      ctx.lineTo(kx - 5, ry);
+      ctx.closePath();
+      const isSel = selectedMarker && selectedMarker.bone === bone && Math.abs(selectedMarker.t - key.t) < 1e-9;
+      ctx.fillStyle = isSel ? "#0af" : "#06a";
+      ctx.fill();
+      ctx.strokeStyle = "#0df";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      key._rect = { x: kx - 7, y: ry - 13, w: 14, h: 18, bone, t: key.t };
+    }
+  }
+
+  // Divider
+  ctx.fillStyle = "#333";
+  ctx.fillRect(0, rulerH - 1, w, 1);
+}
+
+function getMarkerAt(mx, my) {
+  for (const bone of Object.keys(state.keys)) {
+    for (const key of state.keys[bone]) {
+      if (key._rect && key._rect.y <= my && my <= key._rect.y + key._rect.h &&
+          key._rect.x <= mx && mx <= key._rect.x + key._rect.w) {
+        return { bone, t: key.t };
+      }
+    }
+  }
+  return null;
+}
+
+let tlDragging = false;
+tlCanvas.addEventListener("pointerdown", (e) => {
+  tlDragging = true;
+  handleTimelineScrub(e);
+});
+tlCanvas.addEventListener("pointermove", (e) => {
+  if (tlDragging) handleTimelineScrub(e);
+});
+tlCanvas.addEventListener("pointerup", () => { tlDragging = false; });
+tlCanvas.addEventListener("pointercancel", () => { tlDragging = false; });
+
+function handleTimelineScrub(e) {
+  const rect = tlCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  if (e.type === "pointerdown") {
+    const marker = getMarkerAt(mx, my);
+    if (marker) {
+      selectedMarker = marker;
+      setTime(marker.t);
+      selectBone(marker.bone);
+      renderTimeline();
+      return;
+    }
+  }
+
+  // Scrub along ruler (top ~30px of timeline)
+  if (my <= 30) {
+    const w = tlCanvas.clientWidth;
+    const t = Math.max(0, Math.min(state.duration, ((mx - 10) / (w - 20)) * state.duration));
+    setTime(t);
+  }
+
+  renderTimeline();
+}
+
+// ─── Model loading ──────────────────────────────────────────────────
+async function loadModel(id) {
+  const model = state.models.find(m => m.id === id);
+  if (!model) return;
+  const oldVRM = state.vrm;
+  if (oldVRM) {
+    state.scene.remove(oldVRM.scene);
+    VRMUtils.deepDispose(oldVRM.scene);
+  }
+  state.vrm = null;
+
+  document.body.dataset.model = id;
+  document.body.dataset.ready = "0";
+
+  const loader = new GLTFLoader(manager);
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+
+  return new Promise((resolve, reject) => {
+    loader.load(
+      model.file,
+      (gltf) => {
+        const scene = gltf.scene;
+
+        // Extract VRM from the GLTF root userData (three-vrm 2.x+)
+        // or from scene.userData (older versions)
+        const vrmCore = gltf.userData.vrmCore;
+        const vrmDirect = gltf.userData.vrm;
+        const vrmMeta = gltf.userData.vrmMeta;
+        const vrmHumanoid = gltf.userData.vrmHumanoid;
+        console.log(JSON.stringify({
+          sceneExists: !!scene,
+          sceneChildren: scene?.children?.length,
+          vrmCore: !!vrmCore,
+          vrmDirect: !!vrmDirect,
+          vrmDirect_type: typeof(vrmDirect),
+          vrmDirect_humanoid: vrmDirect?.humanoid ? "exists" : "null",
+          vrmDirect_humanoid_bones: vrmDirect?.humanoid?.humanBones ? Object.keys(vrmDirect.humanoid.humanBones).length : "N/A",
+          vrmMeta: !!vrmMeta,
+          vrmHumanoid: !!vrmHumanoid,
+          vrmHumanoid_keys: vrmHumanoid ? Object.keys(vrmHumanoid).length : "N/A",
+          vrmMeta_type: typeof vrmMeta,
+          vrmHumanoid_type: typeof vrmHumanoid,
+        }));
+        if (vrmCore) {
+          state.vrm = vrmCore;
+          VRMUtils.rotateVRM0(state.vrm);
+        } else if (vrmDirect) {
+          state.vrm = vrmDirect;
+          VRMUtils.rotateVRM0(state.vrm);
+        } else if (scene.userData.vrm) {
+          state.vrm = scene.userData.vrm;
+          VRMUtils.rotateVRM0(state.vrm);
+        } else if (vrmMeta && vrmHumanoid) {
+          state.vrm = {
+            scene,
+            humanoid: vrmHumanoid,
+            expressionManager: gltf.userData.vrmExpressionManager,
+            firstPerson: gltf.userData.vrmFirstPerson,
+            lookAt: gltf.userData.vrmLookAt,
+            meta: vrmMeta,
+          };
+          VRMUtils.rotateVRM0(state.vrm);
+        }
+
+        console.log("state.vrm after extraction:", state.vrm ? "exists" : "null");
+
+        if (state.vrm) state.scene.add(state.vrm.scene);
+
+        // Frame the model properly for the new character
+        frameModel();
+
+        document.body.dataset.ready = "1";
+        document.body.dataset.time = state.currentTime.toFixed(3);
+        state.currentModelId = id;
+        state.firstModelLoaded = true;
+
+        // Update bone list
+        updateBoneList();
+
+        // Reset bone rotations
+        resetAllBoneRotations();
+
+        // Update active model button
+        document.querySelectorAll(".model-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.model === id);
+        });
+
+        resolve();
+      },
+      undefined,
+      (err) => reject(err)
+    );
+  });
+}
+
+function resetAllBoneRotations() {
+  if (!state.vrm?.humanoid) return;
+  const h = state.vrm.humanoid;
+  for (const key of Object.keys(h.humanBones)) {
+    const node = h.getNormalizedBoneNode(key);
+    if (node) node.quaternion.identity();
+  }
+}
+
+function frameModel() {
+  if (!state.vrm || !state.vrm.scene) return;
+
+  const box = new THREE.Box3().setFromObject(state.vrm.scene);
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+
+  // Determine camera distance to frame the character
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const fovRad = state.camera.fov * (Math.PI / 180);
+  const halfAngle = fovRad / 2;
+  let distance = (maxDim / 2) / Math.sin(halfAngle);
+  distance = Math.max(distance, size.y * 1.5);
+
+  // Position camera in front of the character, centering on chest
+  const chestY = Math.max(center.y, size.y * 0.35);
+  state.camera.position.set(0, chestY, distance);
+  state.controls.target.set(center.x, chestY - size.y * 0.15, center.z);
+  state.controls.update();
+
+  state.frameDistance = distance;
+  state.frameY = chestY;
+
+  // Reset all bone rotations to rest pose
+  resetAllBoneRotations();
+
+  // Reset sliders
+  rxSlider.value = 0;
+  rySlider.value = 0;
+  rzSlider.value = 0;
+}
+
+// ─── Model picker UI ────────────────────────────────────────────────
+async function initModelPicker() {
+  const resp = await fetch("../../anim/base/models/index.json");
+  state.models = await resp.json();
+
+  for (const model of state.models) {
+    const btn = document.createElement("button");
+    btn.className = "model-btn";
+    btn.dataset.model = model.id;
+    const img = document.createElement("img");
+    img.src = model.thumb;
+    img.alt = model.name;
+    img.loading = "lazy";
+    btn.appendChild(img);
+    btn.addEventListener("click", () => {
+      if (state.currentModelId === model.id) return;
+      loadModel(model.id).then(() => {
+        applyPoseFromSliders();
+      });
+    });
+    modelList.appendChild(btn);
+  }
+
+  // Load first model
+  if (state.models.length > 0) {
+    await loadModel(state.models[0].id);
+  }
+}
+
+// ─── Bone list ──────────────────────────────────────────────────────
+function updateBoneList() {
+  boneSelect.innerHTML = '<option value="">— select —</option>';
+  if (!state.vrm || !state.vrm.humanoid) return;
+  const h = state.vrm.humanoid;
+  const bones = VRMHumanBoneName;
+  for (const boneName of bones) {
+    const node = h.getNormalizedBoneNode(boneName);
+    if (node) {
+      const opt = document.createElement("option");
+      opt.value = boneName;
+      opt.textContent = boneName;
+      boneSelect.appendChild(opt);
+    }
+  }
+}
+
+boneSelect.addEventListener("change", () => {
+  selectBone(boneSelect.value || null);
+  updateSliders();
+});
+
+// ─── Bone selection / gizmo ─────────────────────────────────────────
+function selectBone(boneName) {
+  state.selectedBone = boneName || null;
+  boneSelect.value = boneName || "";
+
+  if (boneName) {
+    const node = state.vrm.humanoid.getNormalizedBoneNode(boneName);
+    if (node) {
+      state.gizmo.visible = true;
+      state.gizmo.attach(node);
+      state.gizmo.enabled = true;
+      state.gizmo.setVisible(true);
+    }
+  } else {
+    state.gizmo.setVisible(false);
+    state.gizmo.enabled = false;
+  }
+  selectedMarker = null;
+  renderTimeline();
+}
+
+function onGizmoChange() {
+  // Update sliders when gizmo moves
+  if (state.selectedBone) {
+    const node = state.vrm.humanoid.getNormalizedBoneNode(state.selectedBone);
+    if (node) {
+      const euler = new THREE.Euler().setFromQuaternion(node.quaternion, "XYZ");
+      rxSlider.value = (euler.x * 180 / Math.PI).toFixed(3);
+      rySlider.value = (euler.y * 180 / Math.PI).toFixed(3);
+      rzSlider.value = (euler.z * 180 / Math.PI).toFixed(3);
+    }
+  }
+  renderTimeline();
+}
+
+// ─── Rotation sliders ───────────────────────────────────────────────
+function onSliderInput() {
+  if (!state.selectedBone) return;
+  const node = state.vrm.humanoid.getNormalizedBoneNode(state.selectedBone);
+  if (!node) return;
+  const rx = parseFloat(rxSlider.value) * Math.PI / 180;
+  const ry = parseFloat(rySlider.value) * Math.PI / 180;
+  const rz = parseFloat(rzSlider.value) * Math.PI / 180;
+  const euler = new THREE.Euler(rx, ry, rz, "XYZ");
+  node.quaternion.setFromEuler(euler);
+  renderTimeline();
+}
+rxSlider.addEventListener("input", onSliderInput);
+rySlider.addEventListener("input", onSliderInput);
+rzSlider.addEventListener("input", onSliderInput);
+
+function updateSliders() {
+  if (!state.selectedBone) {
+    rxSlider.value = 0;
+    rySlider.value = 0;
+    rzSlider.value = 0;
+    return;
+  }
+  const node = state.vrm.humanoid.getNormalizedBoneNode(state.selectedBone);
+  if (!node) return;
+  const euler = new THREE.Euler().setFromQuaternion(node.quaternion, "XYZ");
+  rxSlider.value = (euler.x * 180 / Math.PI).toFixed(3);
+  rySlider.value = (euler.y * 180 / Math.PI).toFixed(3);
+  rzSlider.value = (euler.z * 180 / Math.PI).toFixed(3);
+}
+
+function applyPoseFromSliders() {
+  if (state.selectedBone) {
+    updateSliders();
+  }
+}
+
+// ─── Key management ─────────────────────────────────────────────────
+function addKey(boneName, t, q) {
+  if (!state.keys[boneName]) state.keys[boneName] = [];
+  let existing = state.keys[boneName].find(k => Math.abs(k.t - t) < 1e-9);
+  if (existing) {
+    if (q) { existing.q = [...q]; }
+    else {
+      const node = state.vrm.humanoid.getNormalizedBoneNode(boneName);
+      if (node) existing.q = node.quaternion.toArray();
+    }
+  } else {
+    if (q) {
+      state.keys[boneName].push({ t, q: [...q] });
+    } else {
+      const node = state.vrm.humanoid.getNormalizedBoneNode(boneName);
+      if (node) {
+        state.keys[boneName].push({ t, q: node.quaternion.toArray() });
+      }
+    }
+  }
+  state.keys[boneName].sort((a, b) => a.t - b.t);
+  renderTimeline();
+  return state.keys[boneName];
+}
+
+function removeKey(boneName, t) {
+  if (!state.keys[boneName]) return;
+  state.keys[boneName] = state.keys[boneName].filter(k => Math.abs(k.t - t) > 1e-9);
+  if (state.keys[boneName].length === 0) delete state.keys[boneName];
+  renderTimeline();
+}
+
+function addKeyBtnClick() {
+  if (!state.selectedBone) return;
+  addKey(state.selectedBone, state.currentTime);
+}
+
+// ─── Evaluation (standalone, no DOM) ────────────────────────────────
+function evaluate(t) {
+  const result = {};
+  const bones = Object.keys(state.keys);
+  for (const bone of bones) {
+    const keys = state.keys[bone];
+    if (!keys || keys.length === 0) continue;
+    if (t <= keys[0].t) {
+      result[bone] = [...keys[0].q];
+    } else if (t >= keys[keys.length - 1].t) {
+      result[bone] = [...keys[keys.length - 1].q];
+    } else {
+      let i = 0;
+      while (i + 1 < keys.length && keys[i + 1].t < t) i++;
+      const k0 = keys[i], k1 = keys[i + 1];
+      const s = (t - k0.t) / (k1.t - k0.t);
+      // slerp (shortest path)
+      let d = k0.q[0] * k1.q[0] + k0.q[1] * k1.q[1] + k0.q[2] * k1.q[2] + k0.q[3] * k1.q[3];
+      let q1 = [...k1.q];
+      if (d < 0) { q1 = q1.map(v => -v); d = -d; }
+      let out;
+      if (d > 0.9995) {
+        out = k0.q.map((v, i) => v + (q1[i] - v) * s);
+      } else {
+        const th = Math.acos(d);
+        const sn = Math.sin(th);
+        const wa = Math.sin((1 - s) * th) / sn;
+        const wb = Math.sin(s * th) / sn;
+        out = k0.q.map((v, i) => wa * v + wb * q1[i]);
+      }
+      const len = Math.hypot(...out);
+      if (len > 0) out = out.map(v => v / len);
+      result[bone] = out;
+    }
+  }
+  return result;
+}
+
+// ─── Apply time (pose scene) ────────────────────────────────────────
+function setTime(t) {
+  state.currentTime = Math.max(0, t);
+  document.body.dataset.time = state.currentTime.toFixed(3);
+
+  const ev = evaluate(state.currentTime);
+  const h = state.vrm?.humanoid;
+  if (!h) return;
+
+  for (const bone of Object.keys(ev)) {
+    const node = h.getNormalizedBoneNode(bone);
+    if (node) {
+      const q = new THREE.Quaternion().fromArray(ev[bone]);
+      node.quaternion.copy(q);
+    }
+  }
+
+  // Update sliders if current bone's pose changed
+  if (state.selectedBone && ev[state.selectedBone]) {
+    const node = h.getNormalizedBoneNode(state.selectedBone);
+    if (node) {
+      const euler = new THREE.Euler().setFromQuaternion(node.quaternion, "XYZ");
+      rxSlider.value = (euler.x * 180 / Math.PI).toFixed(3);
+      rySlider.value = (euler.y * 180 / Math.PI).toFixed(3);
+      rzSlider.value = (euler.z * 180 / Math.PI).toFixed(3);
+    }
+  }
+
+  renderTimeline();
+}
+
+// ─── Playback ───────────────────────────────────────────────────────
+function play() {
+  if (Object.keys(state.keys).length === 0) return;
+  state.playing = true;
+  state.playStartTime = performance.now();
+  state.playStartT = state.currentTime;
+  document.body.dataset.playing = "1";
+  playBtn.textContent = "⏸ Pause";
+  playBtn.classList.add("active");
+}
+
+function pause() {
+  state.playing = false;
+  document.body.dataset.playing = "0";
+  playBtn.textContent = "▶ Play";
+  playBtn.classList.remove("active");
+}
+
+function updatePlayback() {
+  if (!state.playing || Object.keys(state.keys).length === 0) return;
+  const elapsed = (performance.now() - state.playStartTime) / 1000 * state.speed;
+  state.currentTime = state.playStartT + elapsed;
+
+  if (state.loop) {
+    if (state.currentTime >= state.duration) {
+      state.currentTime = state.currentTime % state.duration;
+      state.playStartTime = performance.now();
+      state.playStartT = 0;
+    }
+  } else {
+    if (state.currentTime >= state.duration) {
+      state.currentTime = state.duration;
+      pause();
+    }
+  }
+
+  document.body.dataset.time = state.currentTime.toFixed(3);
+
+  const ev = evaluate(state.currentTime);
+  const h = state.vrm?.humanoid;
+  if (!h) return;
+  for (const bone of Object.keys(ev)) {
+    const node = h.getNormalizedBoneNode(bone);
+    if (node) node.quaternion.fromArray(ev[bone]);
+  }
+
+  renderTimeline();
+}
+
+// ─── JSON import/export ─────────────────────────────────────────────
+function exportJSON() {
+  const tracks = {};
+  for (const bone of Object.keys(state.keys)) {
+    const keys = state.keys[bone];
+    if (keys.length === 0) continue;
+    tracks[bone] = keys.map(k => ({ t: k.t, q: [...k.q] }));
+  }
+  return { version: 1, duration: state.duration, tracks };
+}
+
+function importJSON(data) {
+  if (!data || !data.tracks) return;
+  state.keys = {};
+  for (const bone of Object.keys(data.tracks)) {
+    state.keys[bone] = data.tracks[bone].map(k => ({ t: k.t, q: [...k.q] }));
+  }
+  renderTimeline();
+  setTime(state.currentTime);
+}
+
+function exportGLB() {
+  return new Promise((resolve, reject) => {
+    if (!state.vrm || !state.vrm.scene) { reject(new Error("No model loaded")); return; }
+
+    const data = exportJSON();
+    const tracks = [];
+
+    const bones = Object.keys(data.tracks);
+    for (const bone of bones) {
+      const keys = data.tracks[bone];
+      const node = state.vrm.humanoid.getNormalizedBoneNode(bone);
+      if (!node) continue;
+      for (const key of keys) {
+        // Use the original bone name with PropertyBinding sanitization
+        const sanitizedName = THREE.PropertyBinding.sanitizeNodeName(node.name);
+        const track = new THREE.QuaternionKeyframeTrack(
+          sanitizedName,
+          [key.t],
+          key.q
+        );
+        tracks.push(track);
+      }
+    }
+
+    const clip = new THREE.AnimationClip("edit", state.duration, tracks);
+    const exporter = new GLTFExporter();
+    exporter.parse(
+      state.vrm.scene,
+      (result) => {
+        resolve(result);
+      },
+      (error) => reject(error),
+      { binary: true, animations: [clip] }
+    );
+  });
+}
+
+// ─── Frame / Reset ──────────────────────────────────────────────────
+function frameModelBtn() {
+  if (state.vrm?.scene) frameModel();
+}
+
+function resetCamera() {
+  // Reset to default camera position, but frame the character
+  frameModel();
+}
+
+// ─── UI event wiring ────────────────────────────────────────────────
+playBtn.addEventListener("click", () => {
+  if (state.playing) {
+    pause();
+  } else {
+    play();
+  }
+});
+
+loopCheckbox.addEventListener("change", () => {
+  state.loop = loopCheckbox.checked;
+});
+
+speedSelect.addEventListener("change", () => {
+  state.speed = parseFloat(speedSelect.value);
+});
+
+addKeyBtn.addEventListener("click", addKeyBtnClick);
+
+exportJsonBtn.addEventListener("click", () => {
+  const data = exportJSON();
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "animation.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+importJsonInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      importJSON(JSON.parse(reader.result));
+    } catch (err) {
+      console.error("Import error:", err);
+    }
+  };
+  reader.readAsText(file);
+  importJsonInput.value = "";
+});
+
+exportGlbBtn.addEventListener("click", () => {
+  exportGLB().then((buf) => {
+    const blob = new Blob([buf], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "model.glb";
+    a.click();
+    URL.revokeObjectURL(url);
+  }).catch(err => console.error("GLB export error:", err));
+});
+
+frameBtn.addEventListener("click", frameModelBtn);
+resetBtn.addEventListener("click", resetCamera);
+
+// ─── Keyboard handling ──────────────────────────────────────────────
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+
+  if (e.key === "k" || e.key === "K") {
+    e.preventDefault();
+    addKeyBtnClick();
+  }
+  if (e.key === "Delete" || e.key === "Backspace") {
+    e.preventDefault();
+    if (selectedMarker) {
+      removeKey(selectedMarker.bone, selectedMarker.t);
+    }
+  }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    const allKeys = [];
+    for (const bone of Object.keys(state.keys)) {
+      for (const key of state.keys[bone]) {
+        allKeys.push(key.t);
+      }
+    }
+    allKeys.sort((a, b) => a - b);
+    if (allKeys.length === 0) return;
+    let result;
+    if (e.key === "ArrowRight") {
+      result = allKeys.find(t => t > state.currentTime + 1e-9) ?? allKeys[0];
+    } else {
+      result = null;
+      for (let i = allKeys.length - 1; i >= 0; i--) {
+        if (allKeys[i] < state.currentTime - 1e-9) { result = allKeys[i]; break; }
+      }
+      if (result === null) result = allKeys[0];
+    }
+    setTime(result);
+  }
+});
+
+// ─── Resize handler ─────────────────────────────────────────────────
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  state.camera.aspect = w / h;
+  state.camera.updateProjectionMatrix();
+  state.renderer.setSize(w, h);
+  resizeTimeline();
+}
+window.addEventListener("resize", onResize);
+
+// ─── Animation loop ─────────────────────────────────────────────────
+function animate() {
+  requestAnimationFrame(animate);
+
+  updatePlayback();
+  state.controls.update();
+  state.renderer.render(state.scene, state.camera);
+}
+
+// ─── Public API ─────────────────────────────────────────────────────
+window.app = {
+  get renderer() { return state.renderer; },
+  get scene() { return state.scene; },
+  get camera() { return state.camera; },
+  get controls() { return state.controls; },
+  get gizmo() { return state.gizmo; },
+  get vrm() { return state.vrm; },
+
+  setModel(id) { return loadModel(id); },
+  selectBone(name) { selectBone(name); },
+  setTime(t) { setTime(t); },
+  play() { play(); },
+  pause() { pause(); },
+  addKey(bone, t, q) { return addKey(bone, t, q); },
+  removeKey(bone, t) { removeKey(bone, t); },
+  evaluate(t) { return evaluate(t); },
+  exportJSON() { return exportJSON(); },
+  importJSON(data) { importJSON(data); },
+  exportGLB() { return exportGLB(); },
+};
+
+// ─── Init ───────────────────────────────────────────────────────────
+document.body.dataset.ready = "0";
+  document.body.dataset.playing = "0";
+  document.body.dataset.time = "0.000";
+
+initModelPicker().then(() => {
+  document.body.dataset.ready = "1";
+}).catch((err) => {
+  console.error("Failed to load model:", err);
+  document.body.dataset.ready = "0";
+});
+
+// Start animation loop
+animate();
+
+// Initial timeline render
+setTimeout(() => {
+  resizeTimeline();
+}, 100);
+
+</script>
+</body>
+</html>

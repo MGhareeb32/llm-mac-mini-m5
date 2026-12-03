@@ -1,0 +1,36 @@
+Build a web 3D asset browser in this folder, including the assets it shows. Nothing is provided: you make the assets with the local models on this Mac and download the environment maps and three.js yourself.
+
+Part A, assets:
+- At least 6 assets, small bronze-age objects (for example a crested helmet, an amphora, a spearman figurine), each a different object. For each id (lowercase letters, digits, - or _):
+  - ./assets/<id>.png: the source image, made with the local image model: square, 512 to 1024 px, the object alone on a plain background.
+  - ./assets/<id>.glb: a 3D mesh generated from that image with Hunyuan3D-2mini (image to 3D), cleaned up and decimated to 2,000-60,000 triangles, with vertex normals, no texture.
+  - ./assets/<id>.md: one plain-text paragraph of 40-80 words describing the object as it looks in the image.
+- ./assets/index.json: array of {id, name} in display order.
+- ./env/: at least one equirectangular Radiance .hdr environment map (1k or 2k) downloaded from a CC0 source such as Poly Haven.
+- ./vendor/three: three.js downloaded once (for example the npm tarball from registry.npmjs.org), with build/three.module.js and examples/jsm/. The page itself must not request anything outside this folder.
+- ./tools/: the scripts you used to make the assets, so they can be regenerated.
+
+Local tools on this Mac (the models are already downloaded; do not download other models):
+- Text to image: mflux-generate-flux2 --model mlx-community/FLUX.2-Klein-4B-4bit --base-model flux2-klein-4b --steps 4 --width 1024 --height 1024 --seed <n> --prompt "<text>" --output <file.png> (about 10 s per image).
+- Image to 3D: Python venv <tools>/hy2/.venv (Python 3.12, torch with MPS) and the Hunyuan3D-2 repo at <tools>/hy2 (package hy3dgen; put that folder on sys.path). Load with Hunyuan3DDiTFlowMatchingPipeline.from_pretrained("tencent/Hunyuan3D-2mini", subfolder="hunyuan3d-dit-v2-mini", use_safetensors=True, device="mps", dtype=torch.float16). The same venv has rembg (session "birefnet-general-lite" is cached), trimesh and pymeshlab.
+- Vision model: OpenAI-compatible chat API at http://127.0.0.1:8000/v1/chat/completions, model "Qwen3.6-35B-A3B-4bit", takes images as data: URLs in image_url content parts.
+
+Part B, the browser: plain ES modules, no build step, an import map "three" -> ./vendor/three/build/three.module.js, "three/addons/" -> ./vendor/three/examples/jsm/.
+
+Features:
+1. One asset at a time, centered and auto-framed, with an orbit camera (drag to rotate, wheel to zoom).
+2. Left and right arrow buttons (#prev and #next) and the keyboard ArrowLeft/ArrowRight cycle through the assets in index.json order, wrapping around at both ends.
+3. Environment map lighting and a visible environment background (PMREM-filtered HDR).
+4. A panel with the asset name, the description text (#description, the full text of <id>.md) and the source image (img#source, src = assets/<id>.png).
+5. A material picker: one button per material with data-material="gold", "glass", "leather", "bronze", "ceramic", "plastic". Clicking applies that material to the whole asset. Physically based: gold and bronze are metals (metalness 1, gold color r>g>b, low roughness for gold); glass is MeshPhysicalMaterial with transmission >= 0.9, ior about 1.5, low roughness; leather is a rough dielectric (sheen welcome); ceramic is a glossy dielectric (clearcoat welcome); plastic is a matte dielectric (roughness >= 0.6).
+6. High quality but fast: AgX or ACES tone mapping, sRGB output, correct color spaces, soft contact shadow or ground occlusion welcome, pixel ratio capped at 2.
+
+Contract used by the test:
+- index.html at the root of this folder; one WebGL canvas fills the view behind the UI.
+- window.app = { renderer, scene, camera } (the three.js objects).
+- document.body.dataset.asset = current id, document.body.dataset.material = current material, and document.body.dataset.ready = "1" once the current asset and material have rendered at least one frame ("0" while loading).
+- Default material on first load: gold. The first asset is index.json[0].
+
+Performance budget (measured by ./check.sh in headless Chrome on this Mac's GPU): first frame within 2 s, at least 55 fps at 1920x1080 while orbiting with every material (glass included), only the current asset's .glb is fetched at page load, no geometry or texture leaks when switching assets (dispose what you replace), canvas follows window resize and device pixel ratio, no console errors.
+
+Run ./check.sh (it checks the asset files, serves this folder and drives headless Chrome; prints CHECK lines, then ALL PASS or FAILED n) after your changes and keep fixing until it prints ALL PASS. Screenshots land in ./shots/; look at them if useful. Do not edit check.sh.

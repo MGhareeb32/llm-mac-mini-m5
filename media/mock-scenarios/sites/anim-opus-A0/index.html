@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRM Animation Editor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../anim/base/vendor/three/build/three.module.js",
+    "three/addons/": "../../anim/base/vendor/three/examples/jsm/",
+    "@pixiv/three-vrm": "../../anim/base/vendor/three-vrm/three-vrm.module.js"
+  }
+}
+</script>
+</head>
+<body data-ready="0" data-playing="0" data-time="0.000">
+<canvas id="view"></canvas>
+
+<aside id="panel">
+  <section>
+    <h2>Model</h2>
+    <div id="models"></div>
+    <div id="status">Loading…</div>
+  </section>
+
+  <section>
+    <h2>Bone</h2>
+    <select id="bone"></select>
+    <label class="slider"><span>X</span><input id="rx" type="range" min="-180" max="180" step="any" value="0" disabled><output id="rx-val">0</output></label>
+    <label class="slider"><span>Y</span><input id="ry" type="range" min="-180" max="180" step="any" value="0" disabled><output id="ry-val">0</output></label>
+    <label class="slider"><span>Z</span><input id="rz" type="range" min="-180" max="180" step="any" value="0" disabled><output id="rz-val">0</output></label>
+    <div class="row">
+      <button id="addkey" title="Key the selected bone (K)">Add key (K)</button>
+      <button id="delkey" title="Delete the selected key (Del)">Delete key</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Playback</h2>
+    <div class="row">
+      <button id="play">Play</button>
+      <label><input id="loop" type="checkbox" checked> Loop</label>
+      <select id="speed">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>Duration <input id="duration" type="number" min="0.1" step="0.1" value="4"> s</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Camera</h2>
+    <div class="row">
+      <button id="frame">Frame</button>
+      <button id="reset">Reset view</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Export</h2>
+    <div class="row">
+      <button id="export-json">Export JSON</button>
+      <button id="export-glb">Export GLB</button>
+    </div>
+    <label class="file">Import JSON <input id="import-json" type="file" accept=".json,application/json"></label>
+  </section>
+</aside>
+
+<div id="timeline">
+  <div class="tl-head">
+    <div class="tl-gutter" id="time-label">0.000 s</div>
+    <div id="ruler"></div>
+  </div>
+  <div id="tracks"></div>
+  <div id="playhead-layer"><div id="playhead"></div></div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

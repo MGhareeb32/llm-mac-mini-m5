@@ -1,0 +1,16 @@
+VIEW 1 EMPTY
+SCORE 1 1 The viewport is completely black with no 3D object or environment visible.
+DEFECT 1 The 3D viewport is entirely black, showing no object, environment, or lighting.
+VIEW 2 EMPTY
+SCORE 2 1 The viewport is completely black with no 3D object or environment visible.
+DEFECT 1 The 3D viewport is entirely black, showing no object, environment, or lighting.
+VIEW 3 EMPTY
+SCORE 3 1 The viewport is completely black with no 3D object or environment visible.
+DEFECT 1 The 3D viewport is entirely black, showing no object, environment, or lighting.
+VIEW 4 EMPTY
+SCORE 4 1 The viewport is completely black with no 3D object or environment visible.
+DEFECT 1 The 3D viewport is entirely black, showing no object, environment, or lighting.
+DEFECT 1 the 3D viewport is empty: no object or environment is drawn
+DEFECT 2 the 3D viewport is empty: no object or environment is drawn
+DEFECT 3 the 3D viewport is empty: no object or environment is drawn
+DEFECT 4 the 3D viewport is empty: no object or environment is drawn

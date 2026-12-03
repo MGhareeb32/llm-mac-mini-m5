@@ -1,0 +1,17 @@
+q36 seeds 23:27:18
+{"p": "p3", "seed": 1, "wall_s": 28.2, "Prompt": "109", "Generation": "548"}
+{"p": "p5", "seed": 1, "wall_s": 6.4, "Prompt": "55", "Generation": "73"}
+{"p": "p1", "seed": 1, "wall_s": 30.0, "Prompt": "24705", "Generation": "65"}
+{"p": "p3", "seed": 2, "wall_s": 34.1, "Prompt": "109", "Generation": "667"}
+{"p": "p5", "seed": 2, "wall_s": 6.9, "Prompt": "55", "Generation": "75"}
+{"p": "p1", "seed": 2, "wall_s": 29.7, "Prompt": "24705", "Generation": "58"}
+{"p": "p3", "seed": 3, "wall_s": 26.4, "Prompt": "109", "Generation": "495"}
+{"p": "p5", "seed": 3, "wall_s": 5.7, "Prompt": "55", "Generation": "60"}
+{"p": "p1", "seed": 3, "wall_s": 28.5, "Prompt": "24705", "Generation": "50"}
+{"p": "p3", "seed": 4, "wall_s": 31.7, "Prompt": "109", "Generation": "625"}
+{"p": "p5", "seed": 4, "wall_s": 7.5, "Prompt": "55", "Generation": "88"}
+{"p": "p1", "seed": 4, "wall_s": 29.8, "Prompt": "24705", "Generation": "66"}
+{"p": "p3", "seed": 5, "wall_s": 33.5, "Prompt": "109", "Generation": "699"}
+{"p": "p5", "seed": 5, "wall_s": 3.2, "Prompt": "55", "Generation": "67"}
+{"p": "p1", "seed": 5, "wall_s": 14.4, "Prompt": "24705", "Generation": "71"}
+LANE2_DONE 23:32:34

@@ -1,0 +1,14 @@
+**High morale**
+1. "Raise spears; the gods watch us!"
+2. "Bronze thirsts! Advance, brothers, and drink deep!"
+3. "Fathers' ashes cheer; victory's smoke already rises!"
+
+**Wavering morale**
+1. "Steady now! Keep points level."
+2. "Why does that horn sound so faint?"
+3. "Spirits whisper doubt; mutter prayers, then endure."
+
+**Broken morale**
+1. "Drop shafts! Flee to hills!"
+2. "Mercy, great king!"
+3. "Scatter, wretches; darkness swallows everyone!"

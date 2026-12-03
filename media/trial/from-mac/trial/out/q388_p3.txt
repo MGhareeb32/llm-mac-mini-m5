@@ -1,0 +1,92 @@
+==========
+Files: [] 
+
+Prompt: <|im_start|>user
+Write one C99 file, no heap allocation, no comments. A fixed-capacity ring buffer of 256 floats in static storage with push, pop, peek, count, and clear. push returns 0 when full, pop returns 0 when empty. Add main() with assert() checks for: empty pop, fill to capacity, push when full, wraparound after 300 pushes and pops, peek not removing, clear. Output only the code.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+
+Prefill:   0%|          | 0/109 [00:00<?, ?tok/s]Prefill:  99%|█████████▉| 108/109 [00:00<00:00, 373.98tok/s]Prefill:  99%|█████████▉| 108/109 [00:00<00:00, 373.76tok/s]
+```c
+#include <assert.h>
+#include <math.h>
+
+#define CAP 256
+
+static float buf[CAP];
+static unsigned head;
+static unsigned tail;
+static unsigned cnt;
+
+static void clear(void) {
+    head = 0;
+    tail = 0;
+    cnt = 0;
+}
+
+static unsigned count(void) {
+    return cnt;
+}
+
+static int push(float v) {
+    if (cnt == CAP) return 0;
+    buf[tail] = v;
+    tail = (tail + 1) % CAP;
+    cnt++;
+    return 1;
+}
+
+static int pop(float *out) {
+    if (cnt == 0) return 0;
+    *out = buf[head];
+    head = (head + 1) % CAP;
+    cnt--;
+    return 1;
+}
+
+static int peek(float *out) {
+    if (cnt == 0) return 0;
+    *out = buf[head];
+    return 1;
+}
+
+int main(void) {
+    clear();
+    float v;
+
+    assert(pop(&v) == 0);
+    assert(count() == 0);
+
+    for (int i = 0; i < CAP; i++) {
+        assert(push((float)i) == 1);
+    }
+    assert(count() == CAP);
+    assert(push(999.0f) == 0);
+    assert(count() == CAP);
+
+    for (int i = 0; i < 300; i++) {
+        assert(pop(&v) == 1);
+        assert(push((float)(i + 1000)) == 1);
+    }
+    assert(count() == CAP);
+
+    assert(peek(&v) == 1);
+    assert(count() == CAP);
+    assert(peek(&v) == 1);
+    assert(count() == CAP);
+
+    clear();
+    assert(count() == 0);
+    assert(pop(&v) == 0);
+    assert(peek(&v) == 0);
+
+    return 0;
+}
+```
+==========
+Prompt: 109 tokens, 213.290 tokens-per-sec
+Generation: 483 tokens, 9.948 tokens-per-sec
+Peak memory: 29.936 GB

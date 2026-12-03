@@ -1,0 +1,30 @@
+==========
+Files: [] 
+
+Prompt: <|im_start|>user
+Write barks for a bronze-age spearman squad: 3 lines each at high, wavering, and broken morale. Max 8 words per line, no modern idioms, no repeated words across lines.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+
+Prefill:   0%|          | 0/55 [00:00<?, ?tok/s]Prefill:  98%|█████████▊| 54/55 [00:00<00:00, 298.81tok/s]Prefill:  98%|█████████▊| 54/55 [00:00<00:00, 298.43tok/s]
+High Morale
+1. Drive deep into the enemy line
+2. Hold the shield wall unbroken
+3. Glory awaits our bleeding hands
+
+Wavering Morale
+1. Their bronze glints in the sun
+2. Keep your footing on the mud
+3. Do not let the gap widen
+
+Broken Morale
+1. The ground shakes with their charge
+2. I cannot lift this heavy spear
+3. Run before the axe falls
+==========
+Prompt: 55 tokens, 136.654 tokens-per-sec
+Generation: 94 tokens, 10.055 tokens-per-sec
+Peak memory: 29.854 GB

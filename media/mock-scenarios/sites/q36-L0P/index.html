@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bronze Age Asset Browser</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: system-ui, sans-serif; }
+  canvas { display: block; position: absolute; left: 0; top: 0; }
+  #ui {
+    position: absolute; top: 0; right: 0; width: 320px; height: 100%;
+    background: rgba(20,20,30,0.92); color: #ddd; padding: 16px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    border-left: 1px solid #444; z-index: 10;
+  }
+  #nav { display: flex; gap: 8px; }
+  #nav button {
+    flex: 1; padding: 10px; border: 1px solid #666; border-radius: 6px;
+    background: #333; color: #fff; font-size: 18px; cursor: pointer;
+  }
+  #nav button:hover { background: #555; }
+  #asset-info h2 { font-size: 18px; margin-bottom: 4px; color: #f0c040; }
+  #description { font-size: 13px; line-height: 1.5; color: #ccc; }
+  #source-wrap { width: 100%; }
+  #source { width: 100%; border: 1px solid #555; border-radius: 4px; background: #222; }
+  #materials { display: flex; flex-wrap: wrap; gap: 6px; }
+  #materials button {
+    padding: 6px 12px; border: 1px solid #666; border-radius: 4px;
+    background: #333; color: #fff; font-size: 12px; cursor: pointer;
+  }
+  #materials button:hover { background: #555; }
+  #materials button.active { background: #6a5; border-color: #8c7; color: #fff; }
+  #loading { color: #aaa; font-size: 14px; text-align: center; padding: 40px 0; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="nav">
+    <button id="prev">&#9664;</button>
+    <button id="next">&#9654;</button>
+  </div>
+  <div id="asset-info">
+    <h2 id="assetName">Loading…</h2>
+  </div>
+  <div id="description"></div>
+  <div id="source-wrap">
+    <img id="source" alt="Source image" />
+  </div>
+  <div id="materials"></div>
+  <div id="loading">Loading 3D model…</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/RGBELoader.js';
+
+const UI_WIDTH = 320;
+
+// Scene setup
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, (window.innerWidth - UI_WIDTH) / window.innerHeight, 0.01, 100);
+camera.position.set(0, 0.5, 3);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth - UI_WIDTH, window.innerHeight);
+// Place canvas at left edge, right side has UI
+renderer.domElement.style.width = (window.innerWidth - UI_WIDTH) + 'px';
+renderer.domElement.style.height = window.innerHeight + 'px';
+renderer.domElement.style.position = 'absolute';
+renderer.domElement.style.left = '0px';
+renderer.domElement.style.top = '0px';
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+// Orbit controls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.5;
+controls.maxDistance = 10;
+
+// Lighting: directional + fill so helmets are clearly visible
+const keyLight = new THREE.DirectionalLight(0xfff5e6, 5.0);
+keyLight.position.set(1, 3, 3);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xddeeff, 2.0);
+fillLight.position.set(-2, 2, 2);
+scene.add(fillLight);
+const frontLight = new THREE.DirectionalLight(0xffffff, 8.0);
+frontLight.position.set(0, 1, -5);
+scene.add(frontLight);
+const topLight = new THREE.DirectionalLight(0xffffff, 1.5);
+topLight.position.set(0, 5, 1);
+scene.add(topLight);
+const sideLightR = new THREE.DirectionalLight(0xffeedd, 4.0);
+sideLightR.position.set(3, 2, -3);
+scene.add(sideLightR);
+const sideLightL = new THREE.DirectionalLight(0xffeedd, 3.0);
+sideLightL.position.set(-3, 2, -3);
+scene.add(sideLightL);
+
+// Ground contact shadow (dark disc under each model)
+const shadowGeo = new THREE.PlaneGeometry(1.4, 1.4);
+const shadowMat = new THREE.MeshBasicMaterial({
+  color: 0x000000, transparent: true, opacity: 0.18,
+  depthWrite: false,
+});
+
+// Environment map
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+
+function loadEnvMap(url) {
+  const loader = new RGBELoader();
+  return new Promise((resolve, reject) => {
+    loader.load(url, tex => {
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.NoColorSpace;
+      const envRT = pmrem.fromEquirectangular(tex);
+      scene.environment = envRT.texture;
+      scene.background = envRT.texture;
+      tex.dispose();
+      resolve();
+    }, undefined, reject);
+  });
+}
+
+// Materials
+const materialDefs = {
+  gold: (m) => { m.color = new THREE.Color(0xffd700); m.metalness = 1; m.roughness = 0.15; m.clearcoat = 0; m.clearcoatRoughness = 0; m.envMapIntensity = 1.5; },
+  bronze: (m) => { m.color = new THREE.Color(0xcd7f32); m.metalness = 1; m.roughness = 0.25; m.clearcoat = 0; m.clearcoatRoughness = 0; m.envMapIntensity = 1.2; },
+  glass: (m) => { m.color = new THREE.Color(0xffffff); m.metalness = 0; m.roughness = 0.05; m.transmission = 1.0; m.thickness = 0.5; m.ior = 1.52; m.clearcoat = 0; m.clearcoatRoughness = 0; m.envMapIntensity = 1.0; m.specularIntensity = 1.0; m.specularColor = new THREE.Color(0xffffff); },
+  leather: (m) => { m.color = new THREE.Color(0x5c3a1e); m.metalness = 0; m.roughness = 0.85; m.clearcoat = 0; m.clearcoatRoughness = 0; m.sheen = 0.5; m.sheenRoughness = 0.8; m.sheenColor = new THREE.Color(0x3a2010); m.envMapIntensity = 0.5; },
+  ceramic: (m) => { m.color = new THREE.Color(0xc4a46c); m.metalness = 0; m.roughness = 0.15; m.clearcoat = 1.0; m.clearcoatRoughness = 0.05; m.envMapIntensity = 1.2; },
+  plastic: (m) => { m.color = new THREE.Color(0x888888); m.metalness = 0; m.roughness = 0.7; m.clearcoat = 0; m.clearcoatRoughness = 0; m.envMapIntensity = 0.5; },
+};
+
+let currentMaterial = 'gold';
+
+function applyMaterial(object, matName) {
+  if (!object) return;
+  object.traverse(child => {
+    if (child.isMesh) {
+      const def = materialDefs[matName];
+      if (!def) return;
+      if (!child.material) {
+        child.material = new THREE.MeshPhysicalMaterial();
+      }
+      const m = child.material;
+      if (!(m instanceof THREE.MeshPhysicalMaterial)) {
+        const old = m;
+        const newMat = new THREE.MeshPhysicalMaterial();
+        try { newMat.copy(m); } catch(e) {}
+        child.material = newMat;
+        old.dispose();
+      }
+      try { def(child.material); } catch(e) {}
+    }
+  });
+}
+
+// Loaders
+const loadedModels = {};
+let currentModel = null;
+let currentIndex = 0;
+let indexData = [];
+let descriptions = {};
+let isTransitioning = false;
+
+const loader = new GLTFLoader();
+
+function loadModel(id) {
+  if (loadedModels[id]) return Promise.resolve(loadedModels[id]);
+  return new Promise((resolve, reject) => {
+    loader.load(
+      'assets/' + id + '.glb',
+      (gltf) => { loadedModels[id] = gltf; resolve(gltf); },
+      undefined,
+      (err) => reject(err)
+    );
+  });
+}
+
+// Frame model: compute bounding box from vertex positions
+function frameModel(model) {
+  try { model.scene.updateMatrixWorld(); } catch(e) { return; }
+  const box = new THREE.Box3();
+  let hasMesh = false;
+  try {
+    model.scene.traverse(v => {
+      if (v.isMesh) {
+        hasMesh = true;
+        const geo = v.geometry;
+        if (!geo || !geo.attributes) return;
+        const pos = geo.attributes.position || geo.attributes.POSITION;
+        if (!pos) return;
+        const stride = pos.itemSize || 1;
+        const arr = pos.array;
+        for (let i = 0; i < pos.count; i++) {
+          const p = new THREE.Vector3(arr[i * stride], arr[i * stride + 1], arr[i * stride + 2]);
+          p.applyMatrix4(v.matrixWorld);
+          box.expandByPoint(p);
+        }
+      }
+    });
+  } catch(e) { return; }
+
+  if (!hasMesh || !box.isEmpty()) {
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const fov = camera.fov * (Math.PI / 180);
+    let cameraZ = (maxDim / (2 * Math.tan(fov / 2))) * 1.5;
+    cameraZ = Math.max(cameraZ, 1);
+    // Position camera to view the front face of the helmet directly
+    camera.position.set(center.x * 0.15, center.y + size.y * 0.1, -cameraZ);
+    camera.lookAt(center.x, center.y, center.z);
+    controls.target.copy(center);
+  } else {
+    camera.position.set(0, 0.5, -3);
+    camera.lookAt(0, 0, 0);
+    controls.target.set(0, 0, 0);
+  }
+  controls.update();
+}
+
+// Dispose previous model
+function disposeModel() {
+  try {
+    // Remove contact shadow
+    const shadow = scene.getObjectByName('contactShadow');
+    if (shadow) { scene.remove(shadow); shadow.geometry.dispose(); }
+    if (currentModel && currentModel.scene) {
+      currentModel.scene.traverse(obj => {
+        if (obj.isMesh) {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+            else obj.material.dispose();
+          }
+        }
+      });
+      scene.remove(currentModel.scene);
+    }
+  } catch(e) {}
+  currentModel = null;
+  document.body.dataset.ready = '0';
+}
+
+// Show asset by index
+async function showAsset(index) {
+  try {
+    // Prevent overlapping transitions
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    if (index < 0) index = indexData.length - 1;
+    if (index >= indexData.length) index = 0;
+    currentIndex = index;
+
+    const asset = indexData[currentIndex];
+    const id = asset.id;
+
+    document.body.dataset.asset = id;
+    document.body.dataset.material = currentMaterial;
+    document.body.dataset.ready = '0';
+
+    document.getElementById('assetName').textContent = asset.name;
+    document.getElementById('description').textContent = descriptions[id] || '';
+    const srcImg = document.getElementById('source');
+    srcImg.src = 'assets/' + id + '.png';
+
+    const loadDiv = document.getElementById('loading');
+    loadDiv.style.display = 'block';
+
+    disposeModel();
+
+    const gltf = await loadModel(id);
+    loadDiv.style.display = 'none';
+
+    currentModel = gltf;
+    scene.add(gltf.scene);
+
+    // Ensure helmet front faces camera (most models face -Z, we view from +Z)
+    gltf.scene.traverse(obj => {
+      if (obj.isMesh) {
+        try { obj.geometry.computeVertexNormals(); } catch(e) {}
+      }
+    });
+    // Rotate 180° around Y so the front (face guard) faces the camera
+    gltf.scene.rotation.y = Math.PI;
+
+    applyMaterial(gltf.scene, currentMaterial);
+
+    frameModel(gltf);
+
+    // Add contact shadow
+    try {
+      const box = new THREE.Box3();
+      let hasMesh = false;
+      gltf.scene.traverse(v => {
+        if (v.isMesh) {
+          hasMesh = true;
+          const pos = v.geometry?.attributes?.position;
+          if (!pos) return;
+          const stride = pos.itemSize || 1;
+          const arr = pos.array;
+          for (let i = 0; i < pos.count; i++) {
+            const p = new THREE.Vector3(arr[i * stride], arr[i * stride + 1], arr[i * stride + 2]);
+            p.applyMatrix4(v.matrixWorld);
+            box.expandByPoint(p);
+          }
+        }
+      });
+      if (hasMesh && !box.isEmpty()) {
+        const size = box.getSize(new THREE.Vector3());
+        const maxBase = Math.max(size.x, size.z);
+        const groundY = box.min.y;
+        const shadowScale = Math.max(1.0, maxBase * 0.8);
+        const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.set(box.getCenter(new THREE.Vector3()).x, groundY + 0.01, box.getCenter(new THREE.Vector3()).z);
+        shadow.scale.set(shadowScale, shadowScale, 1);
+        shadow.name = 'contactShadow';
+        scene.add(shadow);
+      }
+    } catch(e) {}
+
+    document.body.dataset.ready = '1';
+    renderer.render(scene, camera);
+
+  } catch(e) {
+    document.getElementById('loading').textContent = 'Error: ' + e.message;
+    console.error(e);
+    document.body.dataset.ready = '0';
+  } finally {
+    isTransitioning = false;
+  }
+}
+
+// Asset list
+async function init() {
+  const resp = await fetch('assets/index.json');
+  indexData = await resp.json();
+
+  for (const asset of indexData) {
+    try {
+      const resp2 = await fetch('assets/' + asset.id + '.md');
+      descriptions[asset.id] = await resp2.text();
+    } catch {}
+  }
+
+  const matContainer = document.getElementById('materials');
+  for (const name of Object.keys(materialDefs)) {
+    const btn = document.createElement('button');
+    btn.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    btn.dataset.material = name;
+    if (name === 'gold') btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      currentMaterial = name;
+      document.querySelectorAll('#materials button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.body.dataset.material = name;
+      // Use requestAnimationFrame to avoid re-entrant material application
+      requestAnimationFrame(() => {
+        if (currentModel && currentModel.scene) {
+          applyMaterial(currentModel.scene, name);
+          renderer.render(scene, camera);
+        }
+      });
+    });
+    matContainer.appendChild(btn);
+  }
+
+  document.getElementById('prev').addEventListener('click', () => showAsset(currentIndex - 1));
+  document.getElementById('next').addEventListener('click', () => showAsset(currentIndex + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') showAsset(currentIndex - 1);
+    if (e.key === 'ArrowRight') showAsset(currentIndex + 1);
+  });
+
+  await loadEnvMap('env/env_map.hdr');
+  await showAsset(0);
+  window.app = { renderer, scene, camera };
+  renderer.setAnimationLoop(animate);
+}
+
+function animate() {
+  try { controls.update(); } catch(e) {}
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  try {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const w = window.innerWidth - UI_WIDTH;
+    const h = window.innerHeight;
+    renderer.setSize(w, h);
+    renderer.domElement.style.width = w + 'px';
+    renderer.domElement.style.height = h + 'px';
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  } catch(e) {}
+});
+
+init().catch(console.error);
+</script>
+</body>
+</html>

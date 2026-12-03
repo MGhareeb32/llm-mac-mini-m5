@@ -1,0 +1,30 @@
+==========
+Files: [] 
+
+Prompt: <|im_start|>user
+Write barks for a bronze-age spearman squad: 3 lines each at high, wavering, and broken morale. Max 8 words per line, no modern idioms, no repeated words across lines.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+
+Prefill:   0%|          | 0/55 [00:00<?, ?tok/s]Prefill:  98%|█████████▊| 54/55 [00:00<00:00, 359.69tok/s]Prefill:  98%|█████████▊| 54/55 [00:00<00:00, 359.31tok/s]
+High Morale:
+Bronze gleams bright.
+Steel bites deep.
+Victory is ours.
+
+Wavering Morale:
+Shield arm trembles.
+Steel feels heavy.
+Fear grips hearts.
+
+Broken Morale:
+Drop the spear.
+Run from death.
+Cowardice saves lives.
+==========
+Prompt: 55 tokens, 252.736 tokens-per-sec
+Generation: 68 tokens, 101.951 tokens-per-sec
+Peak memory: 20.601 GB
