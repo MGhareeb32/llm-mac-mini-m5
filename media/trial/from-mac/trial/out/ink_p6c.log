@@ -1,0 +1,1 @@
+{"id": "ink_p6c", "model": "Inkling-2-Mini-oQ4e-mtp", "ttft": 0.93, "wall": 27.37, "prompt_tokens": 182964, "cached": 182963, "out": 793, "think_chars": 2351, "answer_chars": 191, "dec_tps": 30.0, "err": null}

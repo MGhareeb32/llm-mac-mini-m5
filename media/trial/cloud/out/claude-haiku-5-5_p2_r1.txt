@@ -1,0 +1,27 @@
+Only three commits touch audio. None touches the mixer. Several touch test screens, and the audio commits have no scene that checks sound.
+
+**Audio**
+
+- **`9e81e3f0c5c416fd954aa0ec03874b1572faebd7`**: "Individual duels; melee / ranged / mounted everywhere; three deployment presets; accept test screens"
+  - Files: `src/audio/audio.c`, plus test screen files: `test_screen/arrow.txt`, `deployment.txt`, `melee.txt`, `mounted.txt` (renamed from `cavalry.txt`), `ranged.txt` (renamed from `volley.txt`), and many `.png` baselines.
+  - Audio change: renames `ABILITY_KICK/VOLLEY/DASH` to `MELEE/RANGED/MOUNTED` in sound selection.
+  - Covering scene: none checks sound. The test-screen scripts it touches are `arrow.txt`, `deployment.txt`, `melee.txt`, `mounted.txt` and `ranged.txt`, which exercise the visuals of those abilities.
+
+- **`535e0856cafd924ff9b881fbf16a02f6e5804423`**: "Rename attack volumes to hitcircles; hitcircles of one squad salvo never hit a soldier twice"
+  - Files: `src/audio/audio.c`, plus test screen baselines including `gore_aftermath.png`, `gore_clash.png`, `gore_close.png`, `section_melee_*.png`, `section_soldier.png`, `wireframe_close.png`, `wireframe_spray.png`.
+  - Audio change: `volumes` renamed to `hitcircles` in the sound code.
+  - Covering scene: none checks sound. The baselines cover gore, melee sections and wireframe views.
+
+- **`1d46839d5b27e52ae4cb34097290a96579826086`**: "Cavalry: single row of double-radius riders; held orders; ability traits table"
+  - Files: `src/audio/audio.c` (`audio_bodies` now starts the charge sound at `move_tick`), `src/atmosphere/atmosphere_test_unit.c`, `src/arrow/arrow_render.c`, `src/deployment/*`, and test screen baselines (the diff is truncated, but the message says "Test screens rebaselined; new cavalry scene").
+  - Covering scene: the new cavalry scene, which was `test_screen/cavalry.txt` at that commit and is now `test_screen/mounted.txt`. No scene checks the charge sound itself.
+
+**Test screens (no audio)**
+
+- **`237da3da`**: "All melee soldiers kick; hit cancels dash and frees rider; cut cavalry replans; drop behind-target preference; accept test screens". Only baseline `.png` files changed (atmosphere, gore, soldier, sight, ui and wireframe screens). Covered by the screens it re-baselined.
+- **`5c0149c1`**: "Deployment outline: 0.5 wider, half corner radius; accept test screens". Only baselines changed (atmosphere, deployment, gore, paint, post, section, sight, soldier, ui and wireframe screens). Covered by the deployment outline screens, e.g. `deployment_preview_own.png` and `deployment_ghost_blue.png`.
+- **`5c3f1bba`**: "Test screens: diff boxes, cropped failures, contact sheet, quiet build log; retro tool and cheaper agent rules". Changes the test-screen harness: `src/device/test_screen.c`, `test_screen_capture.c/.h`, `src/device/main.h`, `build.sh`, `tools/retro.py` and `README.txt`. No scene file changed. It is covered by running `./build.sh` on any scene; it has no scene of its own.
+- **`738ed850`**: "Test screens: accept archer gameplay drift and new volley scene". Re-baselines archer and gore screens and adds `test_screen/soldier_volley_land.png`. Covering scene: `test_screen/volley.txt`, though that file itself is added in `3a7ec11e`.
+- **`3a7ec11e`**: "Archers: no scatter, full-circle landing volumes, arrow culling and shadows". Adds the new scene `test_screen/volley.txt` (`mission:16`, then a `soldier_volley_land.png` crop). Covers the arrow culling and landing-volume changes.
+
+The log is cut off at `1d46839d`, so commits older than that are not included here.

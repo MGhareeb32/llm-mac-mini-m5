@@ -1,0 +1,309 @@
+diff -ruN a/src/command/command.c b/src/command/command.c
+--- a/src/command/command.c	1969-12-31 19:00:00
++++ b/src/command/command.c	2026-12-01 11:59:21
+@@ -0,0 +1,86 @@
++#include "command.h"
++#include "state.h"
++
++int32_t command_fix(float value) {
++    return (int32_t)(value * COMMAND_FIXED + (value < 0.0f ? -0.5f : 0.5f));
++}
++
++static void command_put(uint8_t* bytes, uint32_t value) {
++    for (uint32_t i = 0; i < 4; i++) {
++        bytes[i] = (uint8_t)(value >> (8 * i));
++    }
++}
++
++static uint32_t command_get(const uint8_t* bytes) {
++    uint32_t value = 0;
++    for (uint32_t i = 0; i < 4; i++) {
++        value |= (uint32_t)bytes[i] << (8 * i);
++    }
++    return value;
++}
++
++void command_write(const Command* command, uint8_t* bytes) {
++    command_put(bytes + 0, command->tick);
++    command_put(bytes + 4, command->team);
++    command_put(bytes + 8, command->kind);
++    command_put(bytes + 12, command->squad);
++    command_put(bytes + 16, command->enemy);
++    command_put(bytes + 20, (uint32_t)command->ground_x);
++    command_put(bytes + 24, (uint32_t)command->ground_y);
++}
++
++bool command_read(Command* command, const uint8_t* bytes) {
++    Command read = {
++        .tick = command_get(bytes + 0),
++        .team = command_get(bytes + 4),
++        .kind = command_get(bytes + 8),
++        .squad = command_get(bytes + 12),
++        .enemy = command_get(bytes + 16),
++        .ground_x = (int32_t)command_get(bytes + 20),
++        .ground_y = (int32_t)command_get(bytes + 24),
++    };
++    if (read.team >= TEAM_COUNT || read.kind >= COMMAND_COUNT) {
++        return false;
++    }
++    if (read.kind == COMMAND_ORDER && (read.squad >= MAX_SQUADS || (read.enemy != NO_SQUAD && read.enemy >= MAX_SQUADS))) {
++        return false;
++    }
++    *command = read;
++    return true;
++}
++
++void command_order(World* world, uint32_t squad_index, uint32_t enemy, HMM_Vec3 ground) {
++    Squad* squad = &world->squads[squad_index];
++    if (enemy != NO_SQUAD && world->squads[enemy].team != squad->team) {
++        const Squad* other = &world->squads[enemy];
++        HMM_Vec3 centroid;
++        squad_centroid(other, world->soldiers, &centroid);
++        squad_engage(squad, &world->rules, other, centroid);
++        squad->target = enemy;
++    } else {
++        squad_move(squad, ground);
++    }
++    squad_order(squad, world->soldiers);
++    squad->ordered = 1;
++}
++
++void command_apply(State* state, const Command* command) {
++    World* world = &state->world;
++    state->commands[command->team] = *command;
++    if (command->kind != COMMAND_ORDER || state->phase != PHASE_COMBAT) {
++        return;
++    }
++    bool owned = command->squad < world->squad_count && world->squads[command->squad].team == command->team;
++    bool known = command->enemy == NO_SQUAD || command->enemy < world->squad_count;
++    if (owned && known) {
++        HMM_Vec3 ground = HMM_V3((float)command->ground_x / COMMAND_FIXED, (float)command->ground_y / COMMAND_FIXED, 0.0f);
++        command_order(world, command->squad, command->enemy, ground);
++    }
++}
++
++void command_step(State* state, const Command* commands) {
++    for (uint32_t i = 0; i < TEAM_COUNT; i++) {
++        command_apply(state, &commands[i]);
++    }
++    world_step(&state->world, state->phase == PHASE_COMBAT);
++}
+diff -ruN a/src/command/command.h b/src/command/command.h
+--- a/src/command/command.h	1969-12-31 19:00:00
++++ b/src/command/command.h	2026-12-01 11:59:21
+@@ -0,0 +1,35 @@
++#pragma once
++
++#include <stdbool.h>
++#include <stdint.h>
++#include "hmm.h"
++#include "team.h"
++#include "world.h"
++
++#define COMMAND_BYTES 28
++#define COMMAND_FIXED 256.0f
++
++typedef enum {
++    COMMAND_NONE,
++    COMMAND_ORDER,
++    COMMAND_COUNT
++} CommandKind;
++
++typedef struct Command {
++    uint32_t tick;
++    uint32_t team;
++    uint32_t kind;
++    uint32_t squad;
++    uint32_t enemy;
++    int32_t ground_x;
++    int32_t ground_y;
++} Command;
++
++_Static_assert(sizeof(Command) == COMMAND_BYTES, "a command has no padding, so it hashes and serializes exactly");
++
++int32_t command_fix(float value);
++void command_write(const Command* command, uint8_t* bytes);
++bool command_read(Command* command, const uint8_t* bytes);
++void command_order(World* world, uint32_t squad, uint32_t enemy, HMM_Vec3 ground);
++void command_apply(State* state, const Command* command);
++void command_step(State* state, const Command* commands);
+diff -ruN a/src/command/command_test_unit.c b/src/command/command_test_unit.c
+--- a/src/command/command_test_unit.c	1969-12-31 19:00:00
++++ b/src/command/command_test_unit.c	2026-12-01 11:59:21
+@@ -0,0 +1,112 @@
++#include <string.h>
++#include "test_unit.h"
++#include "command.h"
++#include "hash.h"
++
++#define COMMAND_TEST_UNIT_TICKS 600
++
++static Command command_test_unit_script(uint32_t tick, uint32_t team, float bias) {
++    Command command = { .tick = tick, .team = team, .enemy = NO_SQUAD };
++    if (team == TEAM_BLUE && tick % 90 == 0) {
++        uint32_t step = tick / 90;
++        command.kind = COMMAND_ORDER;
++        command.squad = 0;
++        command.ground_x = command_fix((float)((int32_t)(step % 5) - 2) * 3.0f + bias);
++        command.ground_y = command_fix(6.0f - (float)(step % 3) * 5.0f);
++    }
++    if (team == TEAM_RED && tick % 120 == 30) {
++        uint32_t step = tick / 120;
++        command.kind = COMMAND_ORDER;
++        command.squad = 1;
++        command.enemy = step % 2 == 0 ? 0 : NO_SQUAD;
++        command.ground_x = command_fix(-2.5f * (float)step);
++        command.ground_y = command_fix(-6.0f);
++    }
++    return command;
++}
++
++static void command_test_unit_setup(State* state) {
++    state_init(state);
++    state->deployment.placements[0] = test_unit_two_squads[0];
++    state->deployment.placements[1] = test_unit_two_squads[1];
++    state->deployment.placement_count = 2;
++    deployment_reset(state);
++    test_unit_start_combat(state);
++}
++
++static void command_test_unit_wire(void) {
++    Command command = { .tick = 0x01020304u, .team = TEAM_RED, .kind = COMMAND_ORDER, .squad = 1, .enemy = NO_SQUAD,
++        .ground_x = command_fix(-3.4f), .ground_y = command_fix(12.75f) };
++    uint8_t bytes[COMMAND_BYTES];
++    command_write(&command, bytes);
++    TEST_UNIT(bytes[0] == 0x04 && bytes[3] == 0x01);
++    Command back;
++    bool read = command_read(&back, bytes);
++    TEST_UNIT(read && memcmp(&back, &command, sizeof command) == 0);
++    TEST_UNIT(back.ground_x == -870 && back.ground_y == 3264);
++
++    Command bad = command;
++    bad.team = TEAM_COUNT;
++    command_write(&bad, bytes);
++    TEST_UNIT(!command_read(&back, bytes));
++    bad = command;
++    bad.kind = COMMAND_COUNT;
++    command_write(&bad, bytes);
++    TEST_UNIT(!command_read(&back, bytes));
++    bad = command;
++    bad.squad = MAX_SQUADS;
++    command_write(&bad, bytes);
++    TEST_UNIT(!command_read(&back, bytes));
++    bad = command;
++    bad.enemy = MAX_SQUADS;
++    command_write(&bad, bytes);
++    TEST_UNIT(!command_read(&back, bytes));
++}
++
++static void command_test_unit_foreign_squad(void) {
++    static State state;
++    command_test_unit_setup(&state);
++    Command steal = { .tick = 0, .team = TEAM_RED, .kind = COMMAND_ORDER, .squad = 0, .enemy = NO_SQUAD,
++        .ground_x = command_fix(5.0f), .ground_y = command_fix(5.0f) };
++    uint64_t before = hash_bytes(&state.world, sizeof state.world);
++    command_apply(&state, &steal);
++    TEST_UNIT(hash_bytes(&state.world, sizeof state.world) == before && state.commands[TEAM_RED].squad == 0);
++}
++
++static void command_test_unit_lockstep(void) {
++    static State local;
++    static State remote;
++    static State other;
++    command_test_unit_setup(&local);
++    command_test_unit_setup(&remote);
++    command_test_unit_setup(&other);
++    TEST_UNIT(state_hash(&local) == state_hash(&remote));
++    for (uint32_t tick = 0; tick < COMMAND_TEST_UNIT_TICKS; tick++) {
++        Command sent[TEAM_COUNT];
++        Command received[TEAM_COUNT];
++        Command shifted[TEAM_COUNT];
++        for (uint32_t team = 0; team < TEAM_COUNT; team++) {
++            sent[team] = command_test_unit_script(tick, team, 0.0f);
++            shifted[team] = command_test_unit_script(tick, team, 4.0f);
++            uint8_t bytes[COMMAND_BYTES];
++            command_write(&sent[team], bytes);
++            bool read = command_read(&received[team], bytes);
++            TEST_UNIT(read);
++        }
++        command_step(&local, sent);
++        command_step(&remote, received);
++        command_step(&other, shifted);
++        if (tick % 10 == 9) {
++            TEST_UNIT(state_hash(&local) == state_hash(&remote));
++        }
++    }
++    TEST_UNIT(local.world.tick == COMMAND_TEST_UNIT_TICKS && remote.world.tick == COMMAND_TEST_UNIT_TICKS);
++    TEST_UNIT(state_hash(&local) == state_hash(&remote));
++    TEST_UNIT(hash_bytes(&local.world, sizeof local.world) != hash_bytes(&other.world, sizeof other.world));
++}
++
++void command_test_unit_all(void) {
++    command_test_unit_wire();
++    command_test_unit_foreign_squad();
++    command_test_unit_lockstep();
++}
+diff -ruN a/src/game/state.c b/src/game/state.c
+--- a/src/game/state.c	2026-11-28 22:42:19
++++ b/src/game/state.c	2026-12-01 11:59:21
+@@ -118,18 +118,7 @@
+             }
+         }
+         if (actions->move && state->selected_squad != NO_SQUAD && state->pointing) {
+-            Squad* squad = &state->world.squads[state->selected_squad];
+-            if (state->hovered_squad != NO_SQUAD && state->world.squads[state->hovered_squad].team != squad->team) {
+-                const Squad* enemy = &state->world.squads[state->hovered_squad];
+-                HMM_Vec3 centroid;
+-                squad_centroid(enemy, state->world.soldiers, &centroid);
+-                squad_engage(squad, &state->world.rules, enemy, centroid);
+-                squad->target = state->hovered_squad;
+-            } else {
+-                squad_move(squad, state->pointed_ground);
+-            }
+-            squad_order(squad, state->world.soldiers);
+-            squad->ordered = 1;
++            command_order(&state->world, state->selected_squad, state->hovered_squad, state->pointed_ground);
+         }
+     }
+     if (actions->squad_key && !typing) {
+diff -ruN a/src/game/state.h b/src/game/state.h
+--- a/src/game/state.h	2026-11-28 22:42:19
++++ b/src/game/state.h	2026-12-01 11:59:21
+@@ -11,6 +11,7 @@
+ #include "camera.h"
+ #include "squad.h"
+ #include "deployment.h"
++#include "command.h"
+ 
+ #include "world.h"
+ 
+@@ -89,6 +90,7 @@
+     HMM_Vec3 pointed_ground;
+     HMM_Vec3 drag_offset;
+     float since_tick;
++    Command commands[TEAM_COUNT];
+ } State;
+ 
+ typedef struct Actions {
+diff -ruN a/src/test_unit/main.c b/src/test_unit/main.c
+--- a/src/test_unit/main.c	2026-11-28 22:42:19
++++ b/src/test_unit/main.c	2026-12-01 11:59:21
+@@ -20,6 +20,7 @@
+     atmosphere_test_unit_all();
+     ground_test_unit_all();
+     audio_test_unit_all();
++    command_test_unit_all();
+     uint64_t frame = frame_test_unit_all();
+     Camera camera = { .focus = HMM_V3(7.25f, 19.5f, 0.0f), .yaw_degrees = CAMERA_COMBAT_YAW_DEGREES, .pitch_degrees = CAMERA_COMBAT_PITCH_DEGREES };
+     HMM_Mat4 view_proj = camera_view_proj(&camera, HMM_V2(1920.0f, 1080.0f));
+diff -ruN a/src/test_unit/test_unit.h b/src/test_unit/test_unit.h
+--- a/src/test_unit/test_unit.h	2026-11-28 22:42:19
++++ b/src/test_unit/test_unit.h	2026-12-01 11:59:21
+@@ -48,6 +48,7 @@
+ void ground_test_unit_all(void);
+ void atmosphere_test_unit_all(void);
+ void audio_test_unit_all(void);
++void command_test_unit_all(void);
+ 
+ static inline int near(float a, float b, float epsilon) {
+     return HMM_ABS(a - b) <= epsilon;

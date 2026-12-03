@@ -1,0 +1,43 @@
+{
+ "task": "L4",
+ "model": "q36",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "wall_s": 779.6,
+ "tool_calls": 133,
+ "tool_calls_by_name": {
+  "edit": 18,
+  "glob": 14,
+  "grep": 18,
+  "read": 76,
+  "write": 7
+ },
+ "tool_errors": 18,
+ "input_tokens": 4251445,
+ "output_tokens": 13276,
+ "cost_usd": 0.0,
+ "files_touched": [
+  "build.sh",
+  "src/network/input_order.c",
+  "src/network/input_order.h",
+  "src/network/input_order_test.c",
+  "src/test_unit/main.c",
+  "src/test_unit/test_unit.h"
+ ],
+ "diff_added": 248,
+ "diff_removed": 3,
+ "guards": null,
+ "build_test_unit": null,
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": null,
+ "patch_applies": "ok",
+ "native_sha": null,
+ "commit": "9e81e3f (HEAD)",
+ "plan_score": 1,
+ "plan_note": "no written plan, only an implementation summary",
+ "compiles": false,
+ "new_test_passes": false,
+ "heap": false,
+ "rating": 1,
+ "one_line_reason": "edited build.sh and broke its syntax (dropped a `;;` in the case), so nothing builds on the Mac; no lockstep plan; test file breaks the *_test_unit.c naming rule; answer claims all checks pass without a shell"
+}

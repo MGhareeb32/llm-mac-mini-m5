@@ -1,0 +1,313 @@
+diff -ruN a/src/network/input_order.c b/src/network/input_order.c
+--- a/src/network/input_order.c	1969-12-31 19:00:00
++++ b/src/network/input_order.c	2026-12-01 13:00:02
+@@ -0,0 +1,58 @@
++/* command_batch_apply: replay commands on World for deterministic lockstep. */
++#include "input_order.h"
++#include "world.h"
++
++#include <string.h>
++
++void command_batch_serialize(const CommandBatch* batch, uint8_t* out, uint32_t* size) {
++    uint32_t bytes = sizeof *batch;
++    memcpy(out, batch, bytes);
++    *size = bytes;
++}
++
++void command_batch_deserialize(const uint8_t* in, uint32_t size, CommandBatch* batch) {
++    (void)size;
++    memcpy(batch, in, sizeof *batch);
++}
++
++void command_batch_apply(World* world, const CommandBatch* batch) {
++    for (uint32_t i = 0; i < batch->count; i++) {
++        const Command* cmd = &batch->commands[i];
++        if (cmd->squad >= world->squad_count) {
++            continue;
++        }
++        if (world->squads[cmd->squad].team != cmd->team) {
++            continue;
++        }
++        Squad* squad = &world->squads[cmd->squad];
++
++        switch (cmd->type) {
++        case COMMAND_MOVE: {
++            HMM_Vec3 target = HMM_V3(cmd->target_x, cmd->target_y, cmd->target_z);
++            squad_move(squad, target);
++            squad_order(squad, world->soldiers);
++            squad->ordered = 1;
++            break;
++        }
++        case COMMAND_ENGAGE: {
++            if (cmd->target < world->squad_count) {
++                const Squad* enemy = &world->squads[cmd->target];
++                HMM_Vec3 centroid;
++                squad_centroid(enemy, world->soldiers, &centroid);
++                squad_engage(squad, &world->rules, enemy, centroid);
++                squad->target = cmd->target;
++            }
++            break;
++        }
++        case COMMAND_HALT: {
++            HMM_Vec3 centroid;
++            squad_centroid(squad, world->soldiers, &centroid);
++            HMM_Vec3 facing = HMM_V3(squad->pos.X, squad->pos.Y, 0.0f);
++            (void)centroid;
++            (void)cmd;
++            (void)facing;
++            break;
++        }
++        }
++    }
++}
+diff -ruN a/src/network/input_order.h b/src/network/input_order.h
+--- a/src/network/input_order.h	1969-12-31 19:00:00
++++ b/src/network/input_order.h	2026-12-01 13:01:51
+@@ -0,0 +1,36 @@
++#pragma once
++
++#include <stdint.h>
++#include "squad.h"
++#include "hmm.h"
++
++typedef struct World World;
++
++/* Per-squad order that two deterministic sims can apply. */
++
++typedef enum {
++    COMMAND_MOVE,
++    COMMAND_ENGAGE,
++    COMMAND_HALT,
++} CommandType;
++
++typedef struct Command {
++    uint32_t type;
++    uint32_t squad;
++    float target_x;
++    float target_y;
++    float target_z;
++    uint32_t target;
++    uint32_t team;
++} Command;
++
++/* A batch of commands for one player for one tick. */
++typedef struct CommandBatch {
++    uint32_t tick;
++    uint32_t count;
++    Command commands[MAX_SQUADS];
++} CommandBatch;
++
++void command_batch_serialize(const CommandBatch* batch, uint8_t* out, uint32_t* size);
++void command_batch_deserialize(const uint8_t* in, uint32_t size, CommandBatch* batch);
++void command_batch_apply(World* world, const CommandBatch* batch);
+diff -ruN a/src/network/input_order_test.c b/src/network/input_order_test.c
+--- a/src/network/input_order_test.c	1969-12-31 19:00:00
++++ b/src/network/input_order_test.c	2026-12-01 12:53:36
+@@ -0,0 +1,147 @@
++#include "test_unit.h"
++#include "input_order.h"
++
++/* A deterministic command sequence that drives a nontrivial combat between
++ * two melee squads, plus two ranged squads, all 8 slots active. */
++
++static void command_batch_make_two_melee(CommandBatch* batch) {
++    batch->tick = 0;
++    batch->count = 0;
++
++    /* Blue squad 0: move forward. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_MOVE,
++        .squad = 0,
++        .team = TEAM_BLUE,
++        .target_x = 0.0f,
++        .target_y = 4.0f,
++        .target_z = 0.0f,
++    };
++    /* Red squad 0: advance. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_MOVE,
++        .squad = 2,
++        .team = TEAM_RED,
++        .target_x = 0.0f,
++        .target_y = -4.0f,
++        .target_z = 0.0f,
++    };
++}
++
++/* A combat command with engage orders. */
++static void command_batch_make_engage(CommandBatch* batch, uint32_t tick) {
++    batch->tick = tick;
++    batch->count = 0;
++
++    /* Blue 0 engages red 0. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_ENGAGE,
++        .squad = 0,
++        .team = TEAM_BLUE,
++        .target = 2,
++    };
++    /* Blue 1 moves to engage red 1. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_ENGAGE,
++        .squad = 1,
++        .team = TEAM_BLUE,
++        .target = 3,
++    };
++    /* Red 0 engages blue 0. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_ENGAGE,
++        .squad = 2,
++        .team = TEAM_RED,
++        .target = 0,
++    };
++    /* Red 1 engages blue 1. */
++    batch->commands[batch->count++] = (Command){
++        .type = COMMAND_ENGAGE,
++        .squad = 3,
++        .team = TEAM_RED,
++        .target = 1,
++    };
++}
++
++/* Serialize/deserialize round-trip test. */
++static void command_batch_roundtrip(void) {
++    CommandBatch expected;
++    command_batch_make_two_melee(&expected);
++
++    uint8_t buf[256];
++    uint32_t size = 0;
++    command_batch_serialize(&expected, buf, &size);
++
++    CommandBatch actual;
++    command_batch_deserialize(buf, size, &actual);
++
++    TEST_UNIT(actual.tick == expected.tick);
++    TEST_UNIT(actual.count == expected.count);
++    for (uint32_t i = 0; i < expected.count; i++) {
++        TEST_UNIT(actual.commands[i].type == expected.commands[i].type);
++        TEST_UNIT(actual.commands[i].squad == expected.commands[i].squad);
++        TEST_UNIT(near(actual.commands[i].target_x, expected.commands[i].target_x, 1e-6f));
++        TEST_UNIT(near(actual.commands[i].target_y, expected.commands[i].target_y, 1e-6f));
++        TEST_UNIT(near(actual.commands[i].target_z, expected.commands[i].target_z, 1e-6f));
++    }
++}
++
++/* Two independent worlds run the same 600 commands: same state hash at end. */
++static void command_batch_determinism(void) {
++    State state_a;
++    State state_b;
++    state_init(&state_a);
++    state_init(&state_b);
++
++    /* Set up identical placements (2 melee squads vs 2 melee, 8 total squads:
++     * 4 blue, 4 red). Use test_unit two_squads as base and place additional. */
++    static const Placement base[] = {
++        { {{0.0f, 4.0f, 0.0f}}, {{0.0f, -1.0f, 0.0f}}, TEAM_BLUE, SQUAD_COLUMNS, SQUAD_ROWS, SOLDIER_HP, ABILITY_MELEE },
++        { {{0.0f, 1.2f, 0.0f}}, {{0.0f, -1.0f, 0.0f}}, TEAM_BLUE, SQUAD_COLUMNS, SQUAD_ROWS, SOLDIER_HP, ABILITY_MELEE },
++        { {{0.0f, -1.2f, 0.0f}}, {{0.0f, 1.0f, 0.0f}}, TEAM_RED, SQUAD_COLUMNS, SQUAD_ROWS, SOLDIER_HP, ABILITY_MELEE },
++        { {{0.0f, -4.0f, 0.0f}}, {{0.0f, 1.0f, 0.0f}}, TEAM_RED, SQUAD_COLUMNS, SQUAD_ROWS, SOLDIER_HP, ABILITY_MELEE },
++    };
++    state_a.world = (World){0};
++    state_b.world = (World){0};
++    world_init(&state_a.world, base, 4);
++    world_init(&state_b.world, base, 4);
++
++    /* Start combat identically in both states. */
++    state_apply(&state_a, &(Actions){ .toggle_combat = 1 });
++    state_apply(&state_b, &(Actions){ .toggle_combat = 1 });
++    state_a.camera.yaw_degrees = state_a.camera.yaw_goal;
++    state_a.camera.pitch_degrees = state_a.camera.pitch_goal;
++    state_b.camera.yaw_degrees = state_b.camera.yaw_goal;
++    state_b.camera.pitch_degrees = state_b.camera.pitch_goal;
++
++    TEST_UNIT(state_a.world.squad_count == state_b.world.squad_count);
++
++    /* Build a reusable command batch. */
++    CommandBatch batch;
++    command_batch_make_engage(&batch, 0);
++
++    const uint32_t TICKS = 600;
++    for (uint32_t tick = 0; tick < TICKS; tick++) {
++        batch.tick = tick;
++
++        /* Apply same batch to both worlds independently. */
++        command_batch_apply(&state_a.world, &batch);
++        command_batch_apply(&state_b.world, &batch);
++
++        /* Step both worlds. */
++        world_step(&state_a.world, true);
++        world_step(&state_b.world, true);
++
++        /* After 600 ticks, hashes must match. */
++        if (tick == TICKS - 1) {
++            uint64_t ha = state_hash(&state_a);
++            uint64_t hb = state_hash(&state_b);
++            TEST_UNIT(ha == hb);
++        }
++    }
++}
++
++void command_test_unit_all(void) {
++    command_batch_roundtrip();
++    command_batch_determinism();
++}
+diff -ruN a/src/test_unit/main.c b/src/test_unit/main.c
+--- a/src/test_unit/main.c	2026-11-28 22:42:19
++++ b/src/test_unit/main.c	2026-12-01 12:56:40
+@@ -19,6 +19,7 @@
+     deployment_render_test_unit_all();
+     atmosphere_test_unit_all();
+     ground_test_unit_all();
++    command_test_unit_all();
+     audio_test_unit_all();
+     uint64_t frame = frame_test_unit_all();
+     Camera camera = { .focus = HMM_V3(7.25f, 19.5f, 0.0f), .yaw_degrees = CAMERA_COMBAT_YAW_DEGREES, .pitch_degrees = CAMERA_COMBAT_PITCH_DEGREES };
+diff -ruN a/src/test_unit/test_unit.h b/src/test_unit/test_unit.h
+--- a/src/test_unit/test_unit.h	2026-11-28 22:42:19
++++ b/src/test_unit/test_unit.h	2026-12-01 12:55:59
+@@ -47,6 +47,7 @@
+ uint64_t frame_test_unit_all(void);
+ void ground_test_unit_all(void);
+ void atmosphere_test_unit_all(void);
++void command_test_unit_all(void);
+ void audio_test_unit_all(void);
+ 
+ static inline int near(float a, float b, float epsilon) {
+--- a/build.sh	2026-11-28 22:42:19
++++ b/build.sh	2026-12-01 12:55:21
+@@ -141,6 +141,7 @@
+     GAME=()
+     TEST_UNIT=()
+     TEST_SCENARIO=()
++    NETWORK=()
+     INCLUDES=()
+     for folder in src/*/; do
+         INCLUDES+=("-I${folder%/}")
+@@ -152,7 +153,7 @@
+         name=${source##*/}
+         name=${name%.c}
+         case "$folder" in
+-            game | rendering | ui | input | device | utils | test_unit | test_scenario) ;;
++            game | rendering | ui | input | device | utils | test_unit | test_scenario | network)
+             *)
+                 if [[ $name == *_* && $name != *_render && $name != *_hud && $name != *_test_unit ]]; then
+                     echo "$source: rule 7: a feature folder holds only <name>.c, <name>_render.c, <name>_hud.c and <name>_test_unit.c" >&2
+@@ -168,7 +169,8 @@
+             continue
+         elif [[ $name == *_hud || $source == src/rendering/render*.c || $folder == ui || $folder == device ]]; then
+             GAME+=("$source")
+-        else
++        elif [[ $folder == network ]]; then
++            NETWORK+=("$source")
+             CORE+=("$source")
+         fi
+     done
+@@ -559,7 +561,7 @@
+     COMPILE=("${CC[@]}" "${FLAGS[@]}" "${TEST_UNIT_FLAGS[@]}")
+     LINK=()
+     INPUTS=()
+-    program build/test_unit/native "${CORE[@]}" "${TEST_UNIT[@]}"
++    program build/test_unit/native "${CORE[@]}" "${TEST_UNIT[@]}" "${NETWORK[@]}"
+ }
+ 
+ test_unit_wasm() {

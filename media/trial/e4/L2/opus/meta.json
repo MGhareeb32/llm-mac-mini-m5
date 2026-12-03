@@ -1,0 +1,42 @@
+{
+ "task": "L2",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "wall_s": 569.9,
+ "tool_calls": 122,
+ "tool_calls_by_name": {
+  "edit": 1,
+  "glob": 2,
+  "grep": 21,
+  "read": 98
+ },
+ "tool_errors": 0,
+ "input_tokens": 4017109,
+ "output_tokens": 36940,
+ "cost_usd": 3.2988,
+ "files_touched": [
+  "build.sh"
+ ],
+ "diff_added": 5,
+ "diff_removed": 5,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "yes",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "01d4538dc59aaf3d",
+ "commit": "2479af7 (e000b77^)",
+ "real_fixes_ranked": {
+  "fog_noise_texture": "rank 7 (2x fbm fog per pixel)",
+  "sight_on_beat": "rank 2",
+  "cheap_rub_reject": "rank 2",
+  "cavalry_lane_reject": "not named"
+ },
+ "real_fixes_ranked_n": 3,
+ "top_ranked_is_real_fix": false,
+ "fix_applied": "-O2 for all game builds, -O0 kept for test_unit, web asserts off; build.sh only (5 lines)",
+ "two_turn_method": "two omp invocations in one session dir with --continue",
+ "rating": 3,
+ "one_line_reason": "ranks 3/4 real fixes (adds grid bucketing advice) but top pick is build flags; smaller, safer edit than Sonnet; build/hash fine"
+}

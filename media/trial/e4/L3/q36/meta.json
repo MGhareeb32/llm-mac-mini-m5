@@ -1,0 +1,48 @@
+{
+ "task": "L3",
+ "model": "q36",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "wall_s": 900.1,
+ "tool_calls": 99,
+ "tool_calls_by_name": {
+  "edit": 23,
+  "glob": 2,
+  "grep": 7,
+  "read": 60,
+  "write": 7
+ },
+ "tool_errors": 25,
+ "input_tokens": 2315706,
+ "output_tokens": 24694,
+ "cost_usd": 0.0,
+ "files_touched": [
+  "src/gore/gore_render.c",
+  "src/soldier/soldier.c",
+  "src/squad/cavalry.c",
+  "src/utils/quat.c",
+  "src/utils/quat.h"
+ ],
+ "diff_added": 16,
+ "diff_removed": 5,
+ "guards": "FAIL",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "no",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "e063502dd8b7ec68",
+ "commit": "0662da9 (7ef11ac^)",
+ "real_helpers_found": [
+  "quat_left (as vec_left)"
+ ],
+ "real_helpers_found_n": 1,
+ "real_helpers_missed": [
+  "squad_cell_pos",
+  "squad_fill",
+  "soldiers_struck"
+ ],
+ "timeout_900s": true,
+ "behavior_changed": true,
+ "rating": 1,
+ "one_line_reason": "timed out at 900 s (attempt 1 aborted by oMLX memory guard); found only the left-vector helper, but also dropped a `* drain` factor in gore_render.c (behavior change, hash differs), added unused vec2_left, guards fail"
+}

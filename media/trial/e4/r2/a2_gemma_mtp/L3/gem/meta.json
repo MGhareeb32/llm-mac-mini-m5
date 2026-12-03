@@ -1,0 +1,35 @@
+{
+ "task": "L3",
+ "approach": "Gemma 4 31B with MTP drafter",
+ "model": "gem",
+ "model_id": "gemma-4-31b-it-4bit",
+ "rounds_used": 0,
+ "wall_s": 467.5,
+ "tool_calls": 18,
+ "tool_errors": 0,
+ "input_tokens": 97422,
+ "output_tokens": 1334,
+ "files_touched": [
+  "src/gore/gore_render.c",
+  "src/soldier/soldier.c",
+  "src/squad/cavalry.c",
+  "src/squad/squad.c",
+  "src/utils/quat.c",
+  "src/utils/quat.h"
+ ],
+ "diff_added": 12,
+ "diff_removed": 7,
+ "guards": "ok",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "new_functions": [
+  "quat_left"
+ ],
+ "green": false,
+ "rating": 2,
+ "one_line_reason": "not green (test_unit_build=FAIL, mac=FAIL); new fns: quat_left; rounds 0; "
+}

@@ -1,0 +1,1 @@
+None of the commits shown here added sounds; `src/audio/audio.c` already exists in every diff, so they were added in an earlier commit not included in this log.

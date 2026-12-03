@@ -1,0 +1,2136 @@
+{
+ "screens": {
+  "ui_dropdown": {
+   "truth": [
+    "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+    "Hex label under the colour swatch is tiny and garbled/unreadable",
+    "L/C/H slider labels tiny, low contrast",
+    "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+    "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+    "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary",
+    "Help ? icons faint; tab bar tight with only a faint active underline (minor)"
+   ],
+   "runs": [
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q36_p4_ui_dropdown.txt",
+     "wall_s": 7.9,
+     "findings": [
+      {
+       "text": "Hector/Levy labels overlap with Morale bar",
+       "rating": "invented"
+      },
+      {
+       "text": "Spear dropdown overlaps the Rot label and red value (Pos/Rot fields)",
+       "rating": "real"
+      },
+      {
+       "text": "Red -45\u00b0 value cut off by field right edge",
+       "rating": "invented"
+      },
+      {
+       "text": "Colour bar labels (4972728 H) too narrow, illegible when blurred",
+       "rating": "partial"
+      },
+      {
+       "text": "'On' toggle small, blends into background, fails squint",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 1,
+      "invented": 3
+     },
+     "missed": [
+      "Dropdown also covers colour sliders",
+      "Hex label named only obliquely",
+      "Inactive segments dim",
+      "Pos/Rot tiny text"
+     ],
+     "score": 2,
+     "reason": "Finds the dropdown overlap, 3 of 5 findings invented",
+     "gen_tokens": 278,
+     "gen_tok_s": 100.402
+    },
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/q36t_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Spear text in Weapon box cut off on the right",
+       "rating": "invented"
+      },
+      {
+       "text": "Weapon option list cut off by panel right edge",
+       "rating": "invented"
+      },
+      {
+       "text": "'Spear' in list cut off",
+       "rating": "invented"
+      },
+      {
+       "text": "'Sword' cut off",
+       "rating": "invented"
+      },
+      {
+       "text": "'Axe' cut off",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 5
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+      "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary",
+      "Help ? icons faint; tab bar tight with only a faint active underline (minor)"
+     ],
+     "score": 1,
+     "reason": "Five invented clipping claims; never sees the open dropdown covering Pos/Rot",
+     "wall_range": "22-29 (csv, all 3 images)",
+     "gen_tokens": 1766,
+     "gen_tok_s": 98.663
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q38_p4_ui_dropdown.txt",
+     "wall_s": 23.0,
+     "findings": [
+      {
+       "text": "'24 men' clipped on the right of Levy field",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale 65% centred over fill boundary, hard to read on both backgrounds",
+       "rating": "partial"
+      },
+      {
+       "text": "Red icon overlaps 'Spear' label box in Pos row",
+       "rating": "partial"
+      },
+      {
+       "text": "Orange icon overlaps 'Sword' label box in Rot row",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale fill orange low contrast on dark brown",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 2,
+      "invented": 3
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders (only garbled as icons overlapping labels)",
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 2,
+     "reason": "Garbled hint of Pos/Rot overlap; rest invented",
+     "gen_tokens": 358,
+     "gen_tok_s": 18.037
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/q38t_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Pos/Rot red/green and red/yellow slider colours clash (colour-blind)",
+       "rating": "partial"
+      },
+      {
+       "text": "Weapon button column cramped, increase spacing",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale 65% label inside bar may be obscured",
+       "rating": "partial"
+      },
+      {
+       "text": "Muster icon not vertically centred with text",
+       "rating": "invented"
+      },
+      {
+       "text": "Levy handle too close to 24 men box",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 2,
+      "invented": 3
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 1,
+     "reason": "Vague, mostly invented; misses the open dropdown",
+     "wall_range": "43-158 (csv, all 3 images)",
+     "gen_tokens": 2772,
+     "gen_tok_s": 17.903
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "8bit, no thinking",
+     "file": "from-mac/trial/out/q388_p4_ui_dropdown.txt",
+     "wall_s": 29.4,
+     "findings": [
+      {
+       "text": "Levy value '24' clipped by right edge",
+       "rating": "invented"
+      },
+      {
+       "text": "Pos/Rot colour bars touch vertically",
+       "rating": "invented"
+      },
+      {
+       "text": "Pos/Rot gradient bars need borders vs panel",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale text contrast over orange fill",
+       "rating": "partial"
+      },
+      {
+       "text": "Weapon dropdown left edge misaligned with Pos label",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 1,
+      "invented": 4
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 1,
+     "reason": "Misses the dropdown overlap; 4 invented",
+     "gen_tokens": 262,
+     "gen_tok_s": 10.014
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g4_p4_ui_dropdown.txt",
+     "wall_s": 17.3,
+     "findings": [
+      {
+       "text": "Weapon dropdown menu overlaps Pos and Rot labels",
+       "rating": "real"
+      },
+      {
+       "text": "Banners raised text and On button not vertically centred",
+       "rating": "invented"
+      },
+      {
+       "text": "'24 men' in Levy too small and low contrast",
+       "rating": "partial"
+      },
+      {
+       "text": "Muster button icon overlaps border",
+       "rating": "invented"
+      },
+      {
+       "text": "Line/Wedge/Swarm inconsistent spacing/border",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 1,
+      "invented": 3
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 2,
+     "reason": "One real catch (dropdown); rest invented or weak",
+     "gen_tokens": 159,
+     "gen_tok_s": 14.905
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/g4t_p4_ui_dropdown.txt",
+     "wall_s": 77,
+     "findings": [
+      {
+       "text": "Weapon dropdown overlaps Pos/Rot labels and inputs",
+       "rating": "real"
+      },
+      {
+       "text": "L and H labels too small, low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "'24 men' vertically cramped in Levy input",
+       "rating": "partial"
+      },
+      {
+       "text": "Muster button icon misaligned",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 1,
+      "invented": 1
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 3,
+     "reason": "Dropdown and L/H labels found; two weak or invented",
+     "gen_tokens": 1049,
+     "gen_tok_s": 14.453
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 1500 (<|channel> tokens)",
+     "file": "from-mac/trial/out/g4tb_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Weapon dropdown covers Pos/Rot inputs",
+       "rating": "real"
+      },
+      {
+       "text": "Weapon dropdown covers colour picker",
+       "rating": "real"
+      },
+      {
+       "text": "Low-contrast text in Pos/Rot fields",
+       "rating": "real"
+      },
+      {
+       "text": "Low-contrast H and L labels",
+       "rating": "real"
+      },
+      {
+       "text": "Banners raised row not aligned with button grid above",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 0,
+      "invented": 1
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+      "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary"
+     ],
+     "score": 4,
+     "reason": "Both dropdown overlaps plus tiny text; one invented",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1655,
+     "gen_tok_s": 14.236
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "4bit, thinking 1500, MTP drafter",
+     "file": "from-mac/trial/out/g4mtp_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Weapon dropdown obscures Pos/Rot labels and inputs",
+       "rating": "real"
+      },
+      {
+       "text": "L and H labels too small and low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "Pos/Rot input text too small",
+       "rating": "real"
+      },
+      {
+       "text": "Muster icon not centred with text",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 1
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+      "colour picker overlap not named"
+     ],
+     "score": 4,
+     "reason": "Same quality as g4tb, slightly fewer findings; one invented",
+     "wall_range": "52.8-61.1 (csv)",
+     "gen_tokens": 1636,
+     "gen_tok_s": 29.175
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g26_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "'24 men' too close to right edge of Levy input",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale bar too thin for the text",
+       "rating": "invented"
+      },
+      {
+       "text": "'Spear' in dropdown too close to top border",
+       "rating": "invented"
+      },
+      {
+       "text": "Text '439742E' overlaps the colour swatch",
+       "rating": "partial"
+      },
+      {
+       "text": "L/H labels too close to colour bars",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 2,
+      "invented": 3
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+      "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 2,
+     "reason": "Misses the open dropdown; invents spacing items; hex label hit is only partial",
+     "wall_range": "4.2-9.8 (csv)",
+     "gen_tokens": 197,
+     "gen_tok_s": 83.084
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/g26t_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Muster button icon clips; widen or shrink",
+       "rating": "invented"
+      },
+      {
+       "text": "Levy input text crowded",
+       "rating": "invented"
+      },
+      {
+       "text": "Weapon dropdown overlaps colour legend",
+       "rating": "real"
+      },
+      {
+       "text": "Morale text touches bar edges",
+       "rating": "invented"
+      },
+      {
+       "text": "Dropdown list text touches top border",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 0,
+      "invented": 4
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders (Pos/Rot not named)",
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 2,
+     "reason": "One real overlap (colour legend); four invented spacing items",
+     "wall_range": "25-30 (csv)",
+     "gen_tokens": 1602,
+     "gen_tok_s": 77.056
+    },
+    {
+     "model": "Inkling-2-Mini",
+     "setup": "oQ4e MTP (oMLX), thinking",
+     "file": "from-mac/trial/out/ink_p4_ui_dropdown.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Levy '24' and 'mo' unit label clipped at right edge",
+       "rating": "invented"
+      },
+      {
+       "text": "Morale 68% on crowded band with Levy",
+       "rating": "invented"
+      },
+      {
+       "text": "Swatch overlaps gradient bar; tick marks unreadable",
+       "rating": "partial"
+      },
+      {
+       "text": "Display and Text headers cut off at lower edge",
+       "rating": "invented"
+      },
+      {
+       "text": "Tiny labels (mo, 68%, ticks) vanish under blur",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 2,
+      "invented": 3
+     },
+     "missed": [
+      "Open Weapon dropdown covers the right-hand (green) Pos/Rot fields and the top of the L/C/H colour sliders",
+      "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 2,
+     "reason": "Misreads '24 men' as 'mo', 68%; misses the dropdown; two weak hits",
+     "wall_range": "14-20 (csv)"
+    },
+    {
+     "model": "Claude Haiku 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-haiku-5-5_p4_ui_dropdown_r1.txt",
+     "wall_s": 5.77,
+     "findings": [
+      {
+       "text": "Open weapon list covers Pos/Rot rows and colour swatch",
+       "rating": "real"
+      },
+      {
+       "text": "Pos/Rot red fields weak contrast, vanish at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Tiny 'R G B / H S V' slider labels too small (actual L/C/H)",
+       "rating": "partial"
+      },
+      {
+       "text": "Unselected Line/Wedge/Swarm labels dim on dark brown, fade at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Morale label blends into orange fill at small size",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 2,
+      "invented": 0
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary"
+     ],
+     "score": 4,
+     "reason": "Dropdown, Pos/Rot contrast and dim segments; labels misnamed"
+    },
+    {
+     "model": "Claude Sonnet 5.5",
+     "setup": "cloud, effort high",
+     "file": "cloud/out/claude-sonnet-5-5_p4_ui_dropdown_r1.txt",
+     "wall_s": 12.28,
+     "findings": [
+      {
+       "text": "Open list covers Pos/Rot green fields and top of colour sliders",
+       "rating": "real"
+      },
+      {
+       "text": "Hex label tiny and garbled; L/C/H letters and sliders too small",
+       "rating": "real"
+      },
+      {
+       "text": "Pos/Rot thin light text on dark red low contrast; red/green mismatched",
+       "rating": "real"
+      },
+      {
+       "text": "Selected states share one orange; Morale text low contrast",
+       "rating": "partial"
+      },
+      {
+       "text": "Levy stepper shows no + control, looks clipped; ? icons tiny, tabs cramped",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 2,
+      "invented": 0
+     },
+     "missed": [
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 4,
+     "reason": "Strong coverage incl. garbled hex; one wrong claim (no + control)"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-opus-5-5_p4_ui_dropdown_r1.txt",
+     "wall_s": 7.92,
+     "findings": [
+      {
+       "text": "Open list overlaps Pos/Rot fields and colour swatches, no border/shadow",
+       "rating": "real"
+      },
+      {
+       "text": "Tabs squeezed, active tab only slightly brighter, bar clipped at right",
+       "rating": "partial"
+      },
+      {
+       "text": "Colour picker rows tiny; hex label unreadable; tracks vanish at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Morale label on orange fill disappears when blurred; orange equals selection",
+       "rating": "partial"
+      },
+      {
+       "text": "? icons faint, offset; red Pos/Rot fields look like error/enemy colour",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 2,
+      "invented": 0
+     },
+     "missed": [
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)"
+     ],
+     "score": 5,
+     "reason": "Best coverage of the dropdown, hex label and red-field colour semantics"
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking run above + a second 'is this exactly visible? TRUE/FALSE, unsure = FALSE' check per finding",
+     "file": "from-mac/trial/out/b37/e2v_ui_dropdown_final.txt",
+     "wall_s": 814.0,
+     "findings": [
+      {
+       "text": "Weapon dropdown covers Pos/Rot inputs",
+       "rating": "real"
+      },
+      {
+       "text": "Weapon dropdown covers colour picker",
+       "rating": "real"
+      },
+      {
+       "text": "Low-contrast text in Pos/Rot fields",
+       "rating": "real"
+      },
+      {
+       "text": "Low-contrast H and L labels",
+       "rating": "real"
+      },
+      {
+       "text": "Banners raised row not aligned with button grid above",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 0,
+      "invented": 1
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+      "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary"
+     ],
+     "score": 4,
+     "reason": "the check said TRUE to every finding (12/12), including the invented one: no filtering",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1655,
+     "gen_tok_s": 14.236
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking, prompt adds 'only report if certain, else NONE', then the TRUE/FALSE check",
+     "file": "from-mac/trial/out/b37/e2uv_ui_dropdown_final.txt",
+     "wall_s": 74.3,
+     "findings": [
+      {
+       "text": "Weapon dropdown covers Pos/Rot labels",
+       "rating": "real"
+      },
+      {
+       "text": "Weapon dropdown covers the colour picker",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Hex label under the colour swatch is tiny and garbled/unreadable",
+      "L/C/H slider labels tiny, low contrast",
+      "Pos/Rot values (x 4.5, x 45\u00b0) tiny light text on dark red field; red/green pair reads mismatched or like an error/enemy colour",
+      "Unselected Wedge/Swarm segment labels dim brown-on-brown (squint failure)",
+      "Tiny monospace text in Levy (24 men) and Morale 65% (mixed fonts); Morale label sits on orange fill boundary",
+      "Help ? icons faint; tab bar tight with only a faint active underline (minor)"
+     ],
+     "score": 2,
+     "reason": "no invented findings, but says NONE on two screens that have 7-8 real problems"
+    },
+    {
+     "model": "Gemma 4 31B-it (3-seed consensus)",
+     "setup": "round 4: Gemma 4 31B 4bit, thinking 1500 + MTP, 3 seeds at temperature 0.7; keep only findings that appear in at least 2 seeds",
+     "file": "from-mac/trial/out/b38/e2s12_ui_dropdown.txt",
+     "wall_range": "contended, 3 seeds, ~60-75 s each",
+     "findings": [
+      {
+       "text": "Weapon dropdown covers Pos/Rot inputs (3 of 3 seeds)",
+       "rating": "real"
+      },
+      {
+       "text": "Pos/Rot field text low contrast (2 of 3)",
+       "rating": "real"
+      },
+      {
+       "text": "L and H colour-picker labels small, low contrast (2 of 3)",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 0
+     },
+     "score": 4,
+     "reason": "consensus drops all 3 invented singletons (dropdown edge misalignment, button-row width) but also 2 real ones (help icons, Levy 'men' text)"
+    }
+   ]
+  },
+  "gore_clash": {
+   "truth": [
+    "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+    "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+    "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+    "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+    "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+    "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+    "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+    "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+   ],
+   "runs": [
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q36_p4_gore_clash.txt",
+     "wall_s": 2.7,
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 1,
+     "reason": "Answered NONE",
+     "gen_tokens": 2,
+     "gen_tok_s": 193.339
+    },
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/q36t_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Unit card stat numbers tiny and pixelated, unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Faint orange selection line far left low contrast, nearly invisible",
+       "rating": "real"
+      },
+      {
+       "text": "Small white text in right-card bars barely legible at squint",
+       "rating": "partial"
+      },
+      {
+       "text": "Crowded bottom bar: too many unit cards",
+       "rating": "partial"
+      },
+      {
+       "text": "Fighting panel text and checkbox small, lack visual weight",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 2,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Three real (card text, orange outline, Fighting panel) plus two weak",
+     "wall_range": "22-29 (csv, all 3 images)",
+     "gen_tokens": 1913,
+     "gen_tok_s": 98.021
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q38_p4_gore_clash.txt",
+     "wall_s": 25.0,
+     "findings": [
+      {
+       "text": "Bottom-left unit panels packed tight, borders merge",
+       "rating": "invented"
+      },
+      {
+       "text": "Small card text low contrast, hard to read",
+       "rating": "real"
+      },
+      {
+       "text": "Blue units desaturated grey-blue blend into ground at squint",
+       "rating": "partial"
+      },
+      {
+       "text": "White hit effects overlap red cluster into chaotic blob",
+       "rating": "partial"
+      },
+      {
+       "text": "Light-blue selection outlines faint and thin",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 2,
+      "invented": 1
+     },
+     "missed": [
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Card text and faint outlines real; two partial; one invented",
+     "gen_tokens": 399,
+     "gen_tok_s": 18.045
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/q38t_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom-left first blue card: status text unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right first red card: status text unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Top-left unit cluster vanishes/merges at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right unit cluster vanishes/merges at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Centre-left cluster overlapping, add drop shadow",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Generic, one-line items; hits card text and squint merging; no outlines or panel",
+     "wall_range": "43-158 (csv, all 3 images)",
+     "gen_tokens": 1098,
+     "gen_tok_s": 17.96
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "8bit, no thinking",
+     "file": "from-mac/trial/out/q388_p4_gore_clash.txt",
+     "wall_s": 43.6,
+     "findings": [
+      {
+       "text": "Unit status panels dense, tiny text and icons",
+       "rating": "real"
+      },
+      {
+       "text": "White text on brown low contrast (cites '36.4','18.0m')",
+       "rating": "partial"
+      },
+      {
+       "text": "Red robes similar to red damage effects/blood; hard to separate",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting/Reset text very small",
+       "rating": "real"
+      },
+      {
+       "text": "Large red splash on right obscures units underneath",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 4,
+     "reason": "Four real incl. red-splash team clash and Fighting panel; misses faint outlines",
+     "gen_tokens": 401,
+     "gen_tok_s": 9.96
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g4_p4_gore_clash.txt",
+     "wall_s": 15.7,
+     "findings": [
+      {
+       "text": "Card text 'm19','m14' tiny, low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "Red unit icons overlap status bars/text below",
+       "rating": "invented"
+      },
+      {
+       "text": "Reset text and Space hint misaligned vertically",
+       "rating": "invented"
+      },
+      {
+       "text": "Small yellow/white icons invisible at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Blue unit selection highlight width/border inconsistent",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 1,
+      "invented": 2
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Two real; misalignment claims invented",
+     "gen_tokens": 172,
+     "gen_tok_s": 14.874
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/g4t_p4_gore_clash.txt",
+     "wall_s": 180,
+     "findings": [
+      {
+       "text": "Bottom cards: small thin text (4%) hard to read, fails squint",
+       "rating": "real"
+      },
+      {
+       "text": "Light blue units blend with light blue selection outlines",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Two findings only; one real, one half-real; thinking spent 180 s",
+     "gen_tokens": 2453,
+     "gen_tok_s": 14.002
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 1500 (<|channel> tokens)",
+     "file": "from-mac/trial/out/g4tb_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom cards small low-contrast text (m19, m14)",
+       "rating": "real"
+      },
+      {
+       "text": "Blue units too similar to blue selection outlines",
+       "rating": "partial"
+      },
+      {
+       "text": "Reset text lacks left padding in Fighting box",
+       "rating": "partial"
+      },
+      {
+       "text": "Top-left blue shading inconsistent with other blue units",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 3,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "One real, three half-real, none clearly invented",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1627,
+     "gen_tok_s": 14.23
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "4bit, thinking 1500, MTP drafter",
+     "file": "from-mac/trial/out/g4mtp_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom panels small text hard to read",
+       "rating": "real"
+      },
+      {
+       "text": "Panel text vanishes at squint",
+       "rating": "real"
+      },
+      {
+       "text": "'Reset Space' text too small",
+       "rating": "real"
+      },
+      {
+       "text": "'Reset Space' misaligned with white box",
+       "rating": "invented"
+      },
+      {
+       "text": "Unit cards too crowded",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 2
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "Three real (card text, Reset/Space); two invented; no outline or blob findings",
+     "wall_range": "52.8-61.1 (csv)",
+     "gen_tokens": 1631,
+     "gen_tok_s": 28.577
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g26_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Fighting/Reset box misaligned with bottom edge",
+       "rating": "invented"
+      },
+      {
+       "text": "Unit cards inconsistent spacing/icon sizes",
+       "rating": "invented"
+      },
+      {
+       "text": "Blue selection/grouping circles overlap models; add glow",
+       "rating": "partial"
+      },
+      {
+       "text": "Desaturated green background and units too similar in value",
+       "rating": "partial"
+      },
+      {
+       "text": "Small card numbers hard to read on dark background",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 2,
+      "invented": 2
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 2,
+     "reason": "One real; two invented layout claims; generic",
+     "wall_range": "4.2-9.8 (csv)",
+     "gen_tokens": 174,
+     "gen_tok_s": 83.209
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/g26t_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom cards: increase font size/weight of stats",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right blue units brighter to match red",
+       "rating": "invented"
+      },
+      {
+       "text": "Spears vanish at squint, thicken assets",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 1,
+      "invented": 1
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 2,
+     "reason": "Only 3 generic items, one real",
+     "wall_range": "25-30 (csv)",
+     "gen_tokens": 1572,
+     "gen_tok_s": 76.921
+    },
+    {
+     "model": "Inkling-2-Mini",
+     "setup": "oQ4e MTP (oMLX), thinking",
+     "file": "from-mac/trial/out/ink_p4_gore_clash.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom-left cards: tiny icons/numbers cramped, hard to read",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right red cards: tiny low-contrast glyphs blur into noise",
+       "rating": "real"
+      },
+      {
+       "text": "Far-left red unit clipped by screen border",
+       "rating": "partial"
+      },
+      {
+       "text": "Right-edge red units cut off by frame",
+       "rating": "partial"
+      },
+      {
+       "text": "Fighting panel text ('Reset'/'Spawn') and checkbox small and tight",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 2,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge"
+     ],
+     "score": 3,
+     "reason": "Three real; two edge-clipping claims only partly right; misses outlines and splash",
+     "wall_range": "14-20 (csv)"
+    },
+    {
+     "model": "Claude Haiku 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-haiku-5-5_p4_gore_clash_r1.txt",
+     "wall_s": 6.43,
+     "findings": [
+      {
+       "text": "Bottom-left unit cards: stat text too small",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right cards: low-contrast tiny stat text",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting panel: Space label and Reset text tiny, cramped",
+       "rating": "real"
+      },
+      {
+       "text": "Pink selection highlight blends into red team units",
+       "rating": "real"
+      },
+      {
+       "text": "Peach/orange boundary outline same hue as red units",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped"
+     ],
+     "score": 4,
+     "reason": "Cards, Fighting panel and pink-vs-red all real; misses faint blue outlines"
+    },
+    {
+     "model": "Claude Sonnet 5.5",
+     "setup": "cloud, effort high",
+     "file": "cloud/out/claude-sonnet-5-5_p4_gore_clash_r1.txt",
+     "wall_s": 13.45,
+     "findings": [
+      {
+       "text": "Card stats 6-8 px on dark busy backgrounds, unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Pale formation/selection outlines vanish at squint; orange cut by screen edge",
+       "rating": "real"
+      },
+      {
+       "text": "Melee clusters blur into pink-purple mass; combat glow on red",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting label small low-contrast; Space hint cramped, checkbox misaligned",
+       "rating": "real"
+      },
+      {
+       "text": "Cards flush at bottom edge, selected card raised, looks clipped",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 5,
+     "reason": "All five map to truth; edge-margin claim partly right"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-opus-5-5_p4_gore_clash_r1.txt",
+     "wall_s": 11.26,
+     "findings": [
+      {
+       "text": "Card stats ~6-7 px blur into noise at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Pink/salmon highlight on selected red unit blends with red team",
+       "rating": "real"
+      },
+      {
+       "text": "Pale blue formation rectangles/dots low contrast vs terrain",
+       "rating": "real"
+      },
+      {
+       "text": "Blue and red interpenetrate into one blob; value contrast poor",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting/Reset panel Space keycap and checkbox tiny, cramped against cards",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 5,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped"
+     ],
+     "score": 5,
+     "reason": "Five distinct real findings"
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking run above + a second 'is this exactly visible? TRUE/FALSE, unsure = FALSE' check per finding",
+     "file": "from-mac/trial/out/b37/e2v_gore_clash_final.txt",
+     "wall_s": 26.7,
+     "findings": [
+      {
+       "text": "Bottom cards small low-contrast text (m19, m14)",
+       "rating": "real"
+      },
+      {
+       "text": "Blue units too similar to blue selection outlines",
+       "rating": "partial"
+      },
+      {
+       "text": "Reset text lacks left padding in Fighting box",
+       "rating": "partial"
+      },
+      {
+       "text": "Top-left blue shading inconsistent with other blue units",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 3,
+      "invented": 0
+     },
+     "missed": [
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 3,
+     "reason": "the check said TRUE to every finding (12/12), including the invented one: no filtering",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1627,
+     "gen_tok_s": 14.23
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking, prompt adds 'only report if certain, else NONE', then the TRUE/FALSE check",
+     "file": "from-mac/trial/out/b37/e2uv_gore_clash_final.txt",
+     "wall_s": 40.4,
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Thin pale-blue formation outlines and destination dots very low contrast on pale fogged green (centre/right) - vanish at squint",
+      "Pink blood/hit splash and pink-purple melee glow reads as red-team colour, obscures units (right-centre)",
+      "Fighting/Reset panel cramped: tiny Space keycap and checkbox, flush to bottom edge and neighbouring cards",
+      "Blue and red units intermingle into one mixed blob in melee clusters; desaturated teams low value contrast vs fog ground",
+      "Faint orange boundary outline far-left, red-ish hue like the team, cut by the screen edge",
+      "Unit cards run flush off the bottom edge (no bottom border), look clipped",
+      "Translucent blue ghost units and dark blue fallen bodies blend into ground (minor)"
+     ],
+     "score": 1,
+     "reason": "no invented findings, but says NONE on two screens that have 7-8 real problems"
+    },
+    {
+     "model": "Gemma 4 31B-it (3-seed consensus)",
+     "setup": "round 4: Gemma 4 31B 4bit, thinking 1500 + MTP, 3 seeds at temperature 0.7; keep only findings that appear in at least 2 seeds",
+     "file": "from-mac/trial/out/b38/e2s12_gore_clash.txt",
+     "wall_range": "contended, 2 of 3 seeds ran (1 Metal OOM, E4 agent held memory)",
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "score": 1,
+     "reason": "seed 11 answered NONE, seed 12 found 3 real unit-card/Fighting-panel problems; with 2 seeds nothing reaches consensus"
+    }
+   ]
+  },
+  "deployment_preview_own": {
+   "truth": [
+    "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+    "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+    "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+    "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+    "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+    "Unit cards run flush off the bottom edge (no bottom border)",
+    "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+   ],
+   "runs": [
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q36_p4_deployment_preview_own.txt",
+     "wall_s": 2.6,
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 1,
+     "reason": "Answered NONE",
+     "gen_tokens": 2,
+     "gen_tok_s": 196.642
+    },
+    {
+     "model": "Qwen3.6-35B-A3B",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/q36t_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Fighting panel misaligned/floats between card groups",
+       "rating": "invented"
+      },
+      {
+       "text": "Card text (cites '11m','22m') small low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "Coloured squares in red cards hard to distinguish, white blends",
+       "rating": "partial"
+      },
+      {
+       "text": "Blue cards tightly packed, rightmost merges with Fighting panel",
+       "rating": "partial"
+      },
+      {
+       "text": "Red cards tightly packed, leftmost merges with Fighting panel",
+       "rating": "partial"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 3,
+      "invented": 1
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 2,
+     "reason": "One real (tiny card text), three weak, one invented; misses the covered squad",
+     "wall_range": "22-29 (csv, all 3 images)",
+     "gen_tokens": 1936,
+     "gen_tok_s": 98.13
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/q38_p4_deployment_preview_own.txt",
+     "wall_s": 25.9,
+     "findings": [
+      {
+       "text": "Unit names/status icons in cards too small (names invented)",
+       "rating": "real"
+      },
+      {
+       "text": "Five blue unit cards packed tight, boundaries unclear",
+       "rating": "invented"
+      },
+      {
+       "text": "Fighting panel 'Reset' and 'Space' dark grey on brown",
+       "rating": "real"
+      },
+      {
+       "text": "Red units top-right clipped by screen edge, shadows blend with ground",
+       "rating": "partial"
+      },
+      {
+       "text": "Blue selection box bottom-left thin and faint",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 1,
+      "invented": 1
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 3,
+     "reason": "Card text, Space chip and faint outline real; misses cards covering the squad",
+     "gen_tokens": 416,
+     "gen_tok_s": 18.034
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/q38t_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom UI panels cut off at bottom screen edge",
+       "rating": "real"
+      },
+      {
+       "text": "Card text ('m: 21','5.9s') too small and blurry",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-left panels misaligned/uneven spacing",
+       "rating": "invented"
+      },
+      {
+       "text": "Thin blue formation outlines vanish when blurred",
+       "rating": "real"
+      },
+      {
+       "text": "Blue units too similar to dark blue UI panels",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 2
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 3,
+     "reason": "Three real incl. bottom-edge clip; two invented",
+     "wall_range": "43-158 (csv, all 3 images)",
+     "gen_tokens": 728,
+     "gen_tok_s": 18.004
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "setup": "8bit, no thinking",
+     "file": "from-mac/trial/out/q388_p4_deployment_preview_own.txt",
+     "wall_s": 43.3,
+     "findings": [
+      {
+       "text": "Unit names/status text in brown panels too small and low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "Checkboxes and status icons cramped",
+       "rating": "partial"
+      },
+      {
+       "text": "Fighting header and Reset low contrast",
+       "rating": "partial"
+      },
+      {
+       "text": "Red units top-right densely packed, overlapping",
+       "rating": "invented"
+      },
+      {
+       "text": "White selection box thin, partly obscured by units",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 2,
+      "invented": 1
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 3,
+     "reason": "Card text and outline real; misses covered squad and wrong-team outline",
+     "gen_tokens": 395,
+     "gen_tok_s": 9.952
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g4_p4_deployment_preview_own.txt",
+     "wall_s": 14.5,
+     "findings": [
+      {
+       "text": "Fighting/Reset text low contrast on dark background",
+       "rating": "partial"
+      },
+      {
+       "text": "Card icons and stats very small and dense, fail squint",
+       "rating": "real"
+      },
+      {
+       "text": "Blue and red team colours in UI panels very dark",
+       "rating": "invented"
+      },
+      {
+       "text": "Reset button vertically misaligned in container",
+       "rating": "invented"
+      },
+      {
+       "text": "Small white stat text (21m, 3) nearly unreadable",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 1,
+      "invented": 2
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 3,
+     "reason": "Two real (small stats); two invented",
+     "gen_tokens": 150,
+     "gen_tok_s": 14.87
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 2500",
+     "file": "from-mac/trial/out/g4t_p4_deployment_preview_own.txt",
+     "wall_s": 243,
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 1,
+     "reason": "No answer: thinking looped to the 3300-token cap",
+     "gen_tokens": 3300,
+     "gen_tok_s": 13.826
+    },
+    {
+     "model": "Gemma 4 31B-it",
+     "setup": "4bit, thinking budget 1500 (<|channel> tokens)",
+     "file": "from-mac/trial/out/g4tb_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Stat numbers (m 21, 4%) in cards unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Small stat icons fail squint",
+       "rating": "real"
+      },
+      {
+       "text": "'Reset Space' cramped in Fighting box",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 4,
+     "reason": "Three real, none invented; short list, misses the covered squad",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1612,
+     "gen_tok_s": 14.217
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "4bit, thinking 1500, MTP drafter",
+     "file": "from-mac/trial/out/g4mtp_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Selection boxes need thicker, brighter lines to pass squint",
+       "rating": "real"
+      },
+      {
+       "text": "Card stats text font size/contrast",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 2,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 3,
+     "reason": "Two short but both real; misses panel and covered squad",
+     "wall_range": "52.8-61.1 (csv)",
+     "gen_tokens": 1373,
+     "gen_tok_s": 28.047
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, no thinking",
+     "file": "from-mac/trial/out/g26_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Bottom-left cards: increase spacing to prevent overlapping text/icons",
+       "rating": "invented"
+      },
+      {
+       "text": "Bottom-right cards: same spacing claim",
+       "rating": "invented"
+      },
+      {
+       "text": "Bottom-centre: same spacing claim",
+       "rating": "invented"
+      },
+      {
+       "text": "Increase contrast of unit shadows vs ground for squint",
+       "rating": "partial"
+      },
+      {
+       "text": "Differentiate unit colours for team readability",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 0,
+      "partial": 1,
+      "invented": 4
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 1,
+     "reason": "Three copies of one invented spacing claim; no real finding",
+     "wall_range": "4.2-9.8 (csv)",
+     "gen_tokens": 107,
+     "gen_tok_s": 83.601
+    },
+    {
+     "model": "Gemma 4 26B-A4B-it",
+     "setup": "4bit, thinking budget 1500",
+     "file": "from-mac/trial/out/g26t_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Fighting menu overlaps with unit info cards",
+       "rating": "partial"
+      },
+      {
+       "text": "Card text and icons too small",
+       "rating": "real"
+      },
+      {
+       "text": "Cards unevenly aligned vertically",
+       "rating": "invented"
+      }
+     ],
+     "counts": {
+      "real": 1,
+      "partial": 1,
+      "invented": 1
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 2,
+     "reason": "One real; panel crowding only half-right; one invented",
+     "wall_range": "25-30 (csv)",
+     "gen_tokens": 1604,
+     "gen_tok_s": 77.177
+    },
+    {
+     "model": "Inkling-2-Mini",
+     "setup": "oQ4e MTP (oMLX), thinking",
+     "file": "from-mac/trial/out/ink_p4_deployment_preview_own.txt",
+     "wall_s": null,
+     "findings": [
+      {
+       "text": "Blue card row tiny glyphs/numbers unreadable and clipped",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting panel overlaps blue selection rectangle and units",
+       "rating": "real"
+      },
+      {
+       "text": "Red card row icons/checkboxes cramped, hard to read",
+       "rating": "real"
+      },
+      {
+       "text": "White square beside Fighting misaligned/clipped",
+       "rating": "partial"
+      },
+      {
+       "text": "Lower-left selection outline partly hidden behind UI",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 4,
+     "reason": "Catches the UI covering the selected squad; one weak",
+     "wall_range": "14-20 (csv)"
+    },
+    {
+     "model": "Claude Haiku 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-haiku-5-5_p4_deployment_preview_own_r1.txt",
+     "wall_s": 6.89,
+     "findings": [
+      {
+       "text": "Bottom-left cards: stat text tiny and low contrast",
+       "rating": "real"
+      },
+      {
+       "text": "Bottom-right cards: stat glyphs cramped, hard to parse",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting panel tight against adjacent blue card; label small",
+       "rating": "real"
+      },
+      {
+       "text": "Selection outline cuts across blue formations, clipping sprites",
+       "rating": "partial"
+      },
+      {
+       "text": "Pips and stat labels blur into card background at squint",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)"
+     ],
+     "score": 3,
+     "reason": "Four real; no mention of cards covering the squad or the wrong-team outline"
+    },
+    {
+     "model": "Claude Sonnet 5.5",
+     "setup": "cloud, effort high",
+     "file": "cloud/out/claude-sonnet-5-5_p4_deployment_preview_own_r1.txt",
+     "wall_s": 11.91,
+     "findings": [
+      {
+       "text": "Card stats tiny; cards run off bottom edge, last row clipped",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting panel label small; Space chip low contrast; flush to bottom and cards",
+       "rating": "real"
+      },
+      {
+       "text": "Selection outline and faint right-centre line vanish at squint",
+       "rating": "real"
+      },
+      {
+       "text": "Red units' thin desaturated spears/shadows blend into ground",
+       "rating": "partial"
+      },
+      {
+       "text": "Blue marker inside lower-right red formation muddies team readability",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)"
+     ],
+     "score": 4,
+     "reason": "Finds the wrong-team outline; misses cards covering the squad"
+    },
+    {
+     "model": "Claude Opus 5.5",
+     "setup": "cloud, effort low",
+     "file": "cloud/out/claude-opus-5-5_p4_deployment_preview_own_r1.txt",
+     "wall_s": 10.71,
+     "findings": [
+      {
+       "text": "Bottom-left card row covers selected blue block and its outline",
+       "rating": "real"
+      },
+      {
+       "text": "Card stats ~6 px low contrast, turn to mush",
+       "rating": "real"
+      },
+      {
+       "text": "Thin pale-blue lines around selected unit and red group vanish when blurred",
+       "rating": "real"
+      },
+      {
+       "text": "Same orange/gold card frame on both teams muddles ownership",
+       "rating": "partial"
+      },
+      {
+       "text": "Fighting/Reset panel crowds blue cards; Space hint tiny grey",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 4,
+      "partial": 1,
+      "invented": 0
+     },
+     "missed": [
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)"
+     ],
+     "score": 5,
+     "reason": "Only run to find the cards covering the selected squad; all five map to truth"
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking run above + a second 'is this exactly visible? TRUE/FALSE, unsure = FALSE' check per finding",
+     "file": "from-mac/trial/out/b37/e2v_deployment_preview_own_final.txt",
+     "wall_s": 20.2,
+     "findings": [
+      {
+       "text": "Stat numbers (m 21, 4%) in cards unreadable",
+       "rating": "real"
+      },
+      {
+       "text": "Small stat icons fail squint",
+       "rating": "real"
+      },
+      {
+       "text": "'Reset Space' cramped in Fighting box",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 4,
+     "reason": "the check said TRUE to every finding (12/12), including the invented one: no filtering",
+     "wall_range": "117-120 (csv)",
+     "gen_tokens": 1612,
+     "gen_tok_s": 14.217
+    },
+    {
+     "model": "Gemma 4 31B-it + MTP drafter",
+     "setup": "round 3: thinking, prompt adds 'only report if certain, else NONE', then the TRUE/FALSE check",
+     "file": "from-mac/trial/out/b37/e2uv_deployment_preview_own_final.txt",
+     "wall_s": 26.5,
+     "findings": [],
+     "counts": {
+      "real": 0,
+      "partial": 0,
+      "invented": 0
+     },
+     "missed": [
+      "Unit-card stat numbers and icons ~6px: unreadable, vanish at squint (bottom left and right)",
+      "Bottom card row covers the selected blue squad and its selection outline (bottom-left/centre)",
+      "Thin pale-blue selection/movement outlines low contrast on washed-out ground - vanish at squint",
+      "Blue outline passes over/around the red squad on the right: wrong team colour on a red formation",
+      "Fighting/Reset panel cramped against cards and bottom edge; Space chip tiny and grey",
+      "Unit cards run flush off the bottom edge (no bottom border)",
+      "Red units: thin desaturated spears/shadows and tiny arrows blend into grey-green ground at squint"
+     ],
+     "score": 1,
+     "reason": "no invented findings, but says NONE on two screens that have 7-8 real problems"
+    },
+    {
+     "model": "Gemma 4 31B-it (3-seed consensus)",
+     "setup": "round 4: Gemma 4 31B 4bit, thinking 1500 + MTP, 3 seeds at temperature 0.7; keep only findings that appear in at least 2 seeds",
+     "file": "from-mac/trial/out/b38/e2s12_deployment_preview_own.txt",
+     "wall_range": "contended, 2 of 3 seeds ran (1 Metal OOM), 61-126 s",
+     "findings": [
+      {
+       "text": "Unit-card stat numbers too small (2 of 2)",
+       "rating": "real"
+      },
+      {
+       "text": "Unit-card stat icons vanish at squint (2 of 2)",
+       "rating": "real"
+      },
+      {
+       "text": "Fighting panel 'Reset Space' text tiny / low contrast (2 of 2)",
+       "rating": "real"
+      }
+     ],
+     "counts": {
+      "real": 3,
+      "partial": 0,
+      "invented": 0
+     },
+     "score": 3,
+     "reason": "3 real, 0 invented, but only 2 of the 7 truth items (unit cards, Fighting panel); misses covered squad and wrong-colour outline"
+    }
+   ]
+  }
+ }
+}

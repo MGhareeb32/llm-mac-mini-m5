@@ -1,0 +1,174 @@
+# Commits touching audio, the mixer, or test screens
+
+**Mixer:** no commit changes mixer code. `mixer_finish(&app.mixer)` appears only as an unchanged context line in `src/device/test_screen.c` (commit 5c3f1bb).
+
+**Audio coverage:** no test scene covers audio. Test screens compare images only. None of the scene scripts shown here check sound.
+
+---
+
+### 9e81e3f0c5c416fd954aa0ec03874b1572faebd7
+**Subject:** Individual duels; melee / ranged / mounted everywhere; three deployment presets; accept test screens
+
+**Audio:**
+- `src/audio/audio.c`
+  - Renamed the ability constants: KICK/VOLLEY/DASH became MELEE/RANGED/MOUNTED.
+  - Renamed `volley` to `ranged` in `audio_stamps`.
+
+**Test screen scripts:**
+- Edited: `arrow.txt`, `deployment.txt`, `melee.txt`
+- Renamed: `cavalry.txt` → `mounted.txt`, `volley.txt` → `ranged.txt`
+
+**Test screen PNGs:**
+- Re-baselined:
+  - `atmosphere_battle_close`, `atmosphere_dusk`, `atmosphere_morning_mist`, `atmosphere_shadow_close`, `atmosphere_shadow_far`, `atmosphere_sky_rise`, `atmosphere_sun_high`, `atmosphere_sun_low`
+  - `deployment_ghost_blue`, `deployment_preview_own`
+  - `gore_aftermath`, `gore_clash`, `gore_close`
+  - `ground_grid`
+  - `paint_divider_picker`, `paint_env_menu`, `paint_ground_picker`, `paint_team_picker`
+  - `post_all`, `post_no_fog`, `post_no_tilt`, `post_no_tone_map`, `post_none`
+  - `section_gore`, `section_hit`, `section_hover`, `section_levels`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_post`, `section_skin_tones`, `section_soldier`, `section_squad`, `section_sun_tip`
+  - `sight_deutan`, `sight_protan`, `sight_squint`, `sight_tritan`, `sight_values`
+  - `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_picked`, `soldier_run_16`
+  - `ui_color`, `ui_display`, `ui_dropdown`, `ui_scrolled`, `ui_tall`, `ui_text`, `ui_typing`
+  - `wireframe_close`, `wireframe_spray`
+- Added: `soldier_ranged_flight.png`, `soldier_ranged_land.png`
+- Deleted: `soldier_volley_flight.png`, `soldier_volley_land.png`
+
+**Covering scenes:**
+
+| Scene | Screens it produces |
+|---|---|
+| `arrow.txt` | `soldier_ranged_flight.png` |
+| `ranged.txt` | `soldier_ranged_land.png` |
+| `deployment.txt` | `start.png`, `deployment_ghost_blue.png`, `blocked.png`, `troop.png`, `battle.png`, `presets.png`, `debug.png` |
+| `melee.txt` | `section_melee_menu.png`, `section_melee_radius_more.png`, `section_melee_hint.png` |
+| `mounted.txt` | `deploy.png`, `ghost.png` |
+
+---
+
+### 535e0856caf4925ff9b881fbf16a02f6e5804423
+**Subject:** Rename attack volumes to hitcircles; hitcircles of one squad salvo never hit a soldier twice
+
+**Audio:**
+- `src/audio/audio.c`: renamed `Volume`/`volumes` to `Hitcircle`/`hitcircles`.
+
+**Test screen PNGs re-baselined:**
+- `gore_aftermath`, `gore_clash`, `gore_close`
+- `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_soldier`
+- `wireframe_close`, `wireframe_spray`
+
+**Covering scene:** `melee.txt` (the `section_melee_*` screens).
+
+---
+
+### 237da3da06ed63d732ecc052a4eed1628647178e
+**Subject:** All melee soldiers kick; hit cancels dash and frees rider; cut cavalry replans; drop behind-target preference; accept test screens
+
+**Test screen PNGs re-baselined:**
+- `atmosphere_battle_close`, `atmosphere_morning_mist`, `atmosphere_shadow_close`, `atmosphere_shadow_far`, `atmosphere_sky_rise`
+- `deployment_preview_own`
+- `gore_aftermath`, `gore_clash`, `gore_close`
+- `paint_env_menu`
+- `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_skin_tones`, `section_squad`
+- `sight_deutan`, `sight_protan`, `sight_squint`, `sight_tritan`, `sight_values`
+- `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_picked`, `soldier_run_16`, `soldier_volley_flight`, `soldier_volley_land`
+- `wireframe_close`, `wireframe_spray`
+
+**Covering scenes:**
+- `melee.txt`
+- `arrow.txt` (`soldier_volley_flight`)
+- `volley.txt` (`soldier_volley_land`)
+
+---
+
+### 5c0149c11f7b60322c03db9aaa9251475aa26b37
+**Subject:** Deployment outline: 0.5 wider, half corner radius; accept test screens
+
+**Code:** `src/squad/squad_render.c`
+
+**Test screen PNGs re-baselined:**
+- All 8 `atmosphere_*`
+- `deployment_ghost_blue`, `deployment_preview_own`
+- `gore_aftermath`, `gore_clash`, `gore_close`
+- `ground_grid`
+- All 4 `paint_*`
+- All 5 `post_*`
+- `section_advance`, `section_env`, `section_env_pressed`, `section_gore`, `section_hit`, `section_levels`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_post`, `section_skin_tones`, `section_soldier`, `section_squad`, `section_sun_tip`
+- All 5 `sight_*`
+- `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_lower`, `soldier_picked`, `soldier_run_16`, `soldier_volley_flight`, `soldier_volley_land`
+- All 7 `ui_*`
+- `wireframe_close`, `wireframe_spray`
+
+**Covering scenes:**
+- `deployment.txt` (`deployment_ghost_blue`)
+- `melee.txt`
+- `arrow.txt`
+- `volley.txt`
+
+---
+
+### 5c3f1bba7acaa1c4dd1618db5de58564ead1f535
+**Subject:** Test screens: diff boxes, cropped failures, contact sheet, quiet build log; retro tool and cheaper agent rules
+
+This commit changes the test screen tooling, not the screens themselves.
+
+**Files:**
+- `.progress/20261128-223148.webp`
+- `README.txt`
+- `build.sh`: added `screen_log`; the run output now goes to `run.log`.
+- `src/device/main.h`
+- `src/device/test_screen.c`
+- `src/device/test_screen_capture.c`
+- `src/device/test_screen_capture.h`
+- `tools/retro.py`
+
+**Covering scenes:** none specifically. The tooling runs every scene through `./build.sh`.
+
+---
+
+### 738ed8505977eac03512c099056f7067e3d516c3
+**Subject:** Test screens: accept archer gameplay drift and new volley scene
+
+**Test screen PNGs re-baselined (29):**
+- `atmosphere_battle_close`, `atmosphere_morning_mist`, `atmosphere_shadow_close`, `atmosphere_shadow_far`, `atmosphere_sky_rise`
+- `deployment_preview_own`
+- `gore_aftermath`, `gore_clash`, `gore_close`
+- `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`
+- All 5 `sight_*`
+- `soldier_aim_draw`, `soldier_dash_impact`, `soldier_fade_0`, `soldier_fade_5`, `soldier_fat`, `soldier_picked`, `soldier_run_16`, `soldier_volley_flight`
+- `wireframe_close`, `wireframe_spray`
+- Added: `soldier_volley_land.png`
+
+**Covering scenes:**
+- `volley.txt` (`soldier_volley_land`)
+- `arrow.txt`
+- `melee.txt`
+
+---
+
+### 3a7ec11e4cd537cc965629add60e6f52c6df36a9
+**Subject:** Archers: no scatter, full-circle landing volumes, arrow culling and shadows
+
+**Test screen script:**
+- Added `test_screen/volley.txt`, which produces `soldier_volley_land.png`.
+- The commit message says screens were accepted, but the only test-screen file in the shown diff is `volley.txt`.
+
+**Covering scene:** `volley.txt`.
+
+---
+
+### 1d46839d5b27e52ae4cb34097290a96579826086
+**Subject:** Cavalry: single row of double-radius riders; held orders; ability traits table
+
+**Audio:**
+- `src/audio/audio.c`: `audio_bodies` now counts chargers from `move_tick` instead of `fire_tick`.
+
+**Test screens:**
+- The commit message says test screens were rebaselined and a new cavalry scene was added.
+- The diff is cut off before those files, so they cannot be listed.
+
+**Covering scene:** presumably the cavalry scene, later renamed `mounted.txt` in 9e81e3f.
+
+---
+
+**Commits with none of the above:** 6c71026, 7ef11ac, 0662da9 and 3fc42c0 touch neither audio, the mixer, nor test screens.

@@ -1,0 +1,9 @@
+Hierarchical Volume Decoding [r65]: 274625 points
+Hierarchical Volume Decoding [r129]: 0 points (of 2146689 total)
+{"err": "ValueError('need at least one array to concatenate')", "id": "fig", "steps": 50, "dtype": "f16", "load_s": 0.3, "gen_s": 133.5, "peak_gb": 8.53}
+Hierarchical Volume Decoding [r65]: 274625 points
+Hierarchical Volume Decoding [r129]: 0 points (of 2146689 total)
+{"err": "ValueError('need at least one array to concatenate')", "id": "fig32", "steps": 50, "dtype": "f32", "load_s": 0.2, "gen_s": 202.8, "peak_gb": 16.64}
+Hierarchical Volume Decoding [r65]: 274625 points
+Hierarchical Volume Decoding [r129]: 0 points (of 2146689 total)
+{"err": "ValueError('need at least one array to concatenate')", "id": "shield", "steps": 50, "dtype": "f16", "load_s": 0.9, "gen_s": 135.2, "peak_gb": 8.53}

@@ -1,0 +1,85 @@
+diff -ruN a/src/gore/gore_render.c b/src/gore/gore_render.c
+--- a/src/gore/gore_render.c	2026-11-28 18:00:29
++++ b/src/gore/gore_render.c	2026-12-01 12:27:42
+@@ -30,7 +30,7 @@
+     corpse.look = HMM_V2(0.0f, 0.0f);
+     HMM_Vec3 stump = soldier_render_posed_point(soldier_render_part(&corpse, gore_root(soldier->severed)), gore_stump(soldier->severed));
+     HMM_Quat rot = quat_from_vec4(corpse.rot);
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
++    HMM_Vec3 left = vec_left(soldier->facing);
+     HMM_Quat spun = HMM_MulQ(HMM_QFromAxisAngle_RH(left, 2.0f * HMM_PI32 * LIMB_SPINS * flight), rot);
+     HMM_Vec3 toss = HMM_MulV3F(soldier_toss(soldier, &state->world.rules), flight);
+     toss.Z += 4.0f * LIMB_ARC * flight * (1.0f - flight) + (LIMB_LIFT - stump.Z) * flight;
+@@ -74,7 +74,7 @@
+         float gush = 1.0f - SPRAY_FADE * (float)HMM_MIN(pulse, GUSH_TICKS) / (float)GUSH_TICKS;
+         HMM_Vec3 aim = HMM_MulV3F(HMM_AddV3(HMM_MulV3F(dir, SPRAY_SPD * gush), HMM_V3(0.0f, 0.0f, SPRAY_LIFT)), drain);
+         HMM_Vec4 look = HMM_V4(gore_render_seed(index, start + pulse, 1), GUSH_DROP_SIZE, GRAVITY_ACL, 0.0f);
+-        gore_render_burst(frame, origin, frame_seconds_since(state, start + pulse), HMM_V4V(aim, SPRAY_SPREAD * drain), look, (float)BLOOD_DROPS * drain, team);
++        gore_render_burst(frame, origin, frame_seconds_since(state, start + pulse), HMM_V4V(aim, SPRAY_SPREAD), look, (float)BLOOD_DROPS * drain, team);
+     }
+ }
+ 
+diff -ruN a/src/soldier/soldier.c b/src/soldier/soldier.c
+--- a/src/soldier/soldier.c	2026-11-28 18:00:29
++++ b/src/soldier/soldier.c	2026-12-01 12:29:41
+@@ -252,7 +252,7 @@
+ }
+ 
+ static HMM_Vec3 soldier_ground(const Soldier* soldier, HMM_Vec3 origin, HMM_Vec3 rest) {
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
++    HMM_Vec3 left = vec_left(soldier->facing);
+     return HMM_AddV3(origin, HMM_AddV3(HMM_MulV3F(soldier->facing, rest.X), HMM_MulV3F(left, rest.Y)));
+ }
+ 
+@@ -265,7 +265,7 @@
+ }
+ 
+ HMM_Vec3 soldier_toss(const Soldier* soldier, const Rules* rules) {
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
++    HMM_Vec3 left = vec_left(soldier->facing);
+     HMM_Vec3 spurt = gore_spurt(soldier->severed);
+     HMM_Vec3 away = HMM_AddV3(HMM_MulV3F(soldier->facing, 1.0f + spurt.X), HMM_MulV3F(left, spurt.Y));
+     return HMM_MulV3F(HMM_NormV3(away), rules->limb_reach * SOLDIER_RADIUS);
+diff -ruN a/src/squad/cavalry.c b/src/squad/cavalry.c
+--- a/src/squad/cavalry.c	2026-11-28 18:00:29
++++ b/src/squad/cavalry.c	2026-12-01 12:30:32
+@@ -1,5 +1,6 @@
+ #include "world.h"
+ #include "tick.h"
++#include "quat.h"
+ 
+ #define CAVALRY_AIMS 16
+ #define CAVALRY_TURN_COST 8.0f
+@@ -46,7 +47,7 @@
+ 
+ static float cavalry_travel(const Squad* squad, HMM_Vec3 from, HMM_Vec3 to) {
+     HMM_Vec3 between = HMM_SubV3(to, from);
+-    HMM_Vec3 left = HMM_V3(-squad->facing.Y, squad->facing.X, 0.0f);
++    HMM_Vec3 left = vec_left(squad->facing);
+     return HMM_LenV3(between) - CAVALRY_LEFT_LEAN * HMM_DotV3(between, left);
+ }
+ 
+diff -ruN a/src/utils/quat.c b/src/utils/quat.c
+--- a/src/utils/quat.c	2026-11-28 18:00:29
++++ b/src/utils/quat.c	2026-12-01 12:21:51
+@@ -24,3 +24,11 @@
+     }
+     return HMM_NormQ(HMM_AddQ(HMM_MulQF(a, 1.0f - t), HMM_MulQF(b, t)));
+ }
++
++HMM_Vec3 vec_left(HMM_Vec3 facing) {
++    return HMM_V3(-facing.Y, facing.X, 0.0f);
++}
++
++HMM_Vec2 vec2_left(HMM_Vec2 face) {
++    return HMM_V2(-face.Y, face.X);
++}
+diff -ruN a/src/utils/quat.h b/src/utils/quat.h
+--- a/src/utils/quat.h	2026-11-28 18:00:29
++++ b/src/utils/quat.h	2026-12-01 12:21:36
+@@ -6,3 +6,5 @@
+ HMM_Vec4 quat_to_vec4(HMM_Quat q);
+ HMM_Quat quat_from_vec4(HMM_Vec4 v);
+ HMM_Quat quat_nlerp(HMM_Quat a, HMM_Quat b, float t);
++HMM_Vec3 vec_left(HMM_Vec3 facing);
++HMM_Vec2 vec2_left(HMM_Vec2 face);

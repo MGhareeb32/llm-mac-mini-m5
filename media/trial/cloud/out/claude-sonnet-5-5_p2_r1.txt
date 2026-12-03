@@ -1,0 +1,84 @@
+Only commits whose diffs I can see are covered. The last commit (1d46839) is cut off mid-diff, so its list is partial.
+
+## Commits that touch audio
+
+**9e81e3f0c5c416fd954aa0ec03874b1572faebd7** – "Individual duels; melee / ranged / mounted everywhere; three deployment presets; accept test screens"
+- `src/audio/audio.c`: renames `ABILITY_KICK/VOLLEY/DASH` to `MELEE/RANGED/MOUNTED`. The behaviour is unchanged.
+
+**535e0856caf4925ff9b881fbf16a02f6e5804423** – "Rename attack volumes to hitcircles; hitcircles of one squad salvo never hit a soldier twice"
+- `src/audio/audio.c`: `Volume` becomes `Hitcircle` in `audio_stamps` and `audio_bodies`.
+
+**1d46839d5b27e52ae4cb34097290a96579826086** – "Cavalry: single row of double-radius riders; held orders; ability traits table…"
+- `src/audio/audio.c`: the charge-bed check now uses `volume->move_tick <= tick` instead of `fire_tick <= tick`. This is the only real audio behaviour change in the range.
+- The visible part of the diff also shows `.progress/*.webp`, `arrow_render.c`, `atmosphere_test_unit.c`, `deployment*.c` and `deployment_render_test_unit.c`. The rest of the diff is cut off.
+
+## Commits that touch the mixer
+None of the diffs change a mixer file. `mixer_finish(&app.mixer)` appears only as unchanged context in `src/device/test_screen.c` (in 5c3f1bb).
+
+## Commits that touch test screens
+
+**9e81e3f0c5c416fd954aa0ec03874b1572faebd7** – "Individual duels; …"
+- Scene scripts:
+  - `arrow.txt`
+  - `deployment.txt` (hint, scrolled and battle-list steps replaced by `troop.RANGED`, `battle.2` and `presets.png`)
+  - `melee.txt` (`section.KICK` becomes `MELEE`, `KICK_RADIUS` becomes `MELEE_RADIUS`)
+  - `cavalry.txt` renamed to `mounted.txt`
+  - `volley.txt` renamed to `ranged.txt`
+- New screens: `soldier_ranged_flight.png`, `soldier_ranged_land.png`. Deleted: `soldier_volley_flight.png`, `soldier_volley_land.png`.
+- Re-baselined PNGs:
+  - `atmosphere_*` (8)
+  - `deployment_ghost_blue`, `deployment_preview_own`
+  - `gore_aftermath`, `gore_clash`, `gore_close`
+  - `ground_grid`
+  - `paint_*` (4)
+  - `post_*` (5)
+  - `section_*` (12)
+  - `sight_*` (5)
+  - `soldier_*` (aim_draw, dash_impact, fade_0, fade_5, fat, picked, run_16)
+  - `ui_*` (7)
+  - `wireframe_close`, `wireframe_spray`
+
+**535e0856caf4925ff9b881fbf16a02f6e5804423** – "Rename attack volumes to hitcircles; …"
+- PNGs only: `gore_aftermath`, `gore_clash`, `gore_close`, `section_gore`, `section_melee_hint`, `section_melee_menu`, `section_melee_radius_more`, `section_soldier`, `wireframe_close`, `wireframe_spray`.
+
+**237da3da06ed63d732ecc052a4eed1628647178e** – "All melee soldiers kick; hit cancels dash and frees rider; …"
+- PNGs only, about 30 files, including `atmosphere_*` (5), `gore_*` (3), `section_*` (6), `sight_*` (5) and `soldier_*` (9, including `soldier_volley_flight` and `soldier_volley_land`).
+
+**5c0149c11f7b60322c03db9aaa9251475aa26b37** – "Deployment outline: 0.5 wider, half corner radius; accept test screens"
+- PNGs only, about 60 files. They cover:
+  - `atmosphere_*`
+  - `deployment_*`
+  - `gore_*`
+  - `ground_grid`
+  - `paint_*`
+  - `post_*`
+  - `section_*` (including `advance`, `env` and `env_pressed`)
+  - `sight_*`
+  - `soldier_*` (including `lower`)
+  - `ui_*`
+  - `wireframe_*`
+- The same commit also changes `src/squad/squad_render.c`.
+
+**5c3f1bba7acaa1c4dd1618db5de58564ead1f535** – "Test screens: diff boxes, cropped failures, contact sheet, quiet build log; retro tool and cheaper agent rules"
+- Test-screen tooling: `build.sh`, `src/device/main.h`, `src/device/test_screen.c`, `src/device/test_screen_capture.c`, `src/device/test_screen_capture.h`.
+- Also changed: `README.txt`, `tools/retro.py`, `.progress/20261128-223148.webp`.
+
+**738ed8505977eac03512c099056f7067e3d516c3** – "Test screens: accept archer gameplay drift and new volley scene"
+- 29 PNGs: `atmosphere_*` (5), `deployment_preview_own`, `gore_*` (3), `section_gore`, `section_melee_*` (3), `sight_*` (5), `soldier_*` (9), `wireframe_*` (2).
+- New: `soldier_volley_land.png`.
+
+**3a7ec11e4cd537cc965629add60e6f52c6df36a9** – "Archers: no scatter, full-circle landing volumes, arrow culling and shadows"
+- New scene `test_screen/volley.txt`. Its other files are gameplay and rendering code.
+
+**1d46839d5b27e52ae4cb34097290a96579826086** – "Cavalry: …"
+- The message says "Test screens rebaselined; new cavalry scene". The truncated diff doesn't show those files, though `cavalry.txt` does exist when it is renamed in 9e81e3f.
+
+## Scenes that cover them
+
+- **Audio:** none of the visible scenes ties to audio, and no audio unit test appears in these diffs.
+- **`mounted.txt`** (formerly `cavalry.txt`): deploys mounted troops with `click:troop.MOUNTED`. It would show the mounted rename and the new 5×2 wedge formation.
+- **`ranged.txt`** (formerly `volley.txt`): produces `soldier_ranged_land.png`.
+- **`arrow.txt`:** produces `soldier_ranged_flight.png`.
+- **`melee.txt`:** produces `section_melee_menu`, `section_melee_radius_more` and `section_melee_hint`.
+- **`deployment.txt`:** produces `presets.png`, which covers the three deployment presets.
+- The other PNGs (`atmosphere_*`, `gore_*`, `paint_*`, `post_*`, `sight_*`, `ui_*`) come from scene scripts whose names aren't shown in these diffs.

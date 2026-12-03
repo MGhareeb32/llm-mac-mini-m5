@@ -1,0 +1,33 @@
+{
+ "task": "L2",
+ "approach": "Coder-Next, edit.mode=replace, build feedback x3 (solo rerun)",
+ "model": "cnx",
+ "model_id": "Qwen3-Coder-Next-4bit",
+ "rounds_used": 3,
+ "wall_s": 1717.8,
+ "tool_calls": 117,
+ "tool_errors": 25,
+ "input_tokens": 6105074,
+ "output_tokens": 23724,
+ "files_touched": [
+  "src/soldier/soldier.c"
+ ],
+ "diff_added": 39,
+ "diff_removed": 26,
+ "guards": "ok",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "green": false,
+ "rating": 2,
+ "one_line_reason": "not green: build fails (float*uint32_t type errors in soldier.c); ranking has soldier_step first, sight loop only mentioned inside it (1 of 4 real fixes, partly), rub/fog/cavalry not named; solo run, oMLX memory guard aborted last feedback turn; 25 tool errors",
+ "real_fixes_ranked": {
+  "sight_on_beat": "partial (inside rank 1)",
+  "fog_noise_texture": "no",
+  "cheap_rub_reject": "no",
+  "cavalry_lane_reject": "no"
+ }
+}

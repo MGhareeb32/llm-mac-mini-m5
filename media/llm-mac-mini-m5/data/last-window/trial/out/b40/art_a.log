@@ -1,0 +1,6 @@
+start david discobolus riace augustus 23:19:05
+{"tag": "david_mps_f16", "load_s": 20.5, "gen_s": 78.1, "verts": 77028, "faces": 154064, "mps_gb": 5.06}
+{"tag": "discobolus_mps_f16", "load_s": 20.5, "gen_s": 75.0, "verts": 108013, "faces": 216034, "mps_gb": 5.06}
+{"tag": "riace_mps_f16", "load_s": 20.5, "gen_s": 75.4, "verts": 47184, "faces": 94368, "mps_gb": 5.06}
+{"tag": "augustus_mps_f16", "load_s": 20.5, "gen_s": 54.2, "verts": 118321, "faces": 236686, "mps_gb": 5.06}
+ART_DONE 23:24:17

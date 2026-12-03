@@ -1,0 +1,36 @@
+{
+ "task": "L1",
+ "model": "q36",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "wall_s": 290.5,
+ "tool_calls": 50,
+ "tool_calls_by_name": {
+  "edit": 7,
+  "glob": 5,
+  "grep": 9,
+  "read": 29
+ },
+ "tool_errors": 18,
+ "input_tokens": 371446,
+ "output_tokens": 3741,
+ "cost_usd": 0.0,
+ "files_touched": [
+  "src/rendering/hud.c",
+  "src/state/state.h",
+  "src/state/world.c",
+  "src/test/test.c"
+ ],
+ "diff_added": 13,
+ "diff_removed": 13,
+ "guards": "ok",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "commit": "a4ec5be (97b5718^)",
+ "leftovers_skid_speed": 2,
+ "rating": 2,
+ "one_line_reason": "missed the two SETTING_SKID_SPEED rows in world.c step/high tables so the build fails; also dropped hud.c indentation; answer claims all verified; 18 tool errors from wrong path syntax"
+}

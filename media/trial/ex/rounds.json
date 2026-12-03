@@ -1,0 +1,222 @@
+[
+ {
+  "test": "X-3D (3D asset)",
+  "round": "2",
+  "approach": "new input (shield cutout), 30 steps, f32, guidance 5, dumped latents + coarse logits",
+  "model": "Hunyuan3D-2.1 MLX port",
+  "wall_s": 143.9,
+  "score": 1,
+  "check": false,
+  "result": "DiT latents healthy (mean 0.001, no NaN) but VAE coarse logits constant -0.998 over the 65^3 grid: decoder sees no surface anywhere. Port bug, not settings; blocked"
+ },
+ {
+  "test": "IP5 (cutout, optional)",
+  "round": "1",
+  "approach": "rembg on CPU: u2net, isnet-general-use, birefnet-general-lite",
+  "model": "rembg",
+  "wall_s": "2.2-4.8",
+  "score": 4,
+  "check": true,
+  "result": "u2net + birefnet-lite clean on all 3 shields; isnet hollowed the Qwen-Image shield"
+ },
+ {
+  "test": "P2 long-context commit list",
+  "round": "2",
+  "approach": "map-reduce: one call per commit (12 calls, 0.3K-85K tokens each) asking YES/NO + files, then join the YES lines",
+  "model": "Qwen3.6-35B-A3B 4bit, no thinking",
+  "wall_s": 195.4,
+  "score": 4,
+  "check": true,
+  "result": "8/8 commits found, 4/4 correct NO, 0 invented hashes (single pass: 3/8). Files: 112 of 261 listed, 1 truncated name; 300-token cap cut long lists and 237da3d listed none"
+ },
+ {
+  "test": "P3 C99 ring buffer (compile-feedback loop)",
+  "round": "2",
+  "approach": "compile + run the model's own asserts, feed the error back, up to 3 rounds",
+  "model": "Qwen3.8-27B 4bit, no thinking",
+  "wall_s": 127.5,
+  "score": 1,
+  "check": false,
+  "result": "same failing assert (v == 256.0f after wraparound) in all 3 rounds: it repeats its wrong test expectation"
+ },
+ {
+  "test": "P3 C99 ring buffer (compile-feedback loop)",
+  "round": "2",
+  "approach": "same loop",
+  "model": "Gemma 4 26B-A4B 4bit",
+  "wall_s": 69.1,
+  "score": 4,
+  "check": true,
+  "result": "failed pop() asserts in rounds 1-2, passes in round 3 (69 s total)"
+ },
+ {
+  "test": "P4 screenshot review",
+  "round": "2",
+  "approach": "4 overlapping 60% tiles upscaled 2x, one call each",
+  "model": "Qwen3.6-35B-A3B 4bit",
+  "wall_s": "~120-180 per screen",
+  "score": 3,
+  "check": "n/a",
+  "result": "helps on dense scenes (gore_clash 4: 5 real findings) but invents 'clipped at the edge' problems at tile borders and still misses the ui_dropdown overlap (2). Gemma 31B whole-image stays the best local"
+ },
+ {
+  "test": "P4 screenshot review",
+  "round": "2",
+  "approach": "same 4-tile split",
+  "model": "Gemma 4 31B thinking",
+  "wall_s": 653,
+  "score": 1,
+  "check": "n/a",
+  "result": "worse than its whole-image run: loses the dropdown overlap, reports tile borders as clipped UI; 11 min per screen. Tiling rejected"
+ },
+ {
+  "test": "P5 barks (checker loop)",
+  "round": "2",
+  "approach": "script checks 9 lines, <=8 words, banned modern words, no repeats; feeds errors back, up to 4 rounds",
+  "model": "Qwen3.6-35B-A3B 4bit",
+  "wall_s": 12.0,
+  "score": 4,
+  "check": true,
+  "result": "round 1 used 'steel'; round 2 passes all checks (first b31 run invalid: parser counted the echoed prompt, fixed in b34)"
+ },
+ {
+  "test": "VID Wan (malformed soldiers)",
+  "round": "2",
+  "approach": "image-to-video from a FLUX.2 Klein first frame instead of text-to-video",
+  "model": "Wan 2.2 TI2V 5B 8-bit",
+  "wall_s": 224,
+  "score": 4,
+  "check": "n/a",
+  "result": "anatomy fixed: whole spearmen in every frame; little camera motion; still 2 s and no audio vs LTX 5 s with audio"
+ },
+ {
+  "test": "P5 barks (checker loop)",
+  "round": "2",
+  "approach": "same checker loop",
+  "model": "Gemma 4 31B 4bit, no thinking",
+  "wall_s": 18.9,
+  "score": 4,
+  "check": true,
+  "result": "round 1 repeated 'the/line/for'; round 2 fixes them (checked by hand). Rounds 2-4 were marked failed only because the checker did not strip bare 'High/Wavering/Broken' headers: harness bug, not the model"
+ },
+ {
+  "test": "IP1 screenshot re-render",
+  "round": "2",
+  "approach": "Klein edit with an explicit edit instruction instead of the cloud scene description",
+  "model": "FLUX.2 Klein 4B q4",
+  "wall_s": "10-11 each",
+  "score": 4,
+  "check": true,
+  "result": "5 distinct looks with composition + panel kept (round 1: 3); squads thinner, painterly garbles 2 labels"
+ },
+ {
+  "test": "IP2 grim variants",
+  "round": "2",
+  "approach": "Klein edit, explicit 'change only lighting/weather, strongly' per variant",
+  "model": "FLUX.2 Klein 4B q4",
+  "wall_s": "13-14 each",
+  "score": 3,
+  "check": false,
+  "result": "more spread than round 1 (2), still 3 of 6 near-identical; Qwen-Image-Edit round 3 running"
+ },
+ {
+  "test": "IP1 screenshot re-render",
+  "round": "3",
+  "approach": "bigger dedicated edit model, same explicit instruction",
+  "model": "Qwen-Image-Edit-2511 q4 (mflux, 20 steps)",
+  "wall_s": 345,
+  "score": 2,
+  "check": false,
+  "result": "1 of 5 looks usable; worse than Klein round 2 (4/5) at 30-40x the time; not used for IP2 (IP2 round 3 used Z-Image + Klein instead)"
+ },
+ {
+  "test": "IP2 grim variants",
+  "round": "3",
+  "approach": "text-to-image, one strong lighting prompt per variant",
+  "model": "Z-Image Turbo q4",
+  "wall_s": 17.8,
+  "score": 4,
+  "check": true,
+  "result": "6 distinct variants with intact squads (matches cloud 4/5); panels garbled"
+ },
+ {
+  "test": "IP2 grim variants",
+  "round": "3",
+  "approach": "Klein edit of the raw frame, stronger prompts, seeds 1-2",
+  "model": "FLUX.2 Klein 4B q4",
+  "wall_s": 11.8,
+  "score": 3,
+  "check": false,
+  "result": "most dramatic + panel correct, but squads shrink to 3-6 figures; seed 2 turns soldiers modern"
+ },
+ {
+  "test": "P4 screenshot review (hallucinations)",
+  "round": "3",
+  "approach": "second TRUE/FALSE visibility check per finding",
+  "model": "Gemma 4 31B-it + MTP",
+  "wall_s": 287.0,
+  "score": 4,
+  "check": false,
+  "result": "the check approved all 12 findings incl. the invented one; filters nothing"
+ },
+ {
+  "test": "P4 screenshot review (hallucinations)",
+  "round": "3",
+  "approach": "'only if certain, else NONE' prompt + TRUE/FALSE check",
+  "model": "Gemma 4 31B-it + MTP",
+  "wall_s": 47.1,
+  "score": 2,
+  "check": false,
+  "result": "0 invented findings, but NONE on 2 of 3 screens that have 7-8 real problems (2 of 22 real found)"
+ },
+ {
+  "test": "X-3D (3D asset)",
+  "round": "3",
+  "approach": "switch to Tencent's original PyTorch code on MPS (Hunyuan3D-2mini), pin transformers 4.48.3; shield retried with grey background keyed out",
+  "model": "Hunyuan3D-2mini (PyTorch MPS f16)",
+  "wall_s": 52.2,
+  "score": 4,
+  "check": true,
+  "result": "figurine: clean complete mesh in 47 s (243K faces); shield: block with opaque bg, thick puck once keyed; 5.1 GB"
+ },
+ {
+  "test": "IP4 icon curation",
+  "round": "3",
+  "approach": "cut each sheet into half-rows (9 cells), zoom 2x, one line per cell",
+  "model": "Gemma 4 31B-it + MTP",
+  "wall_s": 96.7,
+  "score": 3,
+  "check": false,
+  "result": "accurate on real cells, but invents a generic 9-icon set in empty cells of the last row; same 3/5 as round 1"
+ },
+ {
+  "test": "IP4 icon curation",
+  "round": "3",
+  "approach": "same half-row crops",
+  "model": "Qwen3.6-35B-A3B",
+  "wall_s": 103.6,
+  "score": 2,
+  "check": false,
+  "result": "no truncation now, but drops half-rows and invents icons in empty cells; 2/5 as round 1"
+ },
+ {
+  "test": "IP4 (icon curation)",
+  "round": "4",
+  "approach": "one cell per call: crop each 64x76 cell, zoom 4x, skip blank cells by pixel stddev, model loaded once in-process (mlx_vlm Python API), temperature 0, 60 tokens",
+  "model": "Qwen3.6-35B-A3B 4bit",
+  "wall_s": 68.0,
+  "score": 4,
+  "check": true,
+  "result": "solo rerun: 168 cells in 65.6 s + 2.4 s load (0.4 s/cell; first run next to E4: 87 s + 8 s). No invented icons (rounds 1-3 invented); captions right except 8 read as 5; arrow sheet over-includes UI arrows as combat. Gemma 31B one-cell run hit Metal OOM twice (E4 agent held memory)"
+ },
+ {
+  "test": "E2 (screenshot review)",
+  "round": "4",
+  "approach": "3 seeds at temperature 0.7 (thinking + MTP), keep findings in >=2 seeds",
+  "model": "Gemma 4 31B 4bit",
+  "wall_s": "60-183 per seed",
+  "score": 3,
+  "check": true,
+  "result": "contended (ran next to the E4 Coder-Next agent, swap full): 0 invented findings on all 3 screens (single runs invent 1-3), but recall drops: UI 3 real, deployment 3 real, gore 0 (one seed said NONE; one seed per battle screen lost to Metal OOM). 3x the time of one run"
+ }
+]

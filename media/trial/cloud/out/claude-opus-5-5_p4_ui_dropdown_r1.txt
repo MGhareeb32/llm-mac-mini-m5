@@ -1,0 +1,9 @@
+1. **Weapon dropdown (center-right):** The open list (Spear/Sword/Axe/Sling) overlaps the Pos/Rot fields and the color swatches, and it has no visible border or shadow, so it blends into the panel beneath. *Fix:* Add a drop shadow and a contrasting border, and darken the background behind the popup.
+
+2. **Top tab bar (World/Troops/Soldier/Combat/Examples):** The tabs are squeezed edge to edge, the selected "Examples" tab is only slightly brighter, and the bar is clipped at the right panel edge. *Fix:* Give the active tab a strong fill or underline, and add horizontal padding or a scroll arrow so no tab touches the edge.
+
+3. **Color picker rows (lower-left, L/C/H sliders and the "#B9F162E"-style hex label):** The text is tiny and low-contrast, and the hex value is unreadable at normal size. The slider tracks also vanish in a squint test. *Fix:* Increase the font size to the panel default, brighten the labels, and give the slider tracks a darker outline.
+
+4. **Morale bar (center, "Morale 65%"):** The label sits directly on the orange fill with similar value contrast, so it disappears when blurred. The orange fill also reads like the selected-button orange used above. *Fix:* Add a text outline or shadow, and use a distinct hue (e.g. green→red gradient) that doesn't collide with selection highlighting.
+
+5. **Help "?" icons and the Pos/Rot red fields (left column and center):** The "?" glyphs are faint grey-on-brown and are inconsistently offset from their labels. The red-tinted Pos/Rot inputs look like an error or enemy-team color. *Fix:* Align the "?" icons to a fixed column, raise their contrast, and use neutral input backgrounds, reserving red for team or enemy indicators.

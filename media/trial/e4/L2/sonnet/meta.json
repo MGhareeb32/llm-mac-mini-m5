@@ -1,0 +1,42 @@
+{
+ "task": "L2",
+ "model": "sonnet",
+ "model_id": "claude-sonnet-5-5",
+ "wall_s": 267.4,
+ "tool_calls": 81,
+ "tool_calls_by_name": {
+  "edit": 1,
+  "glob": 2,
+  "grep": 15,
+  "read": 63
+ },
+ "tool_errors": 0,
+ "input_tokens": 2517998,
+ "output_tokens": 27136,
+ "cost_usd": 1.0223,
+ "files_touched": [
+  "build.sh"
+ ],
+ "diff_added": 26,
+ "diff_removed": 11,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "yes",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "01d4538dc59aaf3d",
+ "commit": "2479af7 (e000b77^)",
+ "real_fixes_ranked": {
+  "fog_noise_texture": "rank 6 (fbm fog on floor)",
+  "sight_on_beat": "rank 2 (soldier_sight N^2 every tick)",
+  "cheap_rub_reject": "rank 2 (soldiers_rub pairs)",
+  "cavalry_lane_reject": "not named"
+ },
+ "real_fixes_ranked_n": 3,
+ "top_ranked_is_real_fix": false,
+ "fix_applied": "release flags (-O2 -DNDEBUG, no sanitizers on mac, web asserts off), new mac_debug target; touches build.sh only",
+ "two_turn_method": "two omp invocations in one session dir with --continue",
+ "rating": 3,
+ "one_line_reason": "ranks 3/4 real fixes but top pick is build flags, not any of the 4 real fixes; build/hash fine"
+}

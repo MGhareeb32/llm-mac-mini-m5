@@ -1,0 +1,1648 @@
+/Users/me/.local/share/uv/tools/mlx-vlm/lib/python3.15/site-packages/transformers/audio_utils.py:860: UserWarning: At least one mel filter has all zero values. The value for `num_mel_filters` (128) may be set too high. Or, the value for `num_frequency_bins` (257) may be set too low.
+  warnings.warn(
+==========
+Files: [] 
+
+Prompt: <bos><|turn>user
+diff --git a/build.sh b/build.sh
+index 437419b..0bfa338 100755
+--- a/build.sh
++++ b/build.sh
+@@ -8,6 +8,7 @@ SHDC_COMMIT=b893e838089db3d36ae1090655ccf0b25d788c87
+ DEBIAN=https://deb.debian.org/debian
+ TOOLS=$PWD/build/tools
+ SDL3=$TOOLS/sdl3
++SDLS=$SDL3/audio
+ SYSROOT=$TOOLS/sysroot-linux
+ EMSDK=$TOOLS/emsdk
+ EMCC=$EMSDK/upstream/emscripten/emcc
+@@ -39,7 +40,8 @@ FALLBACK_FONTS=(
+ 
+ FLAGS=(-std=c11 -O0 -g3 -Wall -Wextra -Werror -ffp-contract=off)
+ LINUX_PACKAGES=(
+-    libdbus-1-3 libdbus-1-dev libegl-dev libegl1 libgl-dev libgl1 libgles-dev libglvnd-core-dev libglvnd-dev
++    libasound2 libasound2-dev libdbus-1-3 libdbus-1-dev libegl-dev libegl1 libgl-dev libgl1 libgles-dev libglvnd-core-dev
++    libglvnd-dev libpulse-dev libpulse0
+     libglvnd0 libglx-dev libglx0 libopengl-dev libopengl0 libpthread-stubs0-dev libudev-dev libudev1 libx11-6
+     libx11-dev libxau-dev libxau6 libxcb1-dev libxcb1 libxcursor-dev libxcursor1 libxdmcp-dev libxdmcp6
+     libxext-dev libxext6 libxfixes-dev libxfixes3 libxi-dev libxi6 libxinerama-dev libxinerama1 libxrandr-dev
+@@ -461,7 +463,7 @@ build() {
+     local JOBS=() gen=build/gen/$TARGET
+     COMPILE=("${CC[@]}" "${FLAGS[@]}" -D"$BACKEND" "${INCLUDES[@]}"
+         -I"$gen" -Ibuild/gen -isystem third_party/hmm -isystem third_party/sokol -isystem third_party/cgltf
+-        -isystem third_party/clay -isystem "$SDL3/$TARGET/include")
++        -isystem third_party/clay -isystem "$SDLS/$TARGET/include")
+     mkdir -p "$gen" "${OUTPUT%/*}"
+     if stale "$gen/shaders.glsl.h" src/rendering/shaders; then
+         "$TOOLS/sokol-shdc" -i src/rendering/shaders/shaders.glsl -o "$gen/shaders.glsl.h" -l "$SLANG"
+@@ -485,11 +487,11 @@ mac() {
+     BACKEND=SOKOL_METAL
+     THIRD=(-x objective-c)
+     PLATFORM=(src/device/gpu_metal.m)
+-    LINK=(-L"$SDL3/mac/lib" -lSDL3 -liconv -framework AppKit -framework Carbon -framework Cocoa
+-        -framework CoreFoundation -framework CoreHaptics -framework CoreServices -framework CoreVideo
++    LINK=(-L"$SDLS/mac/lib" -lSDL3 -liconv -framework AppKit -framework AudioToolbox -framework Carbon -framework Cocoa
++        -framework CoreAudio -framework CoreFoundation -framework CoreHaptics -framework CoreServices -framework CoreVideo
+         -framework ForceFeedback -framework Foundation -framework GameController -framework IOKit -framework Metal
+         -framework QuartzCore -framework UniformTypeIdentifiers)
+-    INPUTS=("$SDL3/mac/lib")
++    INPUTS=("$SDLS/mac/lib")
+     OUTPUT=build/out/mac/game
+     build
+ }
+@@ -502,8 +504,8 @@ linux() {
+     BACKEND=SOKOL_GLCORE
+     THIRD=()
+     PLATFORM=(src/device/gpu_gl.c)
+-    LINK=(-L"$SDL3/linux/lib" -lSDL3 -L"$SYSROOT/usr/lib/x86_64-linux-gnu" -lGL -ldl -lpthread -lm)
+-    INPUTS=("$SDL3/linux/lib")
++    LINK=(-L"$SDLS/linux/lib" -lSDL3 -L"$SYSROOT/usr/lib/x86_64-linux-gnu" -lGL -ldl -lpthread -lm)
++    INPUTS=("$SDLS/linux/lib")
+     OUTPUT=build/out/linux/game
+     build
+ }
+@@ -516,9 +518,9 @@ windows() {
+     BACKEND=SOKOL_D3D11
+     THIRD=()
+     PLATFORM=(src/device/gpu_d3d11.c)
+-    LINK=(-L"$SDL3/$TARGET/lib" -lSDL3 -ladvapi32 -ld3d11 -ldxgi -ldxguid -lgdi32 -limm32 -lole32 -loleaut32 -lsetupapi
++    LINK=(-L"$SDLS/$TARGET/lib" -lSDL3 -ladvapi32 -ld3d11 -ldxgi -ldxguid -lgdi32 -limm32 -lole32 -loleaut32 -lsetupapi
+         -lshell32 -luser32 -luuid -lversion -lwinmm -Wl,--subsystem,windows)
+-    INPUTS=("$SDL3/$TARGET/lib")
++    INPUTS=("$SDLS/$TARGET/lib")
+     OUTPUT=build/out/$TARGET/game.exe
+     build
+ }
+@@ -722,7 +724,7 @@ serve() {
+ }
+ 
+ sysroot() {
+-    [ -f "$SYSROOT/.done" ] && return
++    [ "$(cat "$SYSROOT/.done" 2> /dev/null)" = "${LINUX_PACKAGES[*]}" ] && return
+     mkdir -p "$SYSROOT"
+     curl -sSfL "$DEBIAN/dists/bookworm/main/binary-amd64/Packages.gz" | gunzip > "$SYSROOT/Packages"
+     for package in "${LINUX_PACKAGES[@]}"; do
+@@ -730,21 +732,21 @@ sysroot() {
+         file=$(awk -v p="$package" '$1 == "Package:" { n = $2 } $1 == "Filename:" && n == p { print $2; exit }' "$SYSROOT/Packages")
+         curl -sSfL "$DEBIAN/$file" | tar -xOf - 'data.tar.*' | tar -x -C "$SYSROOT"
+     done
+-    touch "$SYSROOT/.done"
++    echo "${LINUX_PACKAGES[*]}" > "$SYSROOT/.done"
+ }
+ 
+ sdl() {
+     local target=$1
+     shift
+-    [ -f "$SDL3/$target/lib/libSDL3.a" ] && return
++    [ -f "$SDLS/$target/lib/libSDL3.a" ] && return
+     log "setup: SDL3 $target"
+-    quiet cmake -S "$SDL3/src" -B "$SDL3/$target/build" -DCMAKE_INSTALL_PREFIX="$SDL3/$target" \
++    quiet cmake -S "$SDL3/src" -B "$SDLS/$target/build" -DCMAKE_INSTALL_PREFIX="$SDLS/$target" \
+         -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+         -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TESTS=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_EXAMPLES=OFF \
+-        -DSDL_AUDIO=OFF -DSDL_RENDER=OFF -DSDL_GPU=OFF -DSDL_CAMERA=OFF -DSDL_DIALOG=OFF -DSDL_TRAY=OFF \
++        -DSDL_RENDER=OFF -DSDL_GPU=OFF -DSDL_CAMERA=OFF -DSDL_DIALOG=OFF -DSDL_TRAY=OFF \
+         -DSDL_HIDAPI_LIBUSB=OFF -DSDL_ASSERTIONS=enabled "$@"
+-    quiet cmake --build "$SDL3/$target/build" --parallel
+-    quiet cmake --install "$SDL3/$target/build"
++    quiet cmake --build "$SDLS/$target/build" --parallel
++    quiet cmake --install "$SDLS/$target/build"
+ }
+ 
+ setup() {
+diff --git a/src/audio/audio.c b/src/audio/audio.c
+new file mode 100644
+index 0000000..9927f77
+--- /dev/null
++++ b/src/audio/audio.c
+@@ -0,0 +1,385 @@
++#include "audio.h"
++#include "anim_seconds.gen.h"
++#include "gore.h"
++#include "tick.h"
++
++#define SOUND_SPD 343.0f
++#define SPREAD_DB 9.0f
++#define CROWD_AT 4
++#define CROWD_DB 6.0f
++#define COPY_SECONDS 0.015f
++#define DENSITY_KEEP 0.967f
++#define DENSITY_REF 8.0f
++#define LOOP_TOP_DB 6.0f
++#define FLY_LEAD_TICKS 6
++#define DRAW_LEAD_TICKS 16
++
++const SoundRow sound_rows[SOUND_COUNT] = {
++#define SOUND(id, path, db, cents, cap, send, crowd, lag, gap, near, place) \
++    [SOUND_##id] = { path, db, cents, cap, send, SOUND_##crowd, lag, gap, near, place },
++#include "sounds_def.h"
++#undef SOUND
++};
++
++float audio_gain(float db) {
++    return HMM_ExpF(db * 0.115129255f);
++}
++
++static float audio_db(float ratio) {
++    return 10.0f * 0.30103f * HMM_Log2F(ratio);
++}
++
++static int32_t audio_cell(float at, float size) {
++    return (int32_t)(at / size + 65536.0f) - 65536;
++}
++
++static HMM_Vec2 audio_center(const Bin* bin) {
++    return HMM_DivV2F(bin->sum, (float)bin->count);
++}
++
++static uint32_t audio_nearest(const Bin* bins, uint32_t count, HMM_Vec2 at) {
++    uint32_t best = 0;
++    for (uint32_t i = 1; i < count; i++) {
++        if (HMM_LenSqrV2(HMM_SubV2(audio_center(&bins[i]), at)) < HMM_LenSqrV2(HMM_SubV2(audio_center(&bins[best]), at))) {
++            best = i;
++        }
++    }
++    return best;
++}
++
++static void audio_fold(Bin* into, const Bin* from) {
++    into->count += from->count;
++    into->sum = HMM_AddV2(into->sum, from->sum);
++    into->lo = HMM_V2(HMM_MIN(into->lo.X, from->lo.X), HMM_MIN(into->lo.Y, from->lo.Y));
++    into->hi = HMM_V2(HMM_MAX(into->hi.X, from->hi.X), HMM_MAX(into->hi.Y, from->hi.Y));
++}
++
++static void audio_emit(Audio* audio, Sound sound, HMM_Vec2 at) {
++    const SoundRow* row = &sound_rows[sound];
++    if (row->near > 0.0f && audio->half_width > row->near) {
++        return;
++    }
++    float size = audio->half_width / 4.0f;
++    int32_t x = row->place == PLACE_WORLD ? audio_cell(at.X, size) : 0;
++    int32_t y = row->place == PLACE_WORLD ? audio_cell(at.Y, size) : 0;
++    Bin* bins = audio->bins[sound];
++    uint32_t* count = &audio->bin_counts[sound];
++    uint32_t found = 0;
++    while (found < *count && (bins[found].x != x || bins[found].y != y)) {
++        found++;
++    }
++    if (found == AUDIO_BINS) {
++        found = audio_nearest(bins, *count, at);
++    } else if (found == *count) {
++        bins[found] = (Bin){ .x = x, .y = y, .lo = at, .hi = at };
++        (*count)++;
++    }
++    audio_fold(&bins[found], &(Bin){ .count = 1, .sum = at, .lo = at, .hi = at });
++}
++
++static float audio_distance(const Audio* audio, HMM_Vec2 at) {
++    return HMM_LenV2(HMM_SubV2(at, audio->focus)) / audio->half_width;
++}
++
++static float audio_dry(float distance) {
++    return 1.0f / (1.0f + 2.0f * HMM_MAX(0.0f, distance - 1.0f));
++}
++
++static float audio_pan(const Audio* audio, HMM_Vec2 at) {
++    return HMM_Clamp(-1.0f, HMM_DotV2(HMM_SubV2(at, audio->focus), audio->right) / audio->half_width, 1.0f);
++}
++
++static Cue audio_place(const Audio* audio, Sound sound, HMM_Vec2 at, float jitter) {
++    const SoundRow* row = &sound_rows[sound];
++    Cue cue = { .sound = sound, .db = row->db, .dry = 1.0f, .wet = row->send, .cutoff = 16000.0f, .delay = row->lag,
++        .cents = row->cents * (2.0f * jitter - 1.0f), .roll = (uint32_t)(jitter * 16777216.0f) };
++    if (row->place == PLACE_WORLD) {
++        float distance = audio_distance(audio, at);
++        float height = 0.5f * audio->half_width;
++        float travel = HMM_SqrtF(HMM_LenSqrV2(HMM_SubV2(at, audio->focus)) + height * height) - height;
++        cue.dry = audio_dry(distance);
++        cue.wet = (0.08f + 0.5f * HMM_MIN(distance, 2.0f) / 2.0f) * row->send;
++        cue.cutoff = HMM_Clamp(2500.0f, 16000.0f * HMM_ExpF(-1.5f * 0.693147f * HMM_MAX(0.0f, distance - 0.5f)), 16000.0f);
++        cue.pan = audio_pan(audio, at);
++        cue.delay += travel / SOUND_SPD;
++    }
++    return cue;
++}
++
++static void audio_cue(Audio* audio, Cue cue, uint32_t count, float db, float delay) {
++    cue.count = count;
++    cue.db += db;
++    cue.delay += delay;
++    if (audio->cue_count < AUDIO_CUES) {
++        audio->cues[audio->cue_count++] = cue;
++    }
++}
++
++static void audio_play(Audio* audio, Sound sound, const Bin* bin, uint32_t tick, uint32_t salt, float offset) {
++    const SoundRow* row = &sound_rows[sound];
++    uint32_t n = bin->count;
++    uint32_t copies = 1;
++    while (row->place == PLACE_WORLD && copies < AUDIO_COPIES && (1u << copies) <= n) {
++        copies++;
++    }
++    float spread = HMM_MIN(audio_db((float)n / (float)copies), SPREAD_DB);
++    for (uint32_t i = 0; i < copies; i++) {
++        HMM_Vec2 along = HMM_V2(tick_jitter(tick, salt, 4 * i), tick_jitter(tick, salt, 4 * i + 1));
++        HMM_Vec2 at = i == 0 ? audio_center(bin) : HMM_AddV2(bin->lo, HMM_MulV2(HMM_SubV2(bin->hi, bin->lo), along));
++        Cue cue = audio_place(audio, sound, at, tick_jitter(tick, salt, 4 * i + 3));
++        audio_cue(audio, cue, i == 0 ? n : 0, spread, offset + (i == 0 ? 0.0f : COPY_SECONDS * along.X));
++    }
++    if (n >= CROWD_AT && row->crowd != SOUND_COUNT) {
++        Cue cue = audio_place(audio, row->crowd, audio_center(bin), tick_jitter(tick, salt, 98));
++        audio_cue(audio, cue, n, HMM_MIN(audio_db((float)n / (float)CROWD_AT), CROWD_DB), offset);
++    }
++}
++
++static float audio_loudness(const Audio* audio, const Bin* bin) {
++    float dry = audio_dry(audio_distance(audio, audio_center(bin)));
++    return (float)bin->count * dry * dry;
++}
++
++static void audio_flush(Audio* audio, uint32_t tick, float offset) {
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        uint32_t count = audio->bin_counts[sound];
++        Bin* bins = audio->bins[sound];
++        audio->bin_counts[sound] = 0;
++        if (count == 0 || audio->seconds < audio->last_at[sound] + sound_rows[sound].gap) {
++            continue;
++        }
++        for (uint32_t i = 1; i < count; i++) {
++            for (uint32_t j = i; j > 0 && audio_loudness(audio, &bins[j]) > audio_loudness(audio, &bins[j - 1]); j--) {
++                Bin swap = bins[j];
++                bins[j] = bins[j - 1];
++                bins[j - 1] = swap;
++            }
++        }
++        uint32_t played = HMM_MIN(count, sound_rows[sound].cap);
++        for (uint32_t i = played; i < count; i++) {
++            audio_fold(&bins[audio_nearest(bins, played, audio_center(&bins[i]))], &bins[i]);
++        }
++        for (uint32_t i = 0; i < played; i++) {
++            audio_play(audio, (Sound)sound, &bins[i], tick, sound * AUDIO_BINS + i, offset);
++        }
++        audio->last_at[sound] = audio->seconds;
++    }
++}
++
++static void audio_hit(Audio* audio, const World* world, uint32_t index, uint32_t tick) {
++    const Soldier* soldier = &world->soldiers[index];
++    HMM_Vec2 at = soldier->pos.XY;
++    bool killed = soldier->died_tick == tick;
++    AbilityKind kind = soldier->hit_squad < world->squad_count ? world->squads[soldier->hit_squad].ability : ABILITY_KICK;
++    if (kind == ABILITY_VOLLEY) {
++        audio_emit(audio, SOUND_ARROW_FLESH, at);
++    } else if (kind == ABILITY_DASH) {
++        audio_emit(audio, SOUND_TRAMPLE, at);
++        audio_emit(audio, SOUND_BLUNT, at);
++        audio->density += 1.0f;
++    } else {
++        audio_emit(audio, killed ? SOUND_CHOP : SOUND_PUSH, at);
++        audio->density += 1.0f;
++    }
++    if (killed) {
++        audio_emit(audio, kind == ABILITY_VOLLEY ? SOUND_PIERCE : SOUND_BLUNT, at);
++        audio_emit(audio, SOUND_SCREAM, at);
++    } else if (kind == ABILITY_KICK) {
++        audio_emit(audio, SOUND_BLUNT, at);
++    }
++}
++
++static void audio_stamps(Audio* audio, const World* world, uint32_t tick) {
++    const Rules* rules = &world->rules;
++    const Ability* volley = &rules->abilities[ABILITY_VOLLEY];
++    static const Sound fired[ABILITY_COUNT] = { SOUND_SWING, SOUND_BOW, SOUND_NEIGH };
++    for (uint32_t i = 0; i < world->soldier_count; i++) {
++        const Soldier* soldier = &world->soldiers[i];
++        if (soldier->hit_tick == tick) {
++            audio_hit(audio, world, i, tick);
++        }
++        if (soldier->severed && soldier->died_tick != NO_TICK && (soldier->died_tick == tick || soldier->died_tick + LIMB_TICKS == tick)) {
++            audio_emit(audio, soldier->died_tick == tick ? SOUND_CRACK : SOUND_SPLAT, soldier->pos.XY);
++        }
++        if (soldier->rest_tick == tick) {
++            audio_emit(audio, SOUND_FALL, soldier->pos.XY);
++        }
++    }
++    for (uint32_t i = 0; i < world->soldier_count * ABILITY_SLOTS; i++) {
++        const Volume* volume = &world->volumes[i];
++        HMM_Vec2 at = world->soldiers[volume->spawner].pos.XY;
++        if (volume->fire_tick == tick) {
++            audio_emit(audio, fired[volume->ability], at);
++        }
++        if (volume->ability == ABILITY_VOLLEY && volume->open_tick != NO_TICK && volume->open_tick == tick + FLY_LEAD_TICKS) {
++            audio_emit(audio, SOUND_FLY, volume->pos.XY);
++        }
++    }
++    bool drawing = (tick + DRAW_LEAD_TICKS) % tick_period(rules, volley) == tick_beats(rules, volley->start);
++    for (uint32_t i = 0; drawing && i < world->squad_count; i++) {
++        if (world->squads[i].ability == ABILITY_VOLLEY) {
++            audio_emit(audio, SOUND_DRAW, world->squads[i].pos.XY);
++        }
++    }
++    audio->density *= DENSITY_KEEP;
++}
++
++static bool audio_crossed(float last, float now, float at) {
++    return last <= now ? last < at && at <= now : last < at || at <= now;
++}
++
++static void audio_loop(Audio* audio, Sound sound, float amount, HMM_Vec2 sum) {
++    if (amount <= 0.0f) {
++        audio->loop_db[sound] = AUDIO_SILENT;
++        return;
++    }
++    HMM_Vec2 center = HMM_DivV2F(sum, amount);
++    audio->loop_db[sound] = sound_rows[sound].db + HMM_MIN(audio_db(amount / (float)SQUAD_SOLDIERS), LOOP_TOP_DB);
++    audio->loop_dry[sound] = audio_dry(audio_distance(audio, center));
++    audio->loop_pan[sound] = audio_pan(audio, center);
++}
++
++static void audio_bodies(Audio* audio, const World* world, uint32_t tick) {
++    float runners = 0.0f;
++    float chargers = 0.0f;
++    HMM_Vec2 run_sum = HMM_V2(0.0f, 0.0f);
++    HMM_Vec2 charge_sum = HMM_V2(0.0f, 0.0f);
++    float half = ANIM_SECONDS_RUN / 2.0f;
++    for (uint32_t i = 0; i < world->soldier_count; i++) {
++        const Soldier* soldier = &world->soldiers[i];
++        float last = audio->anim_times[i];
++        audio->anim_times[i] = soldier->anim_time;
++        if (soldier->anim != ANIM_RUN || soldier_down(soldier)) {
++            continue;
++        }
++        runners += 1.0f;
++        run_sum = HMM_AddV2(run_sum, soldier->pos.XY);
++        if (audio_crossed(last, soldier->anim_time, ANIM_RUN_FURTHEST_FOOT_TIME) ||
++            audio_crossed(last, soldier->anim_time, ANIM_RUN_FURTHEST_FOOT_TIME + half)) {
++            audio_emit(audio, SOUND_FOOT, soldier->pos.XY);
++        }
++    }
++    for (uint32_t i = 0; i < world->soldier_count * ABILITY_SLOTS; i++) {
++        const Volume* volume = &world->volumes[i];
++        if (volume->ability == ABILITY_DASH && volume->fire_tick != NO_TICK && volume->fire_tick <= tick && tick < volume->close_tick) {
++            chargers += 1.0f;
++            charge_sum = HMM_AddV2(charge_sum, world->soldiers[volume->spawner].pos.XY);
++        }
++    }
++    audio_loop(audio, SOUND_MARCH, runners, run_sum);
++    audio_loop(audio, SOUND_ARMY, runners, run_sum);
++    audio_loop(audio, SOUND_CHARGE, chargers, charge_sum);
++    float density = audio->density > 0.05f ? audio->density * (float)SQUAD_SOLDIERS / DENSITY_REF : 0.0f;
++    audio_loop(audio, SOUND_BATTLE, density, HMM_MulV2F(audio->focus, density));
++}
++
++static void audio_pair(Audio* audio, Sound first, Sound second, HMM_Vec2 at) {
++    audio_emit(audio, first, at);
++    audio_emit(audio, second, at);
++}
++
++static void audio_screen(Audio* audio, const State* state, const Actions* actions, uint32_t hot) {
++    const World* world = &state->world;
++    bool same = audio->phase == state->phase;
++    if (!same) {
++        audio_pair(audio, state->phase == PHASE_COMBAT ? SOUND_HORN : SOUND_RUSTLE, state->phase == PHASE_COMBAT ? SOUND_CRY : SOUND_CLICK, audio->focus);
++    }
++    uint32_t won = state->deployment.battles[state->deployment.battle].won;
++    if (won && !audio->won && audio->battle == state->deployment.battle) {
++        audio_pair(audio, SOUND_CHEER, SOUND_TRUMPET, audio->focus);
++    }
++    if (state->console.on != audio->console_on) {
++        audio_emit(audio, SOUND_RUSTLE, audio->focus);
++    }
++    if (state->palette != audio->palette) {
++        audio_emit(audio, SOUND_CLICK, audio->focus);
++    }
++    if (actions->console_press.kind != CONSOLE_PRESS_NONE && audio->pressed == CONSOLE_PRESS_NONE) {
++        audio_emit(audio, SOUND_CLICK, audio->focus);
++    }
++    if (hot != 0 && hot != audio->hot) {
++        audio_emit(audio, SOUND_HOVER, audio->focus);
++    }
++    uint32_t hovered = state->hovered_squad;
++    if (hot == 0 && hovered < world->squad_count && hovered != audio->hovered && state->dragged_squad == NO_SQUAD) {
++        audio_emit(audio, SOUND_RAISE, world->squads[hovered].pos.XY);
++    }
++    for (uint32_t i = audio->arrow_count; same && i < world->arrow_count; i++) {
++        audio_emit(audio, SOUND_ARROW_GROUND, world->arrows[i % MAX_ARROWS].pos.XY);
++    }
++    for (uint32_t i = 0; same && state->phase == PHASE_COMBAT && i < world->squad_count; i++) {
++        if (world->squads[i].halted && !audio->halted[i]) {
++            audio_emit(audio, SOUND_HALT, world->squads[i].pos.XY);
++        }
++    }
++    if (same && state->phase == PHASE_DEPLOYMENT) {
++        if (world->squad_count > audio->squad_count) {
++            audio_emit(audio, SOUND_HALT, world->squads[world->squad_count - 1].pos.XY);
++        } else if (world->squad_count < audio->squad_count) {
++            audio_emit(audio, SOUND_SHEATHE, audio->focus);
++        }
++        if (state->dragged_squad != NO_SQUAD && audio->dragged == NO_SQUAD) {
++            audio_pair(audio, SOUND_SELECT, SOUND_ARMOR, world->squads[state->dragged_squad].pos.XY);
++        } else if (state->dragged_squad == NO_SQUAD && audio->dragged < world->squad_count) {
++            audio_emit(audio, SOUND_HALT, world->squads[audio->dragged].pos.XY);
++        }
++        if (actions->select && state->deployment.ghost_blocked) {
++            audio_emit(audio, SOUND_DENY, audio->focus);
++        }
++    }
++    if (same && state->phase == PHASE_COMBAT && state->selected_squad != NO_SQUAD) {
++        HMM_Vec2 at = world->squads[state->selected_squad].pos.XY;
++        bool enemy = state->hovered_squad != NO_SQUAD && world->squads[state->hovered_squad].team != world->squads[state->selected_squad].team;
++        if (state->selected_squad != audio->selected) {
++            audio_pair(audio, SOUND_SELECT, SOUND_ACK, at);
++        } else if (actions->move && actions->pointing) {
++            audio_pair(audio, enemy ? SOUND_ORDER_ATTACK : SOUND_ORDER_MOVE, enemy ? SOUND_SHOUT : SOUND_ACK, at);
++        }
++    }
++}
++
++static void audio_remember(Audio* audio, const State* state, const Actions* actions) {
++    const World* world = &state->world;
++    audio->phase = state->phase;
++    audio->console_on = state->console.on;
++    audio->palette = state->palette;
++    audio->dragged = state->dragged_squad;
++    audio->selected = state->selected_squad;
++    audio->squad_count = world->squad_count;
++    audio->arrow_count = world->arrow_count;
++    audio->pressed = actions->console_press.kind;
++    audio->hovered = state->hovered_squad;
++    audio->battle = state->deployment.battle;
++    audio->won = state->deployment.battles[state->deployment.battle].won;
++    audio->heard_tick = world->tick;
++    for (uint32_t i = 0; i < world->squad_count; i++) {
++        audio->halted[i] = world->squads[i].halted;
++    }
++}
++
++void audio_hear(Audio* audio, const State* state, const Actions* actions, uint32_t hot) {
++    const World* world = &state->world;
++    const Camera* camera = &state->camera;
++    float yaw = HMM_AngleDeg(camera->yaw_degrees);
++    audio->cue_count = 0;
++    audio->seconds += actions->dt;
++    audio->focus = camera->focus.XY;
++    audio->right = HMM_V2(-HMM_SinF(yaw), HMM_CosF(yaw));
++    audio->half_width = actions->window.X > 0.0f ? camera_half_width(camera, actions->window) : 1.0f;
++    if (!audio->started) {
++        audio->started = 1;
++        audio_remember(audio, state, actions);
++        audio->hot = hot;
++        return;
++    }
++    uint32_t first = HMM_MIN(audio->heard_tick, world->tick);
++    for (uint32_t tick = first; tick < world->tick; tick++) {
++        audio_stamps(audio, world, tick);
++        audio_flush(audio, tick, (float)(tick - first) * (float)TICK_SECONDS);
++    }
++    audio_bodies(audio, world, world->tick);
++    audio_screen(audio, state, actions, hot);
++    audio_flush(audio, world->tick, 0.0f);
++    audio_remember(audio, state, actions);
++    audio->hot = hot;
++}
+diff --git a/src/audio/audio.h b/src/audio/audio.h
+new file mode 100644
+index 0000000..2b9c62b
+--- /dev/null
++++ b/src/audio/audio.h
+@@ -0,0 +1,105 @@
++#pragma once
++
++#include <stdint.h>
++#include "state.h"
++
++#define AUDIO_CUES 96
++#define AUDIO_BINS 16
++#define AUDIO_COPIES 3
++#define AUDIO_LOG 18
++#define AUDIO_NAME 64
++#define AUDIO_SILENT -120.0f
++
++typedef enum {
++    PLACE_WORLD,
++    PLACE_SCREEN,
++    PLACE_LOOP,
++} Place;
++
++typedef enum {
++#define SOUND(id, path, db, cents, cap, send, crowd, lag, gap, near, place) SOUND_##id,
++#include "sounds_def.h"
++#undef SOUND
++    SOUND_COUNT
++} Sound;
++
++typedef struct {
++    char path[AUDIO_NAME];
++    float db;
++    float cents;
++    uint32_t cap;
++    float send;
++    Sound crowd;
++    float lag;
++    float gap;
++    float near;
++    Place place;
++} SoundRow;
++
++typedef struct {
++    Sound sound;
++    uint32_t count;
++    uint32_t roll;
++    float delay;
++    float db;
++    float dry;
++    float wet;
++    float pan;
++    float cents;
++    float cutoff;
++} Cue;
++
++typedef struct {
++    uint32_t count;
++    int32_t x;
++    int32_t y;
++    HMM_Vec2 sum;
++    HMM_Vec2 lo;
++    HMM_Vec2 hi;
++} Bin;
++
++typedef struct {
++    char name[AUDIO_NAME];
++    float at;
++    float db;
++    uint32_t count;
++} Heard;
++
++typedef struct {
++    uint32_t started;
++    uint32_t heard_tick;
++    float seconds;
++    HMM_Vec2 focus;
++    HMM_Vec2 right;
++    float half_width;
++    Bin bins[SOUND_COUNT][AUDIO_BINS];
++    uint32_t bin_counts[SOUND_COUNT];
++    float last_at[SOUND_COUNT];
++    Cue cues[AUDIO_CUES];
++    uint32_t cue_count;
++    float loop_db[SOUND_COUNT];
++    float loop_dry[SOUND_COUNT];
++    float loop_pan[SOUND_COUNT];
++    float density;
++    Phase phase;
++    uint32_t console_on;
++    uint32_t palette;
++    uint32_t dragged;
++    uint32_t selected;
++    uint32_t squad_count;
++    uint32_t arrow_count;
++    uint32_t pressed;
++    uint32_t battle;
++    uint32_t won;
++    uint32_t hot;
++    uint32_t hovered;
++    uint32_t halted[MAX_SQUADS];
++    float anim_times[MAX_SOLDIERS];
++    Heard log[AUDIO_LOG];
++    uint32_t log_count;
++} Audio;
++
++extern const SoundRow sound_rows[SOUND_COUNT];
++
++void audio_hear(Audio* audio, const State* state, const Actions* actions, uint32_t hot);
++float audio_gain(float db);
+diff --git a/src/audio/audio_hud.c b/src/audio/audio_hud.c
+new file mode 100644
+index 0000000..0460950
+--- /dev/null
++++ b/src/audio/audio_hud.c
+@@ -0,0 +1,27 @@
++#include <stdio.h>
++#include <string.h>
++#include "hud.h"
++
++#define AUDIO_HUD_TEXT 24
++#define AUDIO_HUD_WIDTH 420.0f
++
++void audio_hud_log(const Audio* audio) {
++    static char texts[AUDIO_LOG][AUDIO_HUD_TEXT];
++    if (audio->log_count == 0) {
++        return;
++    }
++    CLAY(CLAY_ID("audio_log"), ui_column(AUDIO_HUD_WIDTH)) {
++        ui_header(CLAY_STRING("HEARD"));
++        for (uint32_t i = 0; i < audio->log_count; i++) {
++            const Heard* heard = &audio->log[i];
++            int length = snprintf(texts[i], sizeof texts[i], "x%u %+.0f", (unsigned)heard->count, (double)heard->db);
++            CLAY(CLAY_IDI("audio_heard", i), { .layout = { .sizing.width = CLAY_SIZING_GROW(0), .childGap = 8 } }) {
++                const char* at = strchr(heard->name, '@');
++                int name = at ? (int)(at - heard->name) : (int)strlen(heard->name);
++                ui_text(UI_CAPTION, rows_hud_text(heard->name, name));
++                ui_fill();
++                ui_text(UI_NUMBER, rows_hud_text(texts[i], HMM_MIN(length, AUDIO_HUD_TEXT - 1)));
++            }
++        }
++    }
++}
+diff --git a/src/audio/audio_test_unit.c b/src/audio/audio_test_unit.c
+new file mode 100644
+index 0000000..3874abf
+--- /dev/null
++++ b/src/audio/audio_test_unit.c
+@@ -0,0 +1,79 @@
++#include "test_unit.h"
++#include "audio.h"
++#include "hash.h"
++
++typedef struct {
++    uint32_t hash;
++    uint32_t most_cues;
++    uint32_t most_heroes[SOUND_COUNT];
++    uint32_t biggest_crowd;
++    uint32_t screen_cues;
++} AudioTestUnitRun;
++
++static void audio_test_unit_advance(State* state, Audio* audio, float dt, AudioTestUnitRun* run) {
++    Actions actions = input_actions(&test_unit_devices, dt);
++    state_apply(state, &actions);
++    if (!audio) {
++        return;
++    }
++    audio_hear(audio, state, &actions, 0);
++    uint32_t heroes[SOUND_COUNT] = { 0 };
++    for (uint32_t i = 0; i < audio->cue_count; i++) {
++        const Cue* cue = &audio->cues[i];
++        heroes[cue->sound] += cue->count > 0 && sound_rows[cue->sound].crowd != SOUND_COUNT;
++        run->screen_cues += sound_rows[cue->sound].place == PLACE_SCREEN;
++        if (cue->sound == SOUND_CLASH) {
++            run->biggest_crowd = HMM_MAX(run->biggest_crowd, cue->count);
++        }
++    }
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        run->most_heroes[sound] = HMM_MAX(run->most_heroes[sound], heroes[sound]);
++    }
++    run->most_cues = HMM_MAX(run->most_cues, audio->cue_count);
++    run->hash = (uint32_t)hash_bytes(audio->cues, sizeof(Cue) * audio->cue_count) ^ (run->hash * 31u);
++}
++
++static uint64_t audio_test_unit_battle(State* state, Audio* audio, AudioTestUnitRun* run) {
++    test_unit_start(state);
++    test_unit_devices.mouse = HMM_V2(640.0f, 360.0f);
++    audio_test_unit_advance(state, audio, 0.0f, run);
++    input_button(&test_unit_devices, KEY_SPACE, 1);
++    input_button(&test_unit_devices, KEY_SPACE, 0);
++    audio_test_unit_advance(state, audio, 0.0f, run);
++    for (uint32_t tick = 0; tick < 600; tick++) {
++        audio_test_unit_advance(state, audio, (float)TICK_SECONDS, run);
++    }
++    return state_hash(state);
++}
++
++static void audio_test_unit_battle_crowds(void) {
++    static State state;
++    static Audio audio;
++    static Audio again;
++    AudioTestUnitRun first = { 0 };
++    AudioTestUnitRun second = { 0 };
++    AudioTestUnitRun silent = { 0 };
++    uint64_t heard = audio_test_unit_battle(&state, &audio, &first);
++    audio_test_unit_battle(&state, &again, &second);
++    uint64_t unheard = audio_test_unit_battle(&state, NULL, &silent);
++    TEST_UNIT(state.phase == PHASE_COMBAT);
++    TEST_UNIT(heard == unheard);
++    TEST_UNIT(first.hash == second.hash);
++    TEST_UNIT(first.most_cues < AUDIO_CUES);
++    TEST_UNIT(first.biggest_crowd >= 4);
++    TEST_UNIT(first.screen_cues > 0);
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        TEST_UNIT(first.most_heroes[sound] <= sound_rows[sound].cap);
++    }
++}
++
++static void audio_test_unit_gain(void) {
++    TEST_UNIT(near(audio_gain(0.0f), 1.0f, 1e-6f));
++    TEST_UNIT(near(audio_gain(-6.0206f), 0.5f, 1e-4f));
++    TEST_UNIT(audio_gain(AUDIO_SILENT) < 1e-5f);
++}
++
++void audio_test_unit_all(void) {
++    audio_test_unit_gain();
++    audio_test_unit_battle_crowds();
++}
+diff --git a/src/audio/sounds_def.h b/src/audio/sounds_def.h
+new file mode 100644
+index 0000000..19c139a
+--- /dev/null
++++ b/src/audio/sounds_def.h
+@@ -0,0 +1,40 @@
++SOUND(SWING, "gear/air/combat_swing_blade_", -8.0f, 120.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(PUSH, "clash/wood/combat_push_shield_154465@2.765", -2.0f, 40.0f, 4, 0.35f, CLASH, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(BLUNT, "wound/body/combat_hit_blunt_545523@4.669", -4.0f, 40.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(CLASH, "clash/metal/combat_clash_battle_", -4.0f, 100.0f, 2, 0.5f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(CHOP, "wound/body/combat_chop_flesh_862081@3.928", 0.0f, 40.0f, 3, 0.35f, CLASH, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(SCREAM, "call/body/voice_scream_death_413186@0.037", -6.0f, 60.0f, 1, 0.5f, COUNT, 0.0f, 0.75f, 0.0f, PLACE_WORLD)
++SOUND(CRACK, "wound/body/combat_crack_bone_523250@5.070", 0.0f, 40.0f, 2, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(SPLAT, "wound/body/combat_splat_flesh_466095@7.757", -8.0f, 60.0f, 2, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(FALL, "wound/body/combat_fall_body_172413@12.952", -6.0f, 50.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(DRAW, "gear/wood/combat_draw_bow_822745@5.724", -10.0f, 20.0f, 2, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(BOW, "ranged/air/combat_bow_release_536068@0.049", -4.0f, 30.0f, 4, 0.35f, VOLLEY, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(VOLLEY, "ranged/air/combat_volley_release_391446@2.346", -2.0f, 20.0f, 2, 0.6f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(FLY, "ranged/air/combat_fly_arrow_", -8.0f, 150.0f, 2, 0.5f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(ARROW_FLESH, "ranged/body/combat_arrow_hit_flesh_125539@14.129", -2.0f, 40.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(PIERCE, "wound/body/combat_pierce_flesh_686825@22.055", -4.0f, 40.0f, 2, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(ARROW_GROUND, "ranged/earth/combat_arrow_hit_ground_319216@11.650", -4.0f, 60.0f, 3, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(SHOUT, "call/body/voice_shout_charge_718967@19.702", -2.0f, 40.0f, 2, 0.6f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(NEIGH, "mount/body/mount_neigh_horse_510903@1.840", -12.0f, 60.0f, 2, 0.6f, COUNT, 0.0f, 0.5f, 0.0f, PLACE_WORLD)
++SOUND(TRAMPLE, "wound/body/combat_trample_733167@0.004", 0.0f, 40.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(FOOT, "steps/earth/foot_grass_316822@2.789", -14.0f, 80.0f, 6, 0.2f, COUNT, 0.0f, 0.0f, 15.0f, PLACE_WORLD)
++SOUND(HALT, "steps/earth/foot_halt_squad_733166@0.003", -6.0f, 20.0f, 4, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(ACK, "call/body/voice_ack_order_427972@6.842", -8.0f, 30.0f, 1, 0.3f, COUNT, 0.0f, 0.3f, 0.0f, PLACE_WORLD)
++SOUND(ARMOR, "gear/metal/combat_rattle_armor_", -10.0f, 100.0f, 1, 0.2f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(RAISE, "gear/wood/combat_raise_shield_635058@3.446", -18.0f, 0.0f, 1, 0.2f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_WORLD)
++SOUND(HORN, "call/air/signal_horn_war_361684@3.736", 0.0f, 0.0f, 1, 0.8f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(CRY, "call/body/voice_cry_battle_502053@17.394", -4.0f, 0.0f, 1, 0.6f, COUNT, 0.5f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(CHEER, "call/body/voice_cheer_crowd_480805@10.758", -2.0f, 0.0f, 1, 0.6f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(TRUMPET, "call/air/signal_trumpet_bronze_868980@26.905", -2.0f, 0.0f, 1, 0.8f, COUNT, 0.3f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(RUSTLE, "ui/air/ui_rustle_paper_320149@3.851", -12.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(HOVER, "ui/metal/ui_click_metal_81267@18.078", -26.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.04f, 0.0f, PLACE_SCREEN)
++SOUND(CLICK, "ui/wood/ui_click_wood_877304@2.038", -14.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(DENY, "ui/wood/ui_deny_610164@1.651", -10.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(SELECT, "ui/wood/ui_select_squad_521124@5.118", -10.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(SHEATHE, "gear/metal/combat_sheathe_blade_", -10.0f, 80.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(ORDER_ATTACK, "ui/metal/ui_order_attack_545512@3.151", -6.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(ORDER_MOVE, "ui/wood/ui_order_move_740039@1.962", -8.0f, 0.0f, 1, 0.0f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_SCREEN)
++SOUND(MARCH, "steps/earth/foot_march_army_480675@33.988", -10.0f, 0.0f, 1, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_LOOP)
++SOUND(ARMY, "gear/metal/combat_rattle_army_770083@29.097", -16.0f, 0.0f, 1, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_LOOP)
++SOUND(CHARGE, "mount/earth/mount_stampede_horse_527430@7.594", -14.0f, 0.0f, 1, 0.35f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_LOOP)
++SOUND(BATTLE, "clash/metal/combat_clash_battle_175951@9.467", -14.0f, 0.0f, 1, 0.5f, COUNT, 0.0f, 0.0f, 0.0f, PLACE_LOOP)
+diff --git a/src/console/console_hud.c b/src/console/console_hud.c
+index 7da600c..1f1b89f 100644
+--- a/src/console/console_hud.c
++++ b/src/console/console_hud.c
+@@ -104,7 +104,7 @@ static void console_hud_tab(const State* state, ConsoleTab tab) {
+     }
+ }
+ 
+-void console_hud_panel(const State* state, float fps) {
++void console_hud_panel(const State* state, const Audio* audio, float fps) {
+     static char fps_text[16];
+     const Console* console = &state->console;
+     binds.count = 0;
+@@ -133,6 +133,7 @@ void console_hud_panel(const State* state, float fps) {
+                 ui_text(UI_NUMBER, rows_hud_text(fps_text, length));
+                 ui_text(UI_CAPTION, CLAY_STRING("FPS"));
+             }
++            audio_hud_log(audio);
+         }
+     }
+ }
+diff --git a/src/device/main.c b/src/device/main.c
+index 375305c..edaaf12 100644
+--- a/src/device/main.c
++++ b/src/device/main.c
+@@ -22,7 +22,7 @@ float main_scale(void) {
+ }
+ 
+ void main_draw(void) {
+-    render_frame(&app.state, gpu_swapchain(), main_scale(), app.fps);
++    render_frame(&app.state, &app.audio, gpu_swapchain(), main_scale(), app.fps);
+ }
+ 
+ void main_advance(double dt) {
+@@ -50,6 +50,9 @@ void main_advance(double dt) {
+         actions.drag = HMM_V2(0.0f, 0.0f);
+     }
+     state_apply(&app.state, &actions);
++    audio_hear(&app.audio, &app.state, &actions, ui_hot());
++    mixer_push(&app.mixer, &app.audio);
++    mixer_record(&app.mixer, dt);
+     bool typing = app.state.console.field != CONSOLE_FIELD_NONE;
+     if (typing && !SDL_TextInputActive(app.window)) {
+         SDL_StartTextInput(app.window);
+@@ -77,7 +80,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char** argv) {
+         SDL_SetHint(SDL_HINT_EVENT_LOGGING, "1");
+     }
+     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+-    if (!SDL_Init(scripted ? SDL_INIT_VIDEO : SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
++    if (!SDL_Init(scripted ? SDL_INIT_VIDEO : SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO)) {
+         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_Init: %s", SDL_GetError());
+         return SDL_APP_FAILURE;
+     }
+@@ -101,6 +104,8 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char** argv) {
+     if (scripted) {
+         return test_screen_run(argc - 1, argv + 1);
+     }
++    mixer_load(&app.mixer);
++    mixer_open(&app.mixer);
+     app.last_ns = SDL_GetTicksNS();
+     app.fps_since_ns = app.last_ns;
+     return SDL_APP_CONTINUE;
+@@ -114,6 +119,7 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
+     main_advance(dt);
+     main_draw();
+     gpu_present();
++    mixer_pump(&app.mixer);
+     app.fps_frames++;
+     if (now - app.fps_since_ns >= FPS_WINDOW_NS) {
+         app.fps = (float)((double)app.fps_frames * 1e9 / (double)(now - app.fps_since_ns));
+diff --git a/src/device/main.h b/src/device/main.h
+index 7d90fa7..3a0ea48 100644
+--- a/src/device/main.h
++++ b/src/device/main.h
+@@ -2,6 +2,7 @@
+ 
+ #include <SDL3/SDL.h>
+ #include "input.h"
++#include "mixer.h"
+ #include "render.h"
+ #include "test_screen_capture.h"
+ 
+@@ -12,6 +13,8 @@ typedef struct {
+     SDL_Window* window;
+     State state;
+     Devices devices;
++    Audio audio;
++    Mixer mixer;
+     const char* screen_dir;
+     const char* compare_dir;
+     SDL_FRect crop;
+diff --git a/src/device/mixer.c b/src/device/mixer.c
+new file mode 100644
+index 0000000..e68f308
+--- /dev/null
++++ b/src/device/mixer.c
+@@ -0,0 +1,383 @@
++#include "mixer.h"
++#include "files.h"
++
++#define MIXER_CLICK 64
++#define MIXER_BED_SECONDS 0.25f
++#define MIXER_RT60 1.2f
++#define MIXER_DIFFUSE 0.6f
++#define MIXER_DAMP 0.3f
++#define MIXER_CEILING 0.89f
++#define MIXER_MASTER_DB -15.88f
++#define MIXER_AHEAD 2048
++#define MIXER_FOUND 16
++
++typedef struct {
++    const char* prefix;
++    char names[MIXER_FOUND][AUDIO_NAME + 8];
++    uint32_t count;
++} Found;
++
++static const uint32_t mixer_diffuser_lengths[MIXER_DIFFUSERS] = { 142, 107, 379, 277 };
++static const uint32_t mixer_line_lengths[MIXER_LINES] = { 1153, 1471, 1777, 2129 };
++
++static uint32_t mixer_u16(const uint8_t* at) {
++    return (uint32_t)at[0] | (uint32_t)at[1] << 8;
++}
++
++static uint32_t mixer_u32(const uint8_t* at) {
++    return mixer_u16(at) | mixer_u16(at + 2) << 16;
++}
++
++static bool mixer_wav(Mixer* mixer, size_t size, Clip* clip) {
++    const uint8_t* file = mixer->file;
++    bool pcm = false;
++    if (size < 12 || SDL_memcmp(file, "RIFF", 4) != 0 || SDL_memcmp(file + 8, "WAVE", 4) != 0) {
++        return false;
++    }
++    for (size_t at = 12; at + 8 <= size;) {
++        uint32_t length = mixer_u32(file + at + 4);
++        const uint8_t* body = file + at + 8;
++        if (SDL_memcmp(file + at, "fmt ", 4) == 0 && length >= 16) {
++            pcm = mixer_u16(body) == 1 && mixer_u16(body + 2) == 1 && mixer_u32(body + 4) == MIXER_RATE && mixer_u16(body + 14) == 16;
++        } else if (SDL_memcmp(file + at, "data", 4) == 0 && pcm) {
++            uint32_t frames = (uint32_t)SDL_min((size_t)length, size - at - 8) / 2;
++            if (mixer->sample_count + frames > MIXER_SAMPLES) {
++                return false;
++            }
++            clip->start = mixer->sample_count;
++            clip->length = frames;
++            for (uint32_t i = 0; i < frames; i++) {
++                mixer->samples[clip->start + i] = (int16_t)mixer_u16(body + 2 * i);
++            }
++            mixer->sample_count += frames;
++            return true;
++        }
++        at += 8 + (size_t)length + (length & 1);
++    }
++    return false;
++}
++
++static SDL_EnumerationResult SDLCALL mixer_find(void* userdata, const char* dirname, const char* fname) {
++    (void)dirname;
++    Found* found = userdata;
++    size_t length = SDL_strlen(fname);
++    bool wav = length > 4 && SDL_strcmp(fname + length - 4, ".wav") == 0;
++    if (found->count < MIXER_FOUND && wav && length < sizeof found->names[0] && SDL_strncmp(fname, found->prefix, SDL_strlen(found->prefix)) == 0) {
++        SDL_strlcpy(found->names[found->count++], fname, sizeof found->names[0]);
++    }
++    return SDL_ENUM_CONTINUE;
++}
++
++static int SDLCALL mixer_order(const void* a, const void* b) {
++    return SDL_strcmp(a, b);
++}
++
++static void mixer_sound(Mixer* mixer, Sound sound) {
++    const char* path = sound_rows[sound].path;
++    const char* slash = SDL_strrchr(path, '/');
++    char dir[MIXER_PATH];
++    char name[MIXER_PATH];
++    SDL_snprintf(dir, sizeof dir, "%sassets/sounds/%.*s", SDL_GetBasePath(), (int)(slash - path), path);
++    Found found = { .prefix = slash + 1 };
++    if (!SDL_EnumerateDirectory(dir, mixer_find, &found)) {
++        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s: %s", dir, SDL_GetError());
++    }
++    SDL_qsort(found.names, found.count, sizeof found.names[0], mixer_order);
++    for (uint32_t i = 0; i < found.count && mixer->clip_counts[sound] < MIXER_VARIANTS; i++) {
++        Clip* clip = &mixer->clips[sound][mixer->clip_counts[sound]];
++        SDL_snprintf(name, sizeof name, "assets/sounds/%.*s/%s", (int)(slash - path), path, found.names[i]);
++        if (mixer_wav(mixer, files_read(name, mixer->file, sizeof mixer->file), clip)) {
++            SDL_snprintf(clip->name, sizeof clip->name, "%.*s", (int)(SDL_strlen(found.names[i]) - 4), found.names[i]);
++            mixer->clip_counts[sound]++;
++        } else {
++            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s: not a 16-bit mono %d Hz wav", name, MIXER_RATE);
++        }
++    }
++    if (mixer->clip_counts[sound] == 0) {
++        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s: no clips", path);
++    }
++}
++
++void mixer_load(Mixer* mixer) {
++    if (mixer->loaded) {
++        return;
++    }
++    mixer->loaded = 1;
++    mixer->duck = 1.0f;
++    mixer->limit = 1.0f;
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        mixer_sound(mixer, (Sound)sound);
++    }
++}
++
++void mixer_open(Mixer* mixer) {
++    SDL_AudioSpec spec = { .format = SDL_AUDIO_F32, .channels = 2, .freq = MIXER_RATE };
++    mixer->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
++    if (!mixer->stream) {
++        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL_OpenAudioDeviceStream: %s", SDL_GetError());
++        return;
++    }
++    SDL_ResumeAudioStreamDevice(mixer->stream);
++}
++
++static void mixer_log(Audio* audio, const char* name, float db, uint32_t count) {
++    SDL_memmove(&audio->log[1], &audio->log[0], sizeof audio->log[0] * (AUDIO_LOG - 1));
++    Heard* heard = &audio->log[0];
++    SDL_strlcpy(heard->name, name, sizeof heard->name);
++    heard->at = audio->seconds;
++    heard->db = db;
++    heard->count = count;
++    audio->log_count = SDL_min(audio->log_count + 1, AUDIO_LOG);
++}
++
++static const Clip* mixer_clip(Mixer* mixer, Sound sound, uint32_t roll) {
++    uint32_t count = mixer->clip_counts[sound];
++    if (count == 0) {
++        return NULL;
++    }
++    uint32_t pick = roll % count;
++    if (count > 1 && pick == mixer->last_clip[sound]) {
++        pick = (pick + 1) % count;
++    }
++    mixer->last_clip[sound] = pick;
++    return &mixer->clips[sound][pick];
++}
++
++static void mixer_aim(Voice* voice, float pan, float dry, float wet, float cutoff) {
++    float theta = (pan + 1.0f) * SDL_PI_F / 4.0f;
++    voice->left = SDL_cosf(theta) * dry;
++    voice->right = SDL_sinf(theta) * dry;
++    voice->wet = wet;
++    voice->coef = 1.0f - SDL_expf(-2.0f * SDL_PI_F * cutoff / (float)MIXER_RATE);
++}
++
++static float mixer_loudness(const Voice* voice) {
++    return voice->clip ? voice->gain * (1.0f - voice->at / (float)voice->clip->length) : 0.0f;
++}
++
++static void mixer_start(Mixer* mixer, Audio* audio, const Cue* cue) {
++    const Clip* clip = mixer_clip(mixer, cue->sound, cue->roll);
++    if (cue->count > 0 || sound_rows[cue->sound].place == PLACE_SCREEN) {
++        mixer_log(audio, clip ? clip->name : sound_rows[cue->sound].path, cue->db, cue->count);
++    }
++    if (!clip) {
++        return;
++    }
++    float gain = audio_gain(cue->db);
++    Voice* quietest = &mixer->voices[0];
++    for (uint32_t i = 1; i < MIXER_VOICES; i++) {
++        if (mixer_loudness(&mixer->voices[i]) < mixer_loudness(quietest)) {
++            quietest = &mixer->voices[i];
++        }
++    }
++    if (mixer_loudness(quietest) > gain) {
++        return;
++    }
++    *quietest = (Voice){ .clip = clip, .sound = cue->sound, .rate = SDL_powf(2.0f, cue->cents / 1200.0f), .gain = gain, .goal = gain,
++        .wait = (uint32_t)(cue->delay * (float)MIXER_RATE), .fade = MIXER_CLICK };
++    mixer_aim(quietest, cue->pan, cue->dry, cue->wet, cue->cutoff);
++}
++
++static void mixer_bed(Mixer* mixer, const Audio* audio, Sound sound) {
++    Voice* loops = mixer->loops[sound];
++    float goal = audio->loop_db[sound] <= AUDIO_SILENT ? 0.0f : audio_gain(audio->loop_db[sound]);
++    uint32_t fade = (uint32_t)(MIXER_BED_SECONDS * (float)MIXER_RATE);
++    bool fresh = false;
++    for (uint32_t i = 0; i < MIXER_LOOPS; i++) {
++        if (loops[i].clip) {
++            loops[i].goal = goal;
++            mixer_aim(&loops[i], audio->loop_pan[sound], audio->loop_dry[sound], sound_rows[sound].send, 16000.0f);
++            fresh = fresh || loops[i].at + (float)fade < (float)loops[i].clip->length;
++        }
++    }
++    for (uint32_t i = 0; i < MIXER_LOOPS && goal > 0.0f && !fresh; i++) {
++        const Clip* clip = loops[i].clip ? NULL : mixer_clip(mixer, sound, 0);
++        if (clip) {
++            loops[i] = (Voice){ .clip = clip, .sound = sound, .rate = 1.0f, .goal = goal, .fade = fade };
++            mixer_aim(&loops[i], audio->loop_pan[sound], audio->loop_dry[sound], sound_rows[sound].send, 16000.0f);
++            fresh = true;
++        }
++    }
++}
++
++void mixer_push(Mixer* mixer, Audio* audio) {
++    if (!mixer->loaded) {
++        return;
++    }
++    for (uint32_t i = 0; i < audio->cue_count; i++) {
++        mixer_start(mixer, audio, &audio->cues[i]);
++    }
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        if (sound_rows[sound].place == PLACE_LOOP) {
++            mixer_bed(mixer, audio, (Sound)sound);
++        }
++    }
++}
++
++static void mixer_voice(Mixer* mixer, Voice* voice, float* out, float* send, uint32_t frames, float scale) {
++    const Clip* clip = voice->clip;
++    bool bed = sound_rows[voice->sound].place == PLACE_LOOP;
++    float ease = 1.0f - SDL_expf(-(float)frames / (MIXER_BED_SECONDS * (float)MIXER_RATE));
++    float next = bed ? voice->gain + (voice->goal - voice->gain) * ease : voice->goal;
++    for (uint32_t i = 0; i < frames && voice->clip; i++) {
++        if (voice->wait > 0) {
++            voice->wait--;
++            continue;
++        }
++        uint32_t index = (uint32_t)voice->at;
++        if (index + 1 >= clip->length || (bed && voice->goal == 0.0f && voice->gain < 1e-4f)) {
++            voice->clip = NULL;
++            break;
++        }
++        const int16_t* sample = &mixer->samples[clip->start + index];
++        float x = ((float)sample[0] + (float)(sample[1] - sample[0]) * (voice->at - (float)index)) / 32768.0f;
++        voice->low += voice->coef * (x - voice->low);
++        float env = SDL_min(1.0f, ((float)clip->length - voice->at) / (float)voice->fade);
++        env = bed ? SDL_min(env, voice->at / (float)voice->fade) : env;
++        float gain = (voice->gain + (next - voice->gain) * (float)i / (float)frames) * env * scale * voice->low;
++        out[2 * i] += gain * voice->left;
++        out[2 * i + 1] += gain * voice->right;
++        send[i] += gain * voice->wet;
++        voice->at += voice->rate;
++    }
++    voice->gain = next;
++}
++
++static void mixer_space(Mixer* mixer, float* out, const float* send, uint32_t frames) {
++    float gains[MIXER_LINES];
++    for (uint32_t j = 0; j < MIXER_LINES; j++) {
++        gains[j] = SDL_powf(10.0f, -3.0f * (float)mixer_line_lengths[j] / ((float)MIXER_RATE * MIXER_RT60));
++    }
++    for (uint32_t i = 0; i < frames; i++) {
++        float into = send[i];
++        for (uint32_t d = 0; d < MIXER_DIFFUSERS; d++) {
++            float* slot = &mixer->diffusers[d][mixer->diffuser_at % mixer_diffuser_lengths[d]];
++            float delayed = *slot;
++            *slot = into + MIXER_DIFFUSE * delayed;
++            into = delayed - MIXER_DIFFUSE * *slot;
++        }
++        mixer->diffuser_at++;
++        float* lows = mixer->line_lows;
++        for (uint32_t j = 0; j < MIXER_LINES; j++) {
++            lows[j] += MIXER_DAMP * (mixer->lines[j][mixer->line_at % mixer_line_lengths[j]] - lows[j]);
++        }
++        float mixed[MIXER_LINES] = {
++            0.5f * (lows[0] + lows[1] + lows[2] + lows[3]),
++            0.5f * (lows[0] - lows[1] + lows[2] - lows[3]),
++            0.5f * (lows[0] + lows[1] - lows[2] - lows[3]),
++            0.5f * (lows[0] - lows[1] - lows[2] + lows[3]),
++        };
++        for (uint32_t j = 0; j < MIXER_LINES; j++) {
++            mixer->lines[j][mixer->line_at % mixer_line_lengths[j]] = into + gains[j] * mixed[j];
++        }
++        mixer->line_at++;
++        out[2 * i] += 0.25f * (lows[0] + lows[2]);
++        out[2 * i + 1] += 0.25f * (lows[1] + lows[3]);
++    }
++}
++
++static float mixer_soft(float x) {
++    return 1.0f - 2.0f / (SDL_expf(2.0f * x) + 1.0f);
++}
++
++static void mixer_render(Mixer* mixer, uint32_t frames) {
++    float* out = mixer->block;
++    float send[MIXER_BLOCK] = { 0 };
++    SDL_memset(out, 0, sizeof(float) * 2 * frames);
++    for (uint32_t i = 0; i < MIXER_VOICES; i++) {
++        if (mixer->voices[i].clip) {
++            mixer_voice(mixer, &mixer->voices[i], out, send, frames, 1.0f);
++        }
++    }
++    float peak = 0.0f;
++    for (uint32_t i = 0; i < 2 * frames; i++) {
++        peak = SDL_max(peak, SDL_fabsf(out[i]));
++    }
++    float duck = 1.0f / (1.0f + 3.0f * peak);
++    mixer->duck = duck < mixer->duck ? duck : mixer->duck + (duck - mixer->duck) * 0.03f;
++    for (uint32_t sound = 0; sound < SOUND_COUNT; sound++) {
++        for (uint32_t i = 0; i < MIXER_LOOPS; i++) {
++            if (mixer->loops[sound][i].clip) {
++                mixer_voice(mixer, &mixer->loops[sound][i], out, send, frames, mixer->duck);
++            }
++        }
++    }
++    mixer_space(mixer, out, send, frames);
++    float release = 1.0f / (0.3f * (float)MIXER_RATE);
++    float master = audio_gain(MIXER_MASTER_DB);
++    for (uint32_t i = 0; i < 2 * frames; i++) {
++        out[i] *= master;
++    }
++    for (uint32_t i = 0; i < frames; i++) {
++        float level = SDL_max(SDL_fabsf(out[2 * i]), SDL_fabsf(out[2 * i + 1])) * mixer->limit;
++        mixer->limit = level > MIXER_CEILING ? mixer->limit * MIXER_CEILING / level : mixer->limit + (1.0f - mixer->limit) * release;
++        out[2 * i] = mixer_soft(out[2 * i] * mixer->limit);
++        out[2 * i + 1] = mixer_soft(out[2 * i + 1] * mixer->limit);
++    }
++}
++
++void mixer_pump(Mixer* mixer) {
++    if (!mixer->stream) {
++        return;
++    }
++    int sample_frames = 0;
++    SDL_AudioSpec spec;
++    SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(mixer->stream), &spec, &sample_frames);
++    int ahead = SDL_max(MIXER_AHEAD, 2 * sample_frames);
++    int queued = SDL_GetAudioStreamQueued(mixer->stream) / (int)(2 * sizeof(float));
++    for (int want = ahead - queued; want > 0; want -= MIXER_BLOCK) {
++        uint32_t frames = (uint32_t)SDL_min(want, MIXER_BLOCK);
++        mixer_render(mixer, frames);
++        SDL_PutAudioStreamData(mixer->stream, mixer->block, (int)(frames * 2 * sizeof(float)));
++    }
++}
++
++void mixer_record(Mixer* mixer, double dt) {
++    if (!mixer->record_path[0]) {
++        return;
++    }
++    mixer->record_owed += (float)(dt * MIXER_RATE);
++    while (mixer->record_owed >= 1.0f && mixer->record_frames < MIXER_RECORD_FRAMES) {
++        uint32_t frames = (uint32_t)SDL_min(SDL_min(mixer->record_owed, (float)MIXER_BLOCK), (float)(MIXER_RECORD_FRAMES - mixer->record_frames));
++        mixer_render(mixer, frames);
++        for (uint32_t i = 0; i < 2 * frames; i++) {
++            mixer->record[2 * mixer->record_frames + i] = (int16_t)(SDL_clamp(mixer->block[i], -1.0f, 1.0f) * 32767.0f);
++        }
++        mixer->record_frames += frames;
++        mixer->record_owed -= (float)frames;
++    }
++}
++
++static void mixer_put(uint8_t* at, uint32_t value, uint32_t bytes) {
++    for (uint32_t i = 0; i < bytes; i++) {
++        at[i] = (uint8_t)(value >> (8 * i));
++    }
++}
++
++void mixer_finish(Mixer* mixer) {
++    if (!mixer->record_path[0]) {
++        return;
++    }
++    uint32_t bytes = mixer->record_frames * 4;
++    uint8_t header[44];
++    SDL_memcpy(header, "RIFF....WAVEfmt ....................data....", 44);
++    mixer_put(header + 4, 36 + bytes, 4);
++    mixer_put(header + 16, 16, 4);
++    mixer_put(header + 20, 1, 2);
++    mixer_put(header + 22, 2, 2);
++    mixer_put(header + 24, MIXER_RATE, 4);
++    mixer_put(header + 28, MIXER_RATE * 4, 4);
++    mixer_put(header + 32, 4, 2);
++    mixer_put(header + 34, 16, 2);
++    mixer_put(header + 40, bytes, 4);
++    SDL_IOStream* io = SDL_IOFromFile(mixer->record_path, "wb");
++    if (!io || SDL_WriteIO(io, header, sizeof header) != sizeof header || SDL_WriteIO(io, mixer->record, bytes) != bytes) {
++        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s: %s", mixer->record_path, SDL_GetError());
++    }
++    if (io) {
++        SDL_CloseIO(io);
++    }
++    mixer->record_path[0] = '\0';
++    mixer->record_frames = 0;
++    mixer->record_owed = 0.0f;
++}
+diff --git a/src/device/mixer.h b/src/device/mixer.h
+new file mode 100644
+index 0000000..a02a5a1
+--- /dev/null
++++ b/src/device/mixer.h
+@@ -0,0 +1,72 @@
++#pragma once
++
++#include <SDL3/SDL.h>
++#include "audio.h"
++
++#define MIXER_RATE 44100
++#define MIXER_SAMPLES (1 << 23)
++#define MIXER_FILE_BYTES (1 << 20)
++#define MIXER_VOICES 48
++#define MIXER_VARIANTS 8
++#define MIXER_LOOPS 2
++#define MIXER_DIFFUSERS 4
++#define MIXER_DIFFUSER 512
++#define MIXER_LINES 4
++#define MIXER_LINE 2560
++#define MIXER_BLOCK 512
++#define MIXER_RECORD_FRAMES (MIXER_RATE * 60)
++#define MIXER_PATH 512
++
++typedef struct {
++    uint32_t start;
++    uint32_t length;
++    char name[AUDIO_NAME];
++} Clip;
++
++typedef struct {
++    const Clip* clip;
++    Sound sound;
++    float at;
++    float rate;
++    uint32_t wait;
++    uint32_t fade;
++    float gain;
++    float goal;
++    float left;
++    float right;
++    float wet;
++    float coef;
++    float low;
++} Voice;
++
++typedef struct {
++    int16_t samples[MIXER_SAMPLES];
++    uint32_t sample_count;
++    uint8_t file[MIXER_FILE_BYTES];
++    Clip clips[SOUND_COUNT][MIXER_VARIANTS];
++    uint32_t clip_counts[SOUND_COUNT];
++    uint32_t last_clip[SOUND_COUNT];
++    Voice voices[MIXER_VOICES];
++    Voice loops[SOUND_COUNT][MIXER_LOOPS];
++    float diffusers[MIXER_DIFFUSERS][MIXER_DIFFUSER];
++    uint32_t diffuser_at;
++    float lines[MIXER_LINES][MIXER_LINE];
++    float line_lows[MIXER_LINES];
++    uint32_t line_at;
++    float duck;
++    float limit;
++    uint32_t loaded;
++    SDL_AudioStream* stream;
++    float block[MIXER_BLOCK * 2];
++    int16_t record[MIXER_RECORD_FRAMES * 2];
++    uint32_t record_frames;
++    float record_owed;
++    char record_path[MIXER_PATH];
++} Mixer;
++
++void mixer_load(Mixer* mixer);
++void mixer_open(Mixer* mixer);
++void mixer_push(Mixer* mixer, Audio* audio);
++void mixer_pump(Mixer* mixer);
++void mixer_record(Mixer* mixer, double dt);
++void mixer_finish(Mixer* mixer);
+diff --git a/src/device/test_screen.c b/src/device/test_screen.c
+index 30841ea..9de63ce 100644
+--- a/src/device/test_screen.c
++++ b/src/device/test_screen.c
+@@ -48,13 +48,15 @@ static void test_screen_scroll_wheel(float y) {
+ }
+ 
+ static void test_screen_lay_out_hud(void) {
+-    render_hud_layout(&app.state, main_window_size(), app.fps);
++    render_hud_layout(&app.state, &app.audio, main_window_size(), app.fps);
+ }
+ 
+ static void test_screen_start(const char* screen_dir) {
++    mixer_finish(&app.mixer);
+     app.screen_dir = screen_dir;
+     app.crop = (SDL_FRect){ 0 };
+     app.devices = (Devices){ 0 };
++    app.audio = (Audio){ 0 };
+     state_init(&app.state);
+     test_screen_lay_out_hud();
+     ui_pointer(HMM_V2(0.0f, 0.0f), false, false);
+@@ -127,6 +129,9 @@ SDL_AppResult test_screen_run(int count, char** tokens) {
+             app.compare_dir = target;
+         } else if (test_screen_starts(token, "scene:")) {
+             test_screen_start(target);
++        } else if (test_screen_starts(token, "record:")) {
++            mixer_load(&app.mixer);
++            SDL_snprintf(app.mixer.record_path, sizeof app.mixer.record_path, "%s/%s", app.screen_dir, target);
+         } else if (test_screen_starts(token, "mission:")) {
+             if (!deployment_mission(&app.state, target)) {
+                 SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "script: %s names no mission", token);
+@@ -179,12 +184,13 @@ SDL_AppResult test_screen_run(int count, char** tokens) {
+             SDL_Scancode key = SDL_GetScancodeFromName(token);
+             if (key == SDL_SCANCODE_UNKNOWN) {
+                 SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+-                    "script: %s is not a number, compare:, scene:, mission:, hover:, click:, rclick:, drag:, drop:, g:, crop:, type:, in, out, a key or a .png",
++                    "script: %s is not a number, compare:, scene:, mission:, record:, hover:, click:, rclick:, drag:, drop:, g:, crop:, type:, in, out, a key or a .png",
+                     token);
+                 return SDL_APP_FAILURE;
+             }
+             test_screen_tap_key(key);
+         }
+     }
++    mixer_finish(&app.mixer);
+     return test_screen_capture_finish() && app.screen_failures == 0 ? SDL_APP_SUCCESS : SDL_APP_FAILURE;
+ }
+diff --git a/src/rendering/hud.h b/src/rendering/hud.h
+index 60fa2e1..bd5cc36 100644
+--- a/src/rendering/hud.h
++++ b/src/rendering/hud.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "audio.h"
+ #include "state.h"
+ #include "ui.h"
+ 
+@@ -16,8 +17,9 @@
+ #undef SECTION
+ #undef TAB
+ 
+-Clay_RenderCommandArray render_hud_layout(const State* state, HMM_Vec2 window, float fps);
+-void console_hud_panel(const State* state, float fps);
++Clay_RenderCommandArray render_hud_layout(const State* state, const Audio* audio, HMM_Vec2 window, float fps);
++void console_hud_panel(const State* state, const Audio* audio, float fps);
++void audio_hud_log(const Audio* audio);
+ ConsolePress console_hud_press(HMM_Vec2 pointer, bool reset);
+ ConsolePress console_hud_drag(ConsolePress held, HMM_Vec2 pointer);
+ float console_hud_scroll(const Console* console, float wheel);
+diff --git a/src/rendering/render.c b/src/rendering/render.c
+index dbc6cf0..15f0c7c 100644
+--- a/src/rendering/render.c
++++ b/src/rendering/render.c
+@@ -128,7 +128,7 @@ static void render_draw_blood_wire(const Bursts* bursts, blood_params_t blood, w
+     sg_draw(0, 10 * BLOOD_DROPS, bursts->count);
+ }
+ 
+-void render_frame(const State* state, sg_swapchain swapchain, float density, float fps) {
++void render_frame(const State* state, const Audio* audio, sg_swapchain swapchain, float density, float fps) {
+     if (swapchain.width <= 0 || swapchain.height <= 0) {
+         return;
+     }
+@@ -211,7 +211,7 @@ void render_frame(const State* state, sg_swapchain swapchain, float density, flo
+         .dst.image = render_gpu.stain_image,
+     });
+     static UiQuad quads[UI_MAX_QUADS];
+-    uint32_t quad_count = ui_quads(render_hud_layout(state, window, fps), density, quads);
++    uint32_t quad_count = ui_quads(render_hud_layout(state, audio, window, fps), density, quads);
+     if (quad_count > 0) {
+         sg_write_buffer_transient(&(sg_write_buffer_desc){
+             .src.data = { quads, sizeof(UiQuad) * quad_count },
+diff --git a/src/rendering/render.h b/src/rendering/render.h
+index 51eacb3..d7ae504 100644
+--- a/src/rendering/render.h
++++ b/src/rendering/render.h
+@@ -1,10 +1,11 @@
+ #pragma once
+ 
+ #include "sokol_gfx.h"
++#include "audio.h"
+ #include "state.h"
+ 
+ #define RENDER_FILE_ALIGN 16
+ 
+ bool render_init(sg_environment environment, const void* soldier_glb, size_t soldier_glb_size, const void* gore_pgm, size_t gore_pgm_size);
+-void render_frame(const State* state, sg_swapchain swapchain, float density, float fps);
++void render_frame(const State* state, const Audio* audio, sg_swapchain swapchain, float density, float fps);
+ void render_shutdown(void);
+diff --git a/src/rendering/render_hud.c b/src/rendering/render_hud.c
+index aebe6cc..2efe105 100644
+--- a/src/rendering/render_hud.c
++++ b/src/rendering/render_hud.c
+@@ -1,9 +1,9 @@
+ #include "hud.h"
+ 
+-Clay_RenderCommandArray render_hud_layout(const State* state, HMM_Vec2 window, float fps) {
++Clay_RenderCommandArray render_hud_layout(const State* state, const Audio* audio, HMM_Vec2 window, float fps) {
+     ui_begin(window);
+     card_hud_cards(state);
+-    console_hud_panel(state, fps);
++    console_hud_panel(state, audio, fps);
+     deployment_hud_panel(state);
+     return ui_end();
+ }
+diff --git a/src/test_unit/main.c b/src/test_unit/main.c
+index ef366f1..118d030 100644
+--- a/src/test_unit/main.c
++++ b/src/test_unit/main.c
+@@ -18,6 +18,7 @@ int main(void) {
+     deployment_render_test_unit_all();
+     atmosphere_test_unit_all();
+     ground_test_unit_all();
++    audio_test_unit_all();
+     uint64_t frame = frame_test_unit_all();
+     Camera camera = { .focus = HMM_V3(7.25f, 19.5f, 0.0f), .yaw_degrees = CAMERA_COMBAT_YAW_DEGREES, .pitch_degrees = CAMERA_COMBAT_PITCH_DEGREES };
+     HMM_Mat4 view_proj = camera_view_proj(&camera, HMM_V2(1920.0f, 1080.0f));
+diff --git a/src/test_unit/test_unit.h b/src/test_unit/test_unit.h
+index 4e44ebe..81d7a59 100644
+--- a/src/test_unit/test_unit.h
++++ b/src/test_unit/test_unit.h
+@@ -46,6 +46,7 @@ void deployment_render_test_unit_all(void);
+ uint64_t frame_test_unit_all(void);
+ void ground_test_unit_all(void);
+ void atmosphere_test_unit_all(void);
++void audio_test_unit_all(void);
+ 
+ static inline int near(float a, float b, float epsilon) {
+     return HMM_ABS(a - b) <= epsilon;
+diff --git a/src/ui/dropdown.c b/src/ui/dropdown.c
+index 096a4a2..53e29da 100644
+--- a/src/ui/dropdown.c
++++ b/src/ui/dropdown.c
+@@ -48,7 +48,7 @@ void dropdown_draw(Clay_ElementId id, Clay_String items, const Clay_String* opti
+                             .childGap = GAP,
+                             .childAlignment.y = CLAY_ALIGN_Y_CENTER,
+                         },
+-                        .backgroundColor = Clay_Hovered() ? ui_color(button_hover_color) : i == selected ? ui_color(button_color) : (Clay_Color){ 0 },
++                        .backgroundColor = ui_hovered() ? ui_color(button_hover_color) : i == selected ? ui_color(button_color) : (Clay_Color){ 0 },
+                         .cornerRadius = CLAY_CORNER_RADIUS(4),
+                     }) {
+                         ui_text(i == selected ? UI_BODY : UI_CAPTION, options[i]);
+diff --git a/src/ui/field.c b/src/ui/field.c
+index fdf619a..bd60c3f 100644
+--- a/src/ui/field.c
++++ b/src/ui/field.c
+@@ -12,7 +12,7 @@ void field_draw(Clay_ElementId id, Clay_String text, Clay_String placeholder, bo
+         },
+         .backgroundColor = ui_color(track_color),
+         .cornerRadius = CLAY_CORNER_RADIUS(RADIUS),
+-        .border = { .color = ui_color(focused ? focus_color : Clay_Hovered() ? button_hover_color : button_edge_color),
++        .border = { .color = ui_color(focused ? focus_color : ui_hovered() ? button_hover_color : button_edge_color),
+             .width = CLAY_BORDER_OUTSIDE(focused ? BORDER : 1) },
+     }) {
+         if (text.length > 0) {
+diff --git a/src/ui/tab.c b/src/ui/tab.c
+index ca49fca..f525591 100644
+--- a/src/ui/tab.c
++++ b/src/ui/tab.c
+@@ -14,7 +14,7 @@ void tab_draw(Clay_ElementId id, Clay_String label, bool active) {
+             .padding = { 6, 6, 6, 7 },
+             .childAlignment.x = CLAY_ALIGN_X_CENTER,
+         },
+-        .backgroundColor = Clay_Hovered() ? ui_color(button_color) : (Clay_Color){ 0 },
++        .backgroundColor = ui_hovered() ? ui_color(button_color) : (Clay_Color){ 0 },
+         .cornerRadius = { RADIUS, RADIUS, 0, 0 },
+         .border = { .color = ui_color(active ? title_color : rule_color), .width.bottom = active ? 3 : 0 },
+     }) {
+@@ -30,7 +30,7 @@ bool tab_section(Clay_ElementId id, Clay_String label, bool open, bool changed)
+             .childGap = GAP,
+             .childAlignment.y = CLAY_ALIGN_Y_CENTER,
+         },
+-        .backgroundColor = Clay_Hovered() ? ui_color(button_color) : (Clay_Color){ 0 },
++        .backgroundColor = ui_hovered() ? ui_color(button_color) : (Clay_Color){ 0 },
+         .cornerRadius = CLAY_CORNER_RADIUS(RADIUS),
+     }) {
+         ui_text(UI_HOTKEY, open ? CLAY_STRING("▼") : CLAY_STRING("▶"));
+diff --git a/src/ui/ui.c b/src/ui/ui.c
+index 22439f8..d1d0ae3 100644
+--- a/src/ui/ui.c
++++ b/src/ui/ui.c
+@@ -48,6 +48,8 @@ static struct {
+     uint32_t panel_count;
+     bool down;
+     HMM_Vec2 window;
++    uint32_t hot;
++    uint32_t hovering;
+ } ui;
+ 
+ Clay_Color ui_color(Oklch color) {
+@@ -55,12 +57,24 @@ Clay_Color ui_color(Oklch color) {
+     return (Clay_Color){ linear.X, linear.Y, linear.Z, 1.0f };
+ }
+ 
++bool ui_hovered(void) {
++    bool hovered = Clay_Hovered();
++    if (hovered) {
++        ui.hovering = Clay_GetOpenElementId();
++    }
++    return hovered;
++}
++
++uint32_t ui_hot(void) {
++    return ui.hot;
++}
++
+ Clay_Color ui_hover_color(Oklch idle) {
+-    return ui_color(!Clay_Hovered() ? idle : ui.down ? button_down_color : button_hover_color);
++    return ui_color(!ui_hovered() ? idle : ui.down ? button_down_color : button_hover_color);
+ }
+ 
+ Clay_Color ui_edge_color(void) {
+-    return ui_color(Clay_Hovered() ? focus_color : button_edge_color);
++    return ui_color(ui_hovered() ? focus_color : button_edge_color);
+ }
+ 
+ void ui_claim(uint32_t id) {
+@@ -114,11 +128,13 @@ void ui_begin(HMM_Vec2 window) {
+     Clay_SetLayoutDimensions((Clay_Dimensions){ window.X, window.Y });
+     Clay_BeginLayout();
+     ui.panel_count = 0;
++    ui.hovering = 0;
+     custom_reset();
+     ui.window = window;
+ }
+ 
+ Clay_RenderCommandArray ui_end(void) {
++    ui.hot = ui.hovering;
+     return Clay_EndLayout(0.0f);
+ }
+ 
+diff --git a/src/ui/ui.h b/src/ui/ui.h
+index 79a02de..7eaef43 100644
+--- a/src/ui/ui.h
++++ b/src/ui/ui.h
+@@ -60,6 +60,8 @@ UiAtlas ui_atlas(void);
+ void ui_pointer(HMM_Vec2 at, bool inside, bool down);
+ bool ui_blocks(void);
+ bool ui_clicked(Clay_ElementId id, bool pressed);
++bool ui_hovered(void);
++uint32_t ui_hot(void);
+ void ui_begin(HMM_Vec2 window);
+ Clay_RenderCommandArray ui_end(void);
+ Clay_ElementDeclaration ui_panel(Clay_FloatingAttachPointType anchor);
+diff --git a/test_screen/audio.txt b/test_screen/audio.txt
+new file mode 100644
+index 0000000..f811177
+--- /dev/null
++++ b/test_screen/audio.txt
+@@ -0,0 +1,12 @@
++mission:16
++record:audio_battle.wav
++hover:640,360
++in
++Space 20
++hover:409,515 10
++click:278,413
++hover:1016,292 2
++rclick:1016,292 100 15 15 15 40 60
++hover:640,700
++` 2
++crop:fps audio_log.png
+Write a git commit message for this diff: one subject line, imperative, at most 72 chars, then 2-4 '- ' bullets. Output only the message.<turn|>
+<|turn>model
+<|channel>thought
+<channel|>
+
+Prefill:   0%|          | 0/27107 [00:00<?, ?tok/s]
+Prefill:   8%|▊         | 2048/27107 [00:01<00:13, 1838.54tok/s]
+Prefill:  15%|█▌        | 4096/27107 [00:02<00:12, 1819.97tok/s]
+Prefill:  23%|██▎       | 6144/27107 [00:03<00:11, 1895.46tok/s]
+Prefill:  30%|███       | 8192/27107 [00:04<00:09, 1896.17tok/s]
+Prefill:  38%|███▊      | 10240/27107 [00:05<00:09, 1864.67tok/s]
+Prefill:  45%|████▌     | 12288/27107 [00:06<00:08, 1821.27tok/s]
+Prefill:  53%|█████▎    | 14336/27107 [00:07<00:07, 1776.68tok/s]
+Prefill:  60%|██████    | 16384/27107 [00:09<00:06, 1721.56tok/s]
+Prefill:  68%|██████▊   | 18432/27107 [00:10<00:05, 1666.46tok/s]
+Prefill:  76%|███████▌  | 20480/27107 [00:11<00:04, 1613.72tok/s]
+Prefill:  83%|████████▎ | 22528/27107 [00:13<00:02, 1559.84tok/s]
+Prefill:  91%|█████████ | 24576/27107 [00:14<00:01, 1511.22tok/s]
+Prefill:  98%|█████████▊| 26624/27107 [00:16<00:00, 1463.72tok/s]
+Prefill: 100%|█████████▉| 27106/27107 [00:16<00:00, 1382.48tok/s]
+Prefill: 100%|█████████▉| 27106/27107 [00:16<00:00, 1621.46tok/s]
+add audio system and mixer implementation
+
+- Implement a complete audio engine with a custom mixer and spatialization
+- Add support for dynamic sound events, loops, and UI audio feedback
+- Integrate audio-driven UI elements and automated test-unit validation
+- Refactor UI hover/focus logic to support audio-triggered interactions
+==========
+Prompt: 27107 tokens, 1611.791 tokens-per-sec
+Generation: 65 tokens, 38.939 tokens-per-sec
+Peak memory: 17.611 GB

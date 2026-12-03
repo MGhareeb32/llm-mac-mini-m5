@@ -1,0 +1,35 @@
+{
+ "task": "L1",
+ "model": "sonnet",
+ "model_id": "claude-sonnet-5-5",
+ "wall_s": 17.6,
+ "tool_calls": 4,
+ "tool_calls_by_name": {
+  "edit": 1,
+  "grep": 3
+ },
+ "tool_errors": 0,
+ "input_tokens": 45747,
+ "output_tokens": 1592,
+ "cost_usd": 0.0551,
+ "files_touched": [
+  "src/rendering/hud.c",
+  "src/state/state.h",
+  "src/state/world.c",
+  "src/test/test.c"
+ ],
+ "diff_added": 15,
+ "diff_removed": 15,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "yes",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "fb989c69f86b1ed0",
+ "commit": "a4ec5be (97b5718^)",
+ "real_commit": "97b5718 (entangled: also removes skidding; only the rename part is replayed)",
+ "leftovers_skid_speed": 0,
+ "rating": 5,
+ "one_line_reason": "exact rename in 4 files (15 lines), no leftovers, hash same, builds; 17.6 s"
+}

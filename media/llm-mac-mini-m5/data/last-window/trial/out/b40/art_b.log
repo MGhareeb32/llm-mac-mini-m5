@@ -1,0 +1,5 @@
+start thinker nike perseus 23:19:05
+{"tag": "thinker_mps_f16", "load_s": 20.5, "gen_s": 83.0, "verts": 183836, "faces": 367704, "mps_gb": 5.06}
+{"tag": "nike_mps_f16", "load_s": 20.5, "gen_s": 79.3, "verts": 179202, "faces": 358412, "mps_gb": 5.06}
+{"tag": "perseus_mps_f16", "load_s": 20.5, "gen_s": 79.6, "verts": 110967, "faces": 221950, "mps_gb": 5.06}
+ART_DONE 23:23:35

@@ -1,0 +1,31 @@
+**1. Combat-related icons**
+
+The sheet has no clearly labeled weapons or armor, so these picks are my best reading of the silhouettes. The captions are small, so treat the descriptions as tentative.
+
+| Row | Col | Caption | What it shows |
+|---|---|---|---|
+| 1 | 1 | 0001 silh-2694457 | Three sharp spikes or caltrop-like points (possible hazard or weapon) |
+| 1 | 2 | 0002 silh-2024593 | Long thin shaft with a pointed head, like an arrow or bolt |
+| 1 | 3 | 0003 silh-2024325 | Thin straight line with an arrowhead, like an arrow |
+| 1 | 10 | 0010 silh-6667 | Bold X shape (possibly a cross-out or crossed-blade symbol) |
+| 1 | 11 | 0011 silh-6625 | Narrower X shape (possibly crossed blades or a cancel mark) |
+| 1 | 12 | 0012 silh-2025534 | Trident (a polearm-style weapon) |
+| 1 | 13 | 0013 silh-1417557 | Upward-pointing arrow (could be an attack or advance symbol) |
+| 2 | 13 | 0032 silh-1157122 | Long arrow pointing right (projectile-like) |
+| 3 | 1 | 0037 silh-6664 | Sharp, curved swoosh (possible blade or claw) |
+| 3 | 4 | 0040 kgi-downright | Diagonal arrow (directional, not clearly combat) |
+| 3 | 8 | 0044 silh-37424 | Angled blade-like wedge (possible sword or blade) |
+| 3 | 9 | 0045 silh-6747 | Tall, narrow triangle (possible blade or spike) |
+
+Most of the other icons are general UI or navigation symbols (arrows, signposts, upload/download, play/rewind, a star, an umbrella, a castle, and so on). I left them out because they are not clearly combat-related.
+
+**2. Style**
+
+Most icons are flat, single-color black silhouettes with clean edges, so they look icon-like and SVG-like. The exceptions are the icons drawn as thin lines or outlines rather than solid shapes:
+
+- 0002 and 0003: thin-stroke arrows
+- 0004 and 0005: line-based, wiry structures
+- 0007 and 0008: hollow outlined rectangles with arrows
+- 0036 and 0037: silhouettes with a swoosh cut out
+
+All are still single-color, so none are multicolored or photographic.

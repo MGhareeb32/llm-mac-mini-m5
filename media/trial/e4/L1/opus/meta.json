@@ -1,0 +1,36 @@
+{
+ "task": "L1",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "wall_s": 30.0,
+ "tool_calls": 7,
+ "tool_calls_by_name": {
+  "edit": 1,
+  "grep": 2,
+  "read": 4
+ },
+ "tool_errors": 0,
+ "input_tokens": 59605,
+ "output_tokens": 1873,
+ "cost_usd": 0.1244,
+ "files_touched": [
+  "src/rendering/hud.c",
+  "src/state/state.h",
+  "src/state/world.c",
+  "src/test/test.c"
+ ],
+ "diff_added": 15,
+ "diff_removed": 15,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "yes",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "fb989c69f86b1ed0",
+ "commit": "a4ec5be (97b5718^)",
+ "real_commit": "97b5718 (entangled: also removes skidding; only the rename part is replayed)",
+ "leftovers_skid_speed": 0,
+ "rating": 5,
+ "one_line_reason": "exact rename in 4 files (15 lines), identical to Sonnet, no leftovers, hash same, builds; 30 s"
+}

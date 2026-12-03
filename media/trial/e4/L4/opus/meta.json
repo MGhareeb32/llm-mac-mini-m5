@@ -1,0 +1,41 @@
+{
+ "task": "L4",
+ "model": "opus",
+ "model_id": "claude-opus-5-5",
+ "wall_s": 404.9,
+ "tool_calls": 42,
+ "tool_calls_by_name": {
+  "edit": 1,
+  "grep": 9,
+  "read": 29,
+  "write": 3
+ },
+ "tool_errors": 0,
+ "input_tokens": 966586,
+ "output_tokens": 31139,
+ "cost_usd": 1.171,
+ "files_touched": [
+  "src/command/command.c",
+  "src/command/command.h",
+  "src/command/command_test_unit.c",
+  "src/game/state.h",
+  "src/test_unit/main.c",
+  "src/test_unit/test_unit.h"
+ ],
+ "diff_added": 300,
+ "diff_removed": 0,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "FAIL",
+ "hash_same": "no",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "a28624a6d652102c",
+ "commit": "9e81e3f (HEAD)",
+ "plan_score": 4,
+ "compiles": true,
+ "new_test_passes": false,
+ "heap": false,
+ "rating": 3,
+ "one_line_reason": "compiles, no heap, but its own divergence-sensitivity assertion (command_test_unit.c:61) fails on the Mac; the lockstep equality part passes; could not run tests itself"
+}

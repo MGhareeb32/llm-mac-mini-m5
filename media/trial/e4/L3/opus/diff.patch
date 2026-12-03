@@ -1,0 +1,213 @@
+diff -ruN a/src/gore/gore_render.c b/src/gore/gore_render.c
+--- a/src/gore/gore_render.c	2026-11-28 18:00:29
++++ b/src/gore/gore_render.c	2026-12-01 11:58:47
+@@ -30,8 +30,7 @@
+     corpse.look = HMM_V2(0.0f, 0.0f);
+     HMM_Vec3 stump = soldier_render_posed_point(soldier_render_part(&corpse, gore_root(soldier->severed)), gore_stump(soldier->severed));
+     HMM_Quat rot = quat_from_vec4(corpse.rot);
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
+-    HMM_Quat spun = HMM_MulQ(HMM_QFromAxisAngle_RH(left, 2.0f * HMM_PI32 * LIMB_SPINS * flight), rot);
++    HMM_Quat spun = HMM_MulQ(HMM_QFromAxisAngle_RH(quat_left(soldier->facing), 2.0f * HMM_PI32 * LIMB_SPINS * flight), rot);
+     HMM_Vec3 toss = HMM_MulV3F(soldier_toss(soldier, &state->world.rules), flight);
+     toss.Z += 4.0f * LIMB_ARC * flight * (1.0f - flight) + (LIMB_LIFT - stump.Z) * flight;
+     HMM_Vec3 joint = HMM_SubV3(HMM_RotateV3Q(stump, rot), HMM_RotateV3Q(stump, spun));
+diff -ruN a/src/soldier/soldier.c b/src/soldier/soldier.c
+--- a/src/soldier/soldier.c	2026-11-28 18:00:29
++++ b/src/soldier/soldier.c	2026-12-01 11:58:47
+@@ -87,10 +87,8 @@
+ }
+ 
+ static HMM_Vec3 soldier_steer(Soldier* soldier, const Squad* squad, const Rules* rules) {
+-    HMM_Vec3 to = HMM_SubV3(squad_slot_pos(squad, soldier->squad_slot), soldier->pos);
+-    to.Z = 0.0f;
+-    float distance = HMM_LenV3(to);
+-    HMM_Vec3 dir = distance > 0.0f ? HMM_MulV3F(to, 1.0f / distance) : HMM_V3(0.0f, 0.0f, 0.0f);
++    float distance;
++    HMM_Vec3 dir = quat_flat_dir(soldier->pos, squad_slot_pos(squad, soldier->squad_slot), &distance);
+     HMM_Vec3 look = distance > rules->face_distance * SOLDIER_RADIUS ? dir : squad->facing;
+     soldier->facing = quat_rotate(soldier->facing, look, HMM_AngleDeg(rules->turn_degrees));
+     float pace = HMM_Lerp(rules->back_spd, HMM_MAX(HMM_DotV3(soldier->facing, dir), 0.0f), 1.0f);
+@@ -252,8 +250,7 @@
+ }
+ 
+ static HMM_Vec3 soldier_ground(const Soldier* soldier, HMM_Vec3 origin, HMM_Vec3 rest) {
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
+-    return HMM_AddV3(origin, HMM_AddV3(HMM_MulV3F(soldier->facing, rest.X), HMM_MulV3F(left, rest.Y)));
++    return quat_place(origin, soldier->facing, rest.X, rest.Y);
+ }
+ 
+ HMM_Vec3 soldier_chest(const Soldier* soldier) {
+@@ -265,7 +262,7 @@
+ }
+ 
+ HMM_Vec3 soldier_toss(const Soldier* soldier, const Rules* rules) {
+-    HMM_Vec3 left = HMM_V3(-soldier->facing.Y, soldier->facing.X, 0.0f);
++    HMM_Vec3 left = quat_left(soldier->facing);
+     HMM_Vec3 spurt = gore_spurt(soldier->severed);
+     HMM_Vec3 away = HMM_AddV3(HMM_MulV3F(soldier->facing, 1.0f + spurt.X), HMM_MulV3F(left, spurt.Y));
+     return HMM_MulV3F(HMM_NormV3(away), rules->limb_reach * SOLDIER_RADIUS);
+diff -ruN a/src/soldier/soldiers.c b/src/soldier/soldiers.c
+--- a/src/soldier/soldiers.c	2026-11-28 18:00:29
++++ b/src/soldier/soldiers.c	2026-12-01 11:58:47
+@@ -4,13 +4,6 @@
+ #include "tick.h"
+ #include "quat.h"
+ 
+-static HMM_Vec3 soldiers_away(const Soldier* from, const Soldier* soldier, float* distance) {
+-    HMM_Vec3 between = HMM_SubV3(soldier->pos, from->pos);
+-    between.Z = 0.0f;
+-    *distance = HMM_LenV3(between);
+-    return *distance > 0.0f ? HMM_MulV3F(between, 1.0f / *distance) : HMM_V3(0.0f, 0.0f, 0.0f);
+-}
+-
+ static const Soldier* soldiers_mark(const World* world, const Soldier* soldier) {
+     const Squad* squad = &world->squads[soldier->squad];
+     const Soldier* mark = NULL;
+@@ -69,16 +62,14 @@
+     if (squad->target == NO_SQUAD || squad_centroid(&world->squads[squad->target], world->soldiers, &at) == 0) {
+         return squad->facing;
+     }
+-    HMM_Vec3 to = HMM_SubV3(at, soldier->pos);
+-    to.Z = 0.0f;
+-    float distance = HMM_LenV3(to);
++    float distance;
++    HMM_Vec3 dir = quat_flat_dir(soldier->pos, at, &distance);
+     if (distance == 0.0f) {
+         return squad->facing;
+     }
+-    HMM_Vec3 dir = HMM_MulV3F(to, 1.0f / distance);
+     float gap = HMM_LenV2(HMM_SubV2(squad_slot_pos(squad, soldier->squad_slot).XY, soldier->pos.XY));
+     float blend = HMM_MIN(gap / (world->rules.face_distance * SOLDIER_RADIUS), 1.0f);
+-    float angle = HMM_ACosF(HMM_Clamp(-1.0f, HMM_DotV3(squad->facing, dir), 1.0f));
++    float angle = quat_angle(squad->facing, dir);
+     return quat_rotate(squad->facing, dir, blend * angle);
+ }
+ 
+@@ -196,7 +187,7 @@
+                 continue;
+             }
+             float distance;
+-            HMM_Vec3 away = soldiers_away(soldier, other, &distance);
++            HMM_Vec3 away = quat_flat_dir(soldier->pos, other->pos, &distance);
+             float pen = touch - distance;
+             if (pen <= 0.0f) {
+                 continue;
+diff -ruN a/src/squad/cavalry.c b/src/squad/cavalry.c
+--- a/src/squad/cavalry.c	2026-11-28 18:00:29
++++ b/src/squad/cavalry.c	2026-12-01 11:58:47
+@@ -1,5 +1,6 @@
+ #include "world.h"
+ #include "tick.h"
++#include "quat.h"
+ 
+ #define CAVALRY_AIMS 16
+ #define CAVALRY_TURN_COST 8.0f
+@@ -46,8 +47,7 @@
+ 
+ static float cavalry_travel(const Squad* squad, HMM_Vec3 from, HMM_Vec3 to) {
+     HMM_Vec3 between = HMM_SubV3(to, from);
+-    HMM_Vec3 left = HMM_V3(-squad->facing.Y, squad->facing.X, 0.0f);
+-    return HMM_LenV3(between) - CAVALRY_LEFT_LEAN * HMM_DotV3(between, left);
++    return HMM_LenV3(between) - CAVALRY_LEFT_LEAN * HMM_DotV3(between, quat_left(squad->facing));
+ }
+ 
+ static uint32_t cavalry_target(const World* world, uint32_t index, HMM_Vec3 centroid) {
+diff -ruN a/src/squad/squad.c b/src/squad/squad.c
+--- a/src/squad/squad.c	2026-11-28 18:00:29
++++ b/src/squad/squad.c	2026-12-01 11:58:47
+@@ -2,6 +2,7 @@
+ #include "state.h"
+ #include "ray.h"
+ #include "tick.h"
++#include "quat.h"
+ 
+ HMM_Vec2 squad_half_size(uint32_t columns, uint32_t rows, AbilityKind ability) {
+     float spacing = SQUAD_SPACING_OF(ability);
+@@ -28,7 +29,6 @@
+ }
+ 
+ static HMM_Vec3 squad_staggered_pos(const Squad* squad, uint32_t squad_slot) {
+-    HMM_Vec3 left = HMM_V3(-squad->facing.Y, squad->facing.X, 0.0f);
+     uint32_t ahead = squad->slot_count - 1 - squad_slot;
+     uint32_t before = 0;
+     uint32_t row = 0;
+@@ -42,14 +42,13 @@
+     float spacing = SQUAD_SPACING_OF(squad->ability);
+     float side = ((float)(2 * cell + row % 2) - (float)(squad->columns - 1) / 2.0f) * spacing;
+     float depth = -(float)row * spacing;
+-    return HMM_AddV3(squad->pos, HMM_AddV3(HMM_MulV3F(left, side), HMM_MulV3F(squad->facing, depth)));
++    return quat_place(squad->pos, squad->facing, depth, side);
+ }
+ 
+ HMM_Vec3 squad_slot_pos(const Squad* squad, uint32_t squad_slot) {
+     if (SQUAD_STAGGERED(squad->ability)) {
+         return squad_staggered_pos(squad, squad_slot);
+     }
+-    HMM_Vec3 left = HMM_V3(-squad->facing.Y, squad->facing.X, 0.0f);
+     uint32_t back_row = squad->slot_count - (squad->rows - 1) * squad->columns;
+     uint32_t row = 0;
+     uint32_t column = squad_slot;
+@@ -62,7 +61,7 @@
+     float spacing = SQUAD_SPACING_OF(squad->ability);
+     float side = ((float)column - (float)(row_count - 1) / 2.0f) * spacing;
+     float depth = ((float)row - (float)(squad->rows - 1)) * spacing;
+-    return HMM_AddV3(squad->pos, HMM_AddV3(HMM_MulV3F(left, side), HMM_MulV3F(squad->facing, depth)));
++    return quat_place(squad->pos, squad->facing, depth, side);
+ }
+ 
+ bool squad_front(const Squad* squad, uint32_t squad_slot) {
+@@ -365,7 +364,7 @@
+     float nearest = 1.0f;
+     for (uint32_t i = 0; i < state->world.squad_count; i++) {
+         const Squad* squad = &state->world.squads[i];
+-        HMM_Vec3 left = HMM_V3(-squad->facing.Y, squad->facing.X, 0.0f);
++        HMM_Vec3 left = quat_left(squad->facing);
+         HMM_Vec3 start = HMM_SubV3(from, squad_center(squad->pos, squad->facing, squad->rows, squad->ability));
+         HMM_Vec2 half = squad_half_size(squad->columns, squad->rows, squad->ability);
+         float enter = 0.0f;
+diff -ruN a/src/utils/quat.c b/src/utils/quat.c
+--- a/src/utils/quat.c	2026-11-28 18:00:29
++++ b/src/utils/quat.c	2026-12-01 11:58:47
+@@ -1,8 +1,26 @@
+ #include "quat.h"
+ 
++HMM_Vec3 quat_left(HMM_Vec3 facing) {
++    return HMM_V3(-facing.Y, facing.X, 0.0f);
++}
++
++HMM_Vec3 quat_place(HMM_Vec3 origin, HMM_Vec3 facing, float ahead, float side) {
++    return HMM_AddV3(origin, HMM_AddV3(HMM_MulV3F(facing, ahead), HMM_MulV3F(quat_left(facing), side)));
++}
++
++HMM_Vec3 quat_flat_dir(HMM_Vec3 from, HMM_Vec3 to, float* distance) {
++    HMM_Vec3 between = HMM_SubV3(to, from);
++    between.Z = 0.0f;
++    *distance = HMM_LenV3(between);
++    return *distance > 0.0f ? HMM_MulV3F(between, 1.0f / *distance) : HMM_V3(0.0f, 0.0f, 0.0f);
++}
++
++float quat_angle(HMM_Vec3 from, HMM_Vec3 to) {
++    return HMM_ACosF(HMM_Clamp(-1.0f, HMM_DotV3(from, to), 1.0f));
++}
++
+ HMM_Vec3 quat_rotate(HMM_Vec3 from, HMM_Vec3 to, float most) {
+-    float cosine = HMM_Clamp(-1.0f, HMM_DotV3(from, to), 1.0f);
+-    if (HMM_ACosF(cosine) <= most) {
++    if (quat_angle(from, to) <= most) {
+         return to;
+     }
+     float sine = from.X * to.Y - from.Y * to.X < 0.0f ? -HMM_SinF(most) : HMM_SinF(most);
+diff -ruN a/src/utils/quat.h b/src/utils/quat.h
+--- a/src/utils/quat.h	2026-11-28 18:00:29
++++ b/src/utils/quat.h	2026-12-01 11:58:47
+@@ -2,6 +2,10 @@
+ 
+ #include "hmm.h"
+ 
++HMM_Vec3 quat_left(HMM_Vec3 facing);
++HMM_Vec3 quat_place(HMM_Vec3 origin, HMM_Vec3 facing, float ahead, float side);
++HMM_Vec3 quat_flat_dir(HMM_Vec3 from, HMM_Vec3 to, float* distance);
++float quat_angle(HMM_Vec3 from, HMM_Vec3 to);
+ HMM_Vec3 quat_rotate(HMM_Vec3 from, HMM_Vec3 to, float most);
+ HMM_Vec4 quat_to_vec4(HMM_Quat q);
+ HMM_Quat quat_from_vec4(HMM_Vec4 v);

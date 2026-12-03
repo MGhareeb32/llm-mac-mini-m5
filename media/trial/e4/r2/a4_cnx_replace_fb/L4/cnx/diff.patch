@@ -1,0 +1,476 @@
+diff -ruN a/src/game/state.c b/src/game/state.c
+--- a/src/game/state.c	2026-11-28 22:42:19
++++ b/src/game/state.c	2026-12-01 15:20:29
+@@ -146,6 +146,30 @@
+     deployment_score(state);
+ }
+ 
++void state_apply_command(State* state, const InputCommand* cmd) {
++    Actions actions = {0};
++    actions.pan = cmd->pan;
++    actions.drag = cmd->drag;
++    actions.dt = cmd->dt;
++    actions.zoom = cmd->zoom;
++    actions.zoom_at = cmd->zoom_at;
++    actions.window = cmd->window;
++    actions.pointer = cmd->pointer;
++    actions.pointing = cmd->pointing;
++    actions.select = cmd->select;
++    actions.move = cmd->move;
++    actions.hold = cmd->hold;
++    actions.toggle_console = cmd->toggle_console;
++    actions.toggle_combat = cmd->toggle_combat;
++    actions.console_press = cmd->console_press;
++    actions.squad_key = cmd->squad_key;
++    actions.next_palette = cmd->next_palette;
++    actions.erase = cmd->erase;
++    actions.submit = cmd->submit;
++    actions.console_scroll = cmd->console_scroll;
++    state_apply(state, &actions);
++}
++
+ uint64_t state_hash(const State* state) {
+     return hash_bytes(state, sizeof *state);
+ }
+diff -ruN a/src/game/state.h b/src/game/state.h
+--- a/src/game/state.h	2026-11-28 22:42:19
++++ b/src/game/state.h	2026-12-01 15:18:57
+@@ -68,6 +68,7 @@
+ Knob state_knob(const World* world, Setting setting);
+ 
+ #include "atmosphere.h"
++#include "input_cmd.h"
+ 
+ typedef struct State {
+     World world;
+@@ -118,3 +119,4 @@
+ void state_init(State* state);
+ void state_apply(State* state, const Actions* actions);
+ uint64_t state_hash(const State* state);
++void state_apply_command(State* state, const InputCommand* cmd);
+diff -ruN a/src/game/world.c b/src/game/world.c
+--- a/src/game/world.c	2026-11-28 22:42:19
++++ b/src/game/world.c	2026-12-01 15:18:25
+@@ -2,6 +2,7 @@
+ #include <string.h>
+ #include "world.h"
+ #include "gore.h"
++#include "input_cmd.h"
+ 
+ #define SETTING_SOLDIER_SOLDIER(...) __VA_ARGS__
+ #define SETTING_SOLDIER_RULES(...)
+@@ -12,6 +13,34 @@
+     for (uint32_t i = 0; i < MAX_HITCIRCLES; i++) {
+         world->hitcircles[i] = (Hitcircle){ .fire_tick = NO_TICK };
+     }
++}
++
++void world_add_command(World* world, const InputCommand* cmd) {
++    if (world->cmd_count < MAX_CMD_HISTORY) {
++        world->cmd_history[world->cmd_count++] = *cmd;
++    } else {
++        memmove(&world->cmd_history[0], &world->cmd_history[1],
++                (MAX_CMD_HISTORY - 1) * sizeof(InputCommand));
++        world->cmd_history[MAX_CMD_HISTORY - 1] = *cmd;
++    }
++}
++
++bool world_has_command(const World* world, uint32_t tick) {
++    for (uint32_t i = 0; i < world->cmd_count; i++) {
++        if (world->cmd_history[i].tick == tick) {
++            return true;
++        }
++    }
++    return false;
++}
++
++InputCommand world_get_command(const World* world, uint32_t tick) {
++    for (uint32_t i = 0; i < world->cmd_count; i++) {
++        if (world->cmd_history[i].tick == tick) {
++            return world->cmd_history[i];
++        }
++    }
++    return (InputCommand){0};
+ }
+ 
+ void world_init(World* world, const Placement* placements, uint32_t placement_count) {
+diff -ruN a/src/game/world.h b/src/game/world.h
+--- a/src/game/world.h	2026-11-28 22:42:19
++++ b/src/game/world.h	2026-12-01 15:18:01
+@@ -7,8 +7,10 @@
+ #include "mounted.h"
+ #include "hitcircle.h"
+ #include "arrow.h"
++#include "input_cmd.h"
+ 
+ #define ADVANCE_START true
++#define MAX_CMD_HISTORY 1024
+ 
+ typedef enum {
+ #define SETTING(id, ...) SETTING_##id,
+@@ -28,6 +30,8 @@
+     Arrow arrows[MAX_ARROWS];
+     Hitcircle hitcircles[MAX_HITCIRCLES];
+     Ground ground;
++    InputCommand cmd_history[MAX_CMD_HISTORY];
++    uint32_t cmd_count;
+ } World;
+ 
+ void world_init(World* world, const Placement* placements, uint32_t placement_count);
+@@ -39,3 +43,6 @@
+ bool world_on_beat(const World* world);
+ float world_setting(const World* world, Setting setting);
+ void world_set(World* world, Setting setting, float value);
++void world_add_command(World* world, const InputCommand* cmd);
++bool world_has_command(const World* world, uint32_t tick);
++InputCommand world_get_command(const World* world, uint32_t tick);
+diff -ruN a/src/input/input_cmd.c b/src/input/input_cmd.c
+--- a/src/input/input_cmd.c	1969-12-31 19:00:00
++++ b/src/input/input_cmd.c	2026-12-01 15:26:40
+@@ -0,0 +1,106 @@
++#include "input_cmd.h"
++#include "hash.h"
++
++static void input_cmd_write_u32(uint8_t* dst, uint32_t val) {
++    dst[0] = (uint8_t)(val & 0xFF);
++    dst[1] = (uint8_t)((val >> 8) & 0xFF);
++    dst[2] = (uint8_t)((val >> 16) & 0xFF);
++    dst[3] = (uint8_t)((val >> 24) & 0xFF);
++}
++
++static uint32_t input_cmd_read_u32(const uint8_t* src) {
++    return (uint32_t)src[0] |
++           (uint32_t)src[1] << 8 |
++           (uint32_t)src[2] << 16 |
++           (uint32_t)src[3] << 24;
++}
++
++static void input_cmd_write_f32(uint8_t* dst, float val) {
++    uint32_t u = *(uint32_t*)&val;
++    input_cmd_write_u32(dst, u);
++}
++
++static float input_cmd_read_f32(const uint8_t* src) {
++    uint32_t u = input_cmd_read_u32(src);
++    return *(float*)&u;
++}
++
++static void input_cmd_write_vec2(uint8_t* dst, HMM_Vec2 v) {
++    input_cmd_write_f32(dst + 0, v.X);
++    input_cmd_write_f32(dst + 4, v.Y);
++}
++
++static HMM_Vec2 input_cmd_read_vec2(const uint8_t* src) {
++    HMM_Vec2 v;
++    v.X = input_cmd_read_f32(src + 0);
++    v.Y = input_cmd_read_f32(src + 4);
++    return v;
++}
++
++size_t input_cmd_size(void) {
++    return INPUT_CMD_BYTES;
++}
++
++void input_cmd_serialize(const InputCommand* cmd, uint8_t* out, size_t out_size) {
++    if (out_size < INPUT_CMD_BYTES) {
++        return;
++    }
++    size_t off = 0;
++    
++    input_cmd_write_u32(out + off, cmd->tick); off += 4;
++    input_cmd_write_vec2(out + off, cmd->pan); off += 8;
++    input_cmd_write_vec2(out + off, cmd->drag); off += 8;
++    input_cmd_write_f32(out + off, cmd->dt); off += 4;
++    input_cmd_write_u32(out + off, *(uint32_t*)&cmd->zoom); off += 4;
++    input_cmd_write_vec2(out + off, cmd->zoom_at); off += 8;
++    input_cmd_write_vec2(out + off, cmd->window); off += 8;
++    input_cmd_write_vec2(out + off, cmd->pointer); off += 8;
++    input_cmd_write_u32(out + off, cmd->pointing); off += 4;
++    input_cmd_write_u32(out + off, cmd->select); off += 4;
++    input_cmd_write_u32(out + off, cmd->move); off += 4;
++    input_cmd_write_u32(out + off, cmd->hold); off += 4;
++    input_cmd_write_u32(out + off, cmd->toggle_console); off += 4;
++    input_cmd_write_u32(out + off, cmd->toggle_combat); off += 4;
++    
++    input_cmd_write_u32(out + off, cmd->console_press.kind); off += 4;
++    input_cmd_write_u32(out + off, cmd->console_press.index); off += 4;
++    
++    input_cmd_write_u32(out + off, cmd->squad_key); off += 4;
++    input_cmd_write_u32(out + off, cmd->next_palette); off += 4;
++    input_cmd_write_u32(out + off, cmd->erase); off += 4;
++    input_cmd_write_u32(out + off, cmd->submit); off += 4;
++    input_cmd_write_f32(out + off, cmd->console_scroll); off += 4;
++}
++
++bool input_cmd_deserialize(InputCommand* cmd, const uint8_t* data, size_t data_size) {
++    if (data_size < INPUT_CMD_BYTES) {
++        return false;
++    }
++    size_t off = 0;
++    
++    cmd->tick = input_cmd_read_u32(data + off); off += 4;
++    cmd->pan = input_cmd_read_vec2(data + off); off += 8;
++    cmd->drag = input_cmd_read_vec2(data + off); off += 8;
++    cmd->dt = input_cmd_read_f32(data + off); off += 4;
++    *(uint32_t*)&cmd->zoom = input_cmd_read_u32(data + off); off += 4;
++    cmd->zoom_at = input_cmd_read_vec2(data + off); off += 8;
++    cmd->window = input_cmd_read_vec2(data + off); off += 8;
++    cmd->pointer = input_cmd_read_vec2(data + off); off += 8;
++    cmd->pointing = input_cmd_read_u32(data + off); off += 4;
++    cmd->select = input_cmd_read_u32(data + off); off += 4;
++    cmd->move = input_cmd_read_u32(data + off); off += 4;
++    cmd->hold = input_cmd_read_u32(data + off); off += 4;
++    cmd->toggle_console = input_cmd_read_u32(data + off); off += 4;
++    cmd->toggle_combat = input_cmd_read_u32(data + off); off += 4;
++    
++    cmd->console_press.kind = input_cmd_read_u32(data + off); off += 4;
++    cmd->console_press.index = input_cmd_read_u32(data + off); off += 4;
++    
++    cmd->squad_key = input_cmd_read_u32(data + off); off += 4;
++    cmd->next_palette = input_cmd_read_u32(data + off); off += 4;
++    cmd->erase = input_cmd_read_u32(data + off); off += 4;
++    cmd->submit = input_cmd_read_u32(data + off); off += 4;
++    cmd->console_scroll = input_cmd_read_f32(data + off); off += 4;
++    
++    return true;
++}
+diff -ruN a/src/input/input_cmd.h b/src/input/input_cmd.h
+--- a/src/input/input_cmd.h	1969-12-31 19:00:00
++++ b/src/input/input_cmd.h	2026-12-01 15:16:49
+@@ -0,0 +1,36 @@
++#pragma once
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++#include "hmm.h"
++#include "console.h"
++
++#define INPUT_CMD_BYTES 256
++
++typedef struct {
++    uint32_t tick;
++    HMM_Vec2 pan;
++    HMM_Vec2 drag;
++    float dt;
++    int32_t zoom;
++    HMM_Vec2 zoom_at;
++    HMM_Vec2 window;
++    HMM_Vec2 pointer;
++    uint32_t pointing;
++    uint32_t select;
++    uint32_t move;
++    uint32_t hold;
++    uint32_t toggle_console;
++    uint32_t toggle_combat;
++    ConsolePress console_press;
++    uint32_t squad_key;
++    uint32_t next_palette;
++    uint32_t erase;
++    uint32_t submit;
++    float console_scroll;
++} InputCommand;
++
++void input_cmd_serialize(const InputCommand* cmd, uint8_t* out, size_t out_size);
++bool input_cmd_deserialize(InputCommand* cmd, const uint8_t* data, size_t data_size);
++size_t input_cmd_size(void);
+diff -ruN a/src/input/input_cmd_test_unit.c b/src/input/input_cmd_test_unit.c
+--- a/src/input/input_cmd_test_unit.c	1969-12-31 19:00:00
++++ b/src/input/input_cmd_test_unit.c	2026-12-01 15:29:23
+@@ -0,0 +1,167 @@
++#include "test_unit.h"
++#include "input_cmd.h"
++#include "state.h"
++#include "world.h"
++
++static void input_cmd_test_unit_serialize(void) {
++    InputCommand cmd = {0};
++    cmd.tick = 42;
++    cmd.pan = HMM_V2(1.0f, 2.0f);
++    cmd.drag = HMM_V2(3.0f, 4.0f);
++    cmd.dt = 0.05f;
++    cmd.zoom = 100;
++    cmd.zoom_at = HMM_V2(640.0f, 360.0f);
++    cmd.window = HMM_V2(1280.0f, 720.0f);
++    cmd.pointer = HMM_V2(320.0f, 180.0f);
++    cmd.pointing = 1;
++    cmd.select = 1;
++    cmd.move = 0;
++    cmd.hold = 0;
++    cmd.toggle_console = 0;
++    cmd.toggle_combat = 1;
++    cmd.console_press.kind = CONSOLE_PRESS_NONE;
++    cmd.console_press.index = 0;
++    cmd.console_press.step = 0;
++    cmd.console_press.mode = 0;
++    cmd.console_press.along = 0.0f;
++    cmd.console_press.reset = 0;
++    cmd.squad_key = 1;
++    cmd.next_palette = 0;
++    cmd.erase = 0;
++    cmd.submit = 0;
++    cmd.console_scroll = 0.0f;
++    
++    uint8_t buf[INPUT_CMD_BYTES];
++    input_cmd_serialize(&cmd, buf, sizeof buf);
++    
++    InputCommand decoded;
++    bool ok = input_cmd_deserialize(&decoded, buf, sizeof buf);
++    TEST_UNIT(ok);
++    TEST_UNIT(decoded.tick == cmd.tick);
++    TEST_UNIT(decoded.pan.X == cmd.pan.X && decoded.pan.Y == cmd.pan.Y);
++    TEST_UNIT(decoded.drag.X == cmd.drag.X && decoded.drag.Y == cmd.drag.Y);
++    TEST_UNIT(decoded.dt == cmd.dt);
++    TEST_UNIT(decoded.zoom == cmd.zoom);
++    TEST_UNIT(decoded.zoom_at.X == cmd.zoom_at.X && decoded.zoom_at.Y == cmd.zoom_at.Y);
++    TEST_UNIT(decoded.window.X == cmd.window.X && decoded.window.Y == cmd.window.Y);
++    TEST_UNIT(decoded.pointer.X == cmd.pointer.X && decoded.pointer.Y == cmd.pointer.Y);
++    TEST_UNIT(decoded.pointing == cmd.pointing);
++    TEST_UNIT(decoded.select == cmd.select);
++    TEST_UNIT(decoded.move == cmd.move);
++    TEST_UNIT(decoded.hold == cmd.hold);
++    TEST_UNIT(decoded.toggle_console == cmd.toggle_console);
++    TEST_UNIT(decoded.toggle_combat == cmd.toggle_combat);
++    TEST_UNIT(decoded.console_press.kind == cmd.console_press.kind);
++    TEST_UNIT(decoded.console_press.index == cmd.console_press.index);
++    TEST_UNIT(decoded.squad_key == cmd.squad_key);
++    TEST_UNIT(decoded.next_palette == cmd.next_palette);
++    TEST_UNIT(decoded.erase == cmd.erase);
++    TEST_UNIT(decoded.submit == cmd.submit);
++    TEST_UNIT(decoded.console_scroll == cmd.console_scroll);
++}
++
++static void input_cmd_test_unit_deserialize_fail(void) {
++    uint8_t buf[INPUT_CMD_BYTES];
++    buf[0] = 0xFF;
++    InputCommand decoded;
++    bool ok = input_cmd_deserialize(&decoded, buf, INPUT_CMD_BYTES - 1);
++    TEST_UNIT(!ok);
++}
++
++static void input_cmd_test_unit_world_command(void) {
++    World world;
++    world_init(&world, test_unit_two_squads, 2);
++    
++    InputCommand cmd1 = {0};
++    cmd1.tick = 10;
++    cmd1.pan = HMM_V2(1.0f, 0.0f);
++    cmd1.dt = (float)TICK_SECONDS;
++    
++    InputCommand cmd2 = {0};
++    cmd2.tick = 20;
++    cmd2.pan = HMM_V2(2.0f, 0.0f);
++    cmd2.dt = (float)TICK_SECONDS;
++    
++    world_add_command(&world, &cmd1);
++    world_add_command(&world, &cmd2);
++    
++    TEST_UNIT(world.cmd_count == 2);
++    TEST_UNIT(world_has_command(&world, 10));
++    TEST_UNIT(world_has_command(&world, 20));
++    TEST_UNIT(!world_has_command(&world, 30));
++    
++    InputCommand got1 = world_get_command(&world, 10);
++    TEST_UNIT(got1.tick == 10 && got1.pan.X == 1.0f);
++    
++    InputCommand got2 = world_get_command(&world, 20);
++    TEST_UNIT(got2.tick == 20 && got2.pan.X == 2.0f);
++}
++
++static void input_cmd_test_unit_lockstep(void) {
++    State state1, state2;
++    state_init(&state1);
++    state_init(&state2);
++    
++    test_unit_start_combat(&state1);
++    test_unit_start_combat(&state2);
++    
++    InputCommand cmds[600];
++    for (uint32_t i = 0; i < 600; i++) {
++        cmds[i] = (InputCommand){
++            .tick = i,
++            .pan = HMM_V2((float)(i % 10) * 0.1f, 0.0f),
++            .dt = (float)TICK_SECONDS,
++            .zoom = 0,
++            .window = HMM_V2(WINDOW_W, WINDOW_H),
++            .pointer = HMM_V2(640.0f, 360.0f),
++            .pointing = 0,
++            .select = 0,
++            .move = 0,
++            .hold = 0,
++            .toggle_console = 0,
++            .toggle_combat = 0,
++            .console_press = {CONSOLE_PRESS_NONE, 0, 0, 0, 0.0f, 0},
++            .squad_key = 0,
++            .next_palette = 0,
++            .erase = 0,
++            .submit = 0,
++            .console_scroll = 0.0f
++        };
++    }
++    
++    for (uint32_t tick = 0; tick < 600; tick++) {
++        InputCommand cmd = cmds[tick];
++        world_add_command(&state1.world, &cmd);
++        world_add_command(&state2.world, &cmd);
++    }
++    
++    for (uint32_t tick = 0; tick < 600; tick++) {
++        if (world_has_command(&state1.world, tick)) {
++            InputCommand cmd = world_get_command(&state1.world, tick);
++            state_apply_command(&state1, &cmd);
++        }
++        world_step(&state1.world, state1.phase == PHASE_COMBAT);
++        
++        if (world_has_command(&state2.world, tick)) {
++            InputCommand cmd = world_get_command(&state2.world, tick);
++            state_apply_command(&state2, &cmd);
++        }
++        world_step(&state2.world, state2.phase == PHASE_COMBAT);
++    }
++    
++    uint64_t hash1 = state_hash(&state1);
++    uint64_t hash2 = state_hash(&state2);
++    
++    TEST_UNIT(hash1 == hash2);
++    TEST_UNIT(state1.world.tick == 600);
++    TEST_UNIT(state2.world.tick == 600);
++}
++
++uint64_t input_cmd_test_unit_all(void) {
++    test_unit_rig();
++    input_cmd_test_unit_serialize();
++    input_cmd_test_unit_deserialize_fail();
++    input_cmd_test_unit_world_command();
++    input_cmd_test_unit_lockstep();
++    return test_unit_failures;
++}
+diff -ruN a/src/test_unit/main.c b/src/test_unit/main.c
+--- a/src/test_unit/main.c	2026-11-28 22:42:19
++++ b/src/test_unit/main.c	2026-12-01 15:22:23
+@@ -1,5 +1,6 @@
+ #include "test_unit.h"
+ #include "hash.h"
++#include "input_cmd.h"
+ 
+ int test_unit_failures;
+ 
+@@ -17,6 +18,7 @@
+     console_test_unit_all();
+     deployment_test_unit_all();
+     deployment_render_test_unit_all();
++    input_cmd_test_unit_all();
+     atmosphere_test_unit_all();
+     ground_test_unit_all();
+     audio_test_unit_all();
+diff -ruN a/src/test_unit/test_unit.h b/src/test_unit/test_unit.h
+--- a/src/test_unit/test_unit.h	2026-11-28 22:42:19
++++ b/src/test_unit/test_unit.h	2026-12-01 15:21:50
+@@ -42,6 +42,7 @@
+ void mounted_test_unit_all(void);
+ void input_test_unit_all(void);
+ void console_test_unit_all(void);
++uint64_t input_cmd_test_unit_all(void);
+ void deployment_test_unit_all(void);
+ void deployment_render_test_unit_all(void);
+ uint64_t frame_test_unit_all(void);

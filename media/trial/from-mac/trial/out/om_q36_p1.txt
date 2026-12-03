@@ -1,0 +1,5 @@
+implement audio system with procedural sound mixing
+
+- add audio.c/h for sound emission and cue generation
+- add mixer.c/h for real-time DSP and audio device output
+- integrate audio into main loop and test infrastructure

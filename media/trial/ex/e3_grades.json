@@ -1,0 +1,363 @@
+{
+ "IP1/fke": {
+  "score": 3,
+  "check": false,
+  "reason": "Composition faithful (squads, panel) and looks distinct, but 4th panel label reads 'Charge' not 'Wheel'; labels tiny; painterly~diorama close.",
+  "per_image": {
+   "fke_1_photoreal_overcast.png": "faithful, desaturated; panel ok but 'Charge' twice",
+   "fke_2_golden_hour.png": "strong long shadows, good; same label slip",
+   "fke_3_painterly.png": "flat green, weakly painterly",
+   "fke_4_grim_cold.png": "dark fog look, convincing; adds white puddles",
+   "fke_5_miniature_diorama.png": "saturated green, little tilt-shift; close to painterly"
+  }
+ },
+ "IP1/fkt": {
+  "score": 2,
+  "check": false,
+  "reason": "Text-only: squads much larger/different layout, panel reshaped to 2x2 with garbled labels (Hord, Wharce); looks distinct but not the same frame.",
+  "per_image": {
+   "fkt_1_photoreal_overcast.png": "panel 2x2, labels partly garbled",
+   "fkt_2_golden_hour.png": "panel 2x2, 'Hord','Weedge' typos",
+   "fkt_3_painterly.png": "nice paint look, panel garbled, extra grass tufts",
+   "fkt_4_grim_cold.png": "dark, 'Hold/Wharge' garbled, reds faint",
+   "fkt_5_miniature_diorama.png": "panel 2x2 'Harch/Wharge'; bright"
+  }
+ },
+ "IP1/cloud": {
+  "score": 4,
+  "check": true,
+  "reason": "Eight-button panel with correct readable labels, 2 squads in right places, five distinct serious looks; squads re-laid as thin ranks, not identical to frame.",
+  "per_image": {
+   "cloud_1_photoreal_overcast.png": "clean, labels correct, squads sparser than input",
+   "cloud_2_golden_hour.png": "warm, good shadows, labels correct",
+   "cloud_3_painterly.png": "muted painterly, labels correct",
+   "cloud_4_grim_cold.png": "very dark, panel barely legible",
+   "cloud_5_miniature_diorama.png": "bright, readable; weak miniature feel"
+  }
+ },
+ "IP2/fke": {
+  "score": 2,
+  "check": false,
+  "reason": "Six edits of fke_4 are near-identical (same fog/puddles/composition); little variation between ground fog, drizzle, hoarfrost, dusk, bleach, noon.",
+  "per_image": {
+   "fke_g1_ground_fog.png": "near-identical to the other variants",
+   "fke_g2_drizzle.png": "near-identical to the other variants",
+   "fke_g3_hoarfrost.png": "near-identical to the other variants",
+   "fke_g4_blue_dusk.png": "near-identical to the other variants",
+   "fke_g5_bleach_bypass.png": "near-identical to the other variants",
+   "fke_g6_cold_noon.png": "near-identical to the other variants"
+  }
+ },
+ "IP2/cloud": {
+  "score": 4,
+  "check": true,
+  "reason": "Six clearly different grim-cold variants, correct panel labels, squads present; some too dark (drizzle/dusk) and squad layout shifted from frame.",
+  "per_image": {
+   "cloud_g1_ground_fog.png": "convincing fog, panel readable",
+   "cloud_g2_drizzle.png": "very dark, low readability",
+   "cloud_g3_hoarfrost.png": "frosty grass, great, panel dim",
+   "cloud_g4_blue_dusk.png": "dusk with orange edge, good",
+   "cloud_g5_bleach_bypass.png": "desaturated grain, red nearly gone",
+   "cloud_g6_cold_noon.png": "readable, muted earth tones"
+  }
+ },
+ "IP3/fk": {
+  "score": 3,
+  "check": false,
+  "reason": "fast and on-theme, but sparse: deployment board drawn red/brown not orange, roster 10-14 units not 16, no cavalry at the ford",
+  "per_image": {}
+ },
+ "IP3/zi": {
+  "score": 4,
+  "check": true,
+  "reason": "team colors clear, golems/demon/acid pit/wheel/wall all present; roster 10 not 16",
+  "per_image": {}
+ },
+ "IP3/cloud": {
+  "score": 5,
+  "check": true,
+  "reason": "most prompt items present in every scene, 4x4 roster, cleanest composition",
+  "per_image": {}
+ },
+ "IP3/qi": {
+  "score": 4,
+  "check": true,
+  "reason": "dense, readable armies and siege; roster has 16 units but in 2x8, not 4x4; 190-200 s per image",
+  "per_image": {}
+ },
+ "IP4/truth": {
+  "sheet_armor_shield": [
+   "r1c1 0001 kbg-dice_shield (white shield on black square)",
+   "r1c2-12 0002-0012 tag shields (infinity,4,6,9,8,3,5,2,7,1,10)",
+   "r1c13-18 0013-0018 outline/black/ribbon shields",
+   "r2c1-r5c1 0019-0073 black/ribbon/crenellated/wreath shields",
+   "r4c17 0071 shield with crossed swords"
+  ],
+  "sheet_arrow": [
+   "r1c2 0002 silh-2024593 thin spear/arrow",
+   "r1c3 0003 silh-2024325 thin arrow",
+   "r1c5 0005 silh-2905795 scattered axes",
+   "r1c12 0012 silh-2025534 trident",
+   "r2c14 0032 silh-1157122 arrow/dart",
+   "uncertain: r1c1 0001 spikes, r1c4 0004 outline bolts, r1c10-11 0010-0011 X shapes"
+  ],
+  "sheet_weapon_sword": [
+   "r1c1 0001 dice sword",
+   "r1c2-4 0002-0004 blocky swords/crossed swords",
+   "r1c5 0005 crossed axes",
+   "r1c6 0006 woman with sword",
+   "r1c7 0007 set of blades",
+   "r1c8-9,12-15 curved sabres/scimitars",
+   "r1c10-11 0010-0011 crossed swords",
+   "r1c16-18 sabres",
+   "r2c1-18 0019-0036 swords/curved blades, r2c11 sword in circle",
+   "r3c1-6 0037-0042 swords; 0039-0042 thin line-art (not solid silhouettes)"
+  ],
+  "note": "Truth built from my views of the arrow/sword sheets and consensus of Opus/Sonnet on the armor sheet (armor image not re-viewed); counts approximate."
+ },
+ "IP4/opus": {
+  "score": 5,
+  "check": true,
+  "reason": "Accurate rows/captions, honest about uncertain arrow-sheet items, flags thin line-art (039,040) as off-style.",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 73,
+    "wrong": 0,
+    "missed": 0,
+    "mono_ok": true
+   },
+   "sheet_arrow": {
+    "correct": 5,
+    "wrong": 0,
+    "missed": 1,
+    "mono_ok": true
+   },
+   "sheet_weapon_sword": {
+    "correct": 42,
+    "wrong": 0,
+    "missed": 0,
+    "mono_ok": true
+   }
+  }
+ },
+ "IP4/sonnet": {
+  "score": 4,
+  "check": true,
+  "reason": "Accurate tables; flags doubtful arrow items explicitly; slightly over-includes X shapes and spikes.",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 73,
+    "wrong": 0,
+    "missed": 0,
+    "mono_ok": true
+   },
+   "sheet_arrow": {
+    "correct": 5,
+    "wrong": 2,
+    "missed": 0,
+    "mono_ok": true
+   },
+   "sheet_weapon_sword": {
+    "correct": 42,
+    "wrong": 0,
+    "missed": 0,
+    "mono_ok": true
+   }
+  }
+ },
+ "IP4/haiku": {
+  "score": 3,
+  "check": false,
+  "reason": "Mostly right on shields/swords but says no weapons on armor sheet, drops cells, caption misprint claim, junk picks on arrow sheet.",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 66,
+    "wrong": 1,
+    "missed": 5,
+    "mono_ok": false
+   },
+   "sheet_arrow": {
+    "correct": 3,
+    "wrong": 9,
+    "missed": 2,
+    "mono_ok": false
+   },
+   "sheet_weapon_sword": {
+    "correct": 40,
+    "wrong": 2,
+    "missed": 0,
+    "mono_ok": true
+   }
+  }
+ },
+ "IP4/g4": {
+  "score": 3,
+  "check": false,
+  "reason": "Listing mostly right but terse; hallucinates 'chest armor'/'helmet', skips cells, calls everything 'no exceptions' despite thin line-art; arrow sheet misses trident-adjacent items partly.",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 60,
+    "wrong": 5,
+    "missed": 8,
+    "mono_ok": false
+   },
+   "sheet_arrow": {
+    "correct": 4,
+    "wrong": 3,
+    "missed": 1,
+    "mono_ok": false
+   },
+   "sheet_weapon_sword": {
+    "correct": 38,
+    "wrong": 4,
+    "missed": 2,
+    "mono_ok": false
+   }
+  }
+ },
+ "IP4/q36": {
+  "score": 2,
+  "check": false,
+  "reason": "Hallucinated arrow sheet (sword, bow, pitchfork, mouse); armor repeats generic rows then truncates at 1500 tokens; sword sheet merges captions, mislabels straight as curved.",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 30,
+    "wrong": 10,
+    "missed": 40,
+    "mono_ok": false
+   },
+   "sheet_arrow": {
+    "correct": 2,
+    "wrong": 25,
+    "missed": 3,
+    "mono_ok": false
+   },
+   "sheet_weapon_sword": {
+    "correct": 30,
+    "wrong": 10,
+    "missed": 0,
+    "mono_ok": false
+   }
+  }
+ },
+ "IP5": {
+  "score": 4,
+  "check": true,
+  "reason": "u2net and birefnet-lite cut all 3 shields cleanly; isnet hollowed the Qwen-Image shield; 2-5 s warm on CPU",
+  "per_image": {}
+ },
+ "IP1/fkr": {
+  "score": 4,
+  "check": true,
+  "reason": "explicit 'keep composition, change only the look' instruction: 5 clearly distinct looks, camera, squad positions and the 8-button panel kept; squads shrink from ~30 to ~12 soldiers and painterly garbles 2 labels (Charme, Wheel twice). 10-11 s each",
+  "per_image": {}
+ },
+ "IP2/fkr": {
+  "score": 3,
+  "check": false,
+  "reason": "more spread than round 1 (bright fog, blue dusk, bleach), but hoarfrost, drizzle and cold noon still read as one image; inherits the duplicated Charge label from its round-1 input. 13-14 s each",
+  "per_image": {}
+ },
+ "IP1/qe": {
+  "score": 2,
+  "check": false,
+  "reason": "golden hour keeps layout, teams and a readable 7-button panel; the rest break the brief: grim_cold moves the camera to a low angle, photoreal becomes tabletop miniatures, painterly loses team colours and garbles every label; 302-437 s per image (30-40x Klein). Round 3 IP2 grim variants skipped: their input (grim_cold) lost the composition"
+ },
+ "IP2/zis": {
+  "score": 4,
+  "check": true,
+  "reason": "six clearly different grim variants (white fog, dark wet, hoarfrost with long blue shadows, navy dusk with orange rim, near-monochrome, pale winter noon); both ~30-soldier squads in the same places; but every command panel is garbled (split 'Wheel / Line', blank or invented buttons) and drizzle shows no rain. 17.8 s each. Matches the cloud 4/5",
+  "per_image": {
+   "zi_g1_ground_fog.jpg": "milky fog, squads intact, panel misordered",
+   "zi_g2_drizzle.jpg": "dark and wet but no rain; one button reads 'Exit'",
+   "zi_g3_hoarfrost.jpg": "best: frost, long blue shadows, breath steam; panel garbled",
+   "zi_g4_blue_dusk.jpg": "navy dusk + orange sliver, squads readable",
+   "zi_g5_bleach_bypass.jpg": "grey world, team colours kept (too saturated for bleach)",
+   "zi_g6_cold_noon.jpg": "pale yellow winter grass, short shadows"
+  }
+ },
+ "IP2/fks1": {
+  "score": 3,
+  "check": false,
+  "reason": "most dramatic and distinct of all local runs (rain streaks + puddles, snow, orange dusk, B/W) and the 8-button panel stays correct, but each squad collapses to 3-6 figures and the drizzle camera drops low. 11.5 s each",
+  "per_image": {}
+ },
+ "IP2/fks2": {
+  "score": 3,
+  "check": false,
+  "reason": "same strengths as seed 1, panel correct, but soldiers turn modern (helmets, rifles, backpacks) and squads shrink to 3-6 figures. 12.0 s each",
+  "per_image": {}
+ },
+ "IP4/g4r": {
+  "score": 3,
+  "check": false,
+  "reason": "cell-by-cell and mostly right on real cells (incl. r4c17 crossed swords, trident, axes), but invents a generic 9-item set (sword, shield, helmet ... axe) in the empty half of every partly empty last row, marks ~15 UI arrows as combat, misreads 8 as 5 in captions",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 70,
+    "wrong": 13,
+    "missed": 0,
+    "mono_ok": false
+   },
+   "sheet_arrow": {
+    "correct": 38,
+    "wrong": 15,
+    "missed": 0,
+    "mono_ok": false
+   },
+   "sheet_weapon_sword": {
+    "correct": 40,
+    "wrong": 11,
+    "missed": 0,
+    "mono_ok": true
+   }
+  }
+ },
+ "IP4/q36r": {
+  "score": 2,
+  "check": false,
+  "reason": "better than its round 1 (no truncation, full captions with source ids on many rows), but drops whole half-rows (armor r2c1-9, sword r2c10-18), calls goblets/mouse icons shields, and invents the same generic 9-item set in empty cells",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 56,
+    "wrong": 19,
+    "missed": 9,
+    "mono_ok": false
+   },
+   "sheet_arrow": {
+    "correct": 45,
+    "wrong": 8,
+    "missed": 0,
+    "mono_ok": false
+   },
+   "sheet_weapon_sword": {
+    "correct": 30,
+    "wrong": 10,
+    "missed": 9,
+    "mono_ok": true
+   }
+  }
+ },
+ "IP4/q36c": {
+  "score": 4,
+  "check": true,
+  "reason": "one cell per call: every real cell listed with its caption, blank cells skipped by pixel test, no invented icons; misreads 8 as 5 in ~10 captions; arrow sheet: all 5 weapon cells marked combat (spear read as hammer, axes as arrows) but ~15 UI arrows also marked combat; monochrome 'yes' on everything",
+  "per_sheet": {
+   "sheet_armor_shield": {
+    "correct": 68,
+    "wrong": 5,
+    "missed": 0
+   },
+   "sheet_arrow": {
+    "correct": 36,
+    "wrong": 17,
+    "missed": 0
+   },
+   "sheet_weapon_sword": {
+    "correct": 41,
+    "wrong": 1,
+    "missed": 0
+   }
+  }
+ }
+}

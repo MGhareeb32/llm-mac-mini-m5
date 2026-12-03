@@ -1,0 +1,10 @@
+Add positional audio with SDL mixer, cue binning, and reverb
+
+- Add audio module that turns world events into binned, capped, spatialized
+  cues with crowd layers, distance filtering, travel delay, and loop beds
+- Add device mixer that loads wav variants, mixes voices through
+  a diffuser/FDN reverb and limiter, and streams via SDL audio or records to wav
+- Enable SDL audio (ALSA/Pulse, CoreAudio) in a separate SDL build dir and
+  key the sysroot cache on the package list
+- Track hot UI element for hover sounds, show a HEARD log in the console,
+  and add unit and screen tests for determinism and caps

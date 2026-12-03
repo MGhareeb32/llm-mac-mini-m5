@@ -1,0 +1,32 @@
+{
+ "task": "L1",
+ "approach": "Gemma 4 31B with MTP drafter",
+ "model": "gem",
+ "model_id": "gemma-4-31b-it-4bit",
+ "rounds_used": 0,
+ "wall_s": 451.8,
+ "tool_calls": 7,
+ "tool_errors": 2,
+ "input_tokens": 56285,
+ "output_tokens": 1452,
+ "files_touched": [
+  "src/rendering/hud.c",
+  "src/state/state.h",
+  "src/state/world.c",
+  "src/test/test.c"
+ ],
+ "diff_added": 11,
+ "diff_removed": 11,
+ "guards": "ok",
+ "build_test_unit": "ok",
+ "test_unit": "ok",
+ "hash_same": "yes",
+ "mac_compiles": "ok",
+ "patch_applies": "ok",
+ "native_sha": "fb989c69f86b1ed0",
+ "leftovers_skid_speed": 3,
+ "has_reel_speed": true,
+ "green": false,
+ "rating": 3,
+ "one_line_reason": "not green (native_sha=fb989c69f86b1ed0, hash_same=yes); leftovers 3; rounds 0; "
+}

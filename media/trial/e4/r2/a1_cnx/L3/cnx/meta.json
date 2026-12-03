@@ -1,0 +1,42 @@
+{
+ "task": "L3",
+ "approach": "Qwen3-Coder-Next as task worker",
+ "model": "cnx",
+ "model_id": "Qwen3-Coder-Next-4bit",
+ "rounds_used": 0,
+ "wall_s": 508.3,
+ "tool_calls": 54,
+ "tool_errors": 5,
+ "input_tokens": 1515243,
+ "output_tokens": 9874,
+ "files_touched": [
+  "src/utils/common.h",
+  "src/utils/quat.c",
+  "src/utils/quat.h"
+ ],
+ "diff_added": 118,
+ "diff_removed": 0,
+ "guards": "FAIL",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "new_functions": [
+  "soldier_is_alive",
+  "soldier_is_valid_target",
+  "vec3_away",
+  "vec3_cap_compass",
+  "vec3_centroid_add",
+  "vec3_centroid_final",
+  "vec3_centroid_init",
+  "vec3_dist_xy",
+  "vec3_left",
+  "vec3_nearest_filtered",
+  "vec3_sqr_dist_xy"
+ ],
+ "green": false,
+ "rating": 1,
+ "one_line_reason": "not green (guards=FAIL, test_unit_build=FAIL, mac=FAIL); new fns: soldier_is_alive,soldier_is_valid_target,vec3_away,vec3_cap_compass,vec3_centroid_add,vec3_centroid_final,vec3_centroid_init,vec3_dist_xy,vec3_left,vec3_nearest_filtered,vec3_sqr_dist_xy; rounds 0; "
+}

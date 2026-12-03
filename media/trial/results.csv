@@ -1,0 +1,145 @@
+test_id,model,kind,prompt_tokens,prompt_tok_s,gen_tok_s,peak_gb,wall_s,pass,notes
+Q36-P1a,Qwen3.6-35B-A3B-4bit,commit_msg_contaminated,~18000,,,,23.2,invalid,diff included commit message; copied it
+Q36-P1,Qwen3.6-35B-A3B-4bit,commit_msg,24705,2112.8,83.8,22.91,15.1,pass,accurate bullets; subject lacks repo Area: style
+Q36-P2,Qwen3.6-35B-A3B-4bit,long_ctx_commit_list,159895,907.9,41.2,26.42,198.3,fail,800-tok budget spent listing PNGs of 1 commit; 1/8; TTFT ~176s
+Q36-P2b,Qwen3.6-35B-A3B-4bit,long_ctx_commit_list_4k,159895,905.8,41.2,26.36,,fail,3/8 commits (audio only); 0 invented hashes
+Q36-P3,Qwen3.6-35B-A3B-4bit,c99_ringbuffer,109,249.5,100.1,20.69,8.9,pass,cc -Werror ok; asserts pass; cloud Haiku 4.7s/Sonnet 12.4s/Opus 12.5s all pass
+Q38-P3,Qwen3.8-27B-4bit,c99_ringbuffer,109,207.7,18.1,16.58,29.1,fail,compiles; own assert wrong after 300 push/pop (expects 256 at head)
+G4-P3,gemma-4-31b-it-4bit,c99_ringbuffer,110,229.9,14.9,19.30,43.6,pass,cc -Werror ok; asserts pass
+INK-P3a,Inkling-2-Mini-oQ4e-mtp,c99_ringbuffer,,,,,0.7,blocked,Blaizzy mlx-vlm main cannot load (vision_tower weight mismatch); retry with Neywa fork
+Q36-P7,Qwen3.6-35B-A3B-4bit,repo_c_color,1270,1692.7,97.7,21.76,16.2,pass,harness ALL PASS; cloud Haiku 9.7s/Sonnet 14.9s/Opus 13.1s all pass
+Q38-P7,Qwen3.8-27B-4bit,repo_c_color,1270,374.9,17.7,18.33,72.2,pass,harness ALL PASS
+G4-P7,gemma-4-31b-it-4bit,repo_c_color,1389,316.2,13.8,20.37,93.8,pass,harness ALL PASS
+Q36-P4-ui,Qwen3.6-35B-A3B-4bit,screenshot_review,164,63.1,100.4,20.76,7.9,fail,1 real (dropdown overlap) + 1 partial; 3 invented
+Q36-P4-gore,Qwen3.6-35B-A3B-4bit,screenshot_review,314,708.0,193.3,21.28,2.7,fail,"answered NONE (misses tiny card text, faint outlines)"
+Q36-P4-dep,Qwen3.6-35B-A3B-4bit,screenshot_review,314,1000.3,196.6,21.28,2.6,fail,answered NONE (misses cards covering selected squad)
+Q38-P4-ui,Qwen3.8-27B-4bit,screenshot_review,164,283.3,18.0,16.73,23.0,fail,1 partial (dropdown overlap framed as icon overlap); 4 invented
+Q38-P4-gore,Qwen3.8-27B-4bit,screenshot_review,314,351.6,18.0,17.02,25.0,partial,"3 real (tiny card text, faint outlines, hit blob); 2 weak"
+Q38-P4-dep,Qwen3.8-27B-4bit,screenshot_review,314,341.4,18.0,17.02,25.9,partial,"3 real (card text, faint outline, edge clip); 1 invented; misses cards over squad"
+G4-P4-ui,gemma-4-31b-it-4bit,screenshot_review,356,115.8,14.9,19.39,17.3,fail,1 real (dropdown overlaps Pos/Rot); 4 invented
+G4-P4-gore,gemma-4-31b-it-4bit,screenshot_review,360,235.7,14.9,19.40,15.7,partial,2 real (tiny card text/icons); 2 invented (misaligned Reset)
+G4-P4-dep,gemma-4-31b-it-4bit,screenshot_review,360,228.6,14.9,19.40,14.5,partial,1-2 real (card text); 2 invented
+Q36-P5,Qwen3.6-35B-A3B-4bit,barks,55,252.7,102.0,20.60,3.2,fail,0 over 8 words; 'steel' repeated + anachronism (cloud: Haiku fail; Sonnet/Opus pass)
+Q38-P5,Qwen3.8-27B-4bit,barks,55,182.8,18.2,16.48,7.5,fail,0 over; 'the' repeated; 'steel' anachronism
+G4-P5,gemma-4-31b-it-4bit,barks,56,166.3,15.3,18.73,7.2,fail,0 over; 3 repeats (the/line/back); 'King' ok
+Q38-P3t,Qwen3.8-27B-4bit,c99_ringbuffer_thinking,149,208.2,17.7,16.89,456.1,fail,thinking never closed within 8000 tokens; no final code (thinking-mode cost: 7.6 min)
+IMG-FK-I1,FLUX.2-Klein-4B-4bit (mflux),icon_1024_4seeds,,,,,39,pass,4 steps 1.84 s/it = 7.4 s/image warm; batch of 4 incl load 39 s; single warm run 10 s; same flat style + outline all seeds; readable at 64 px; icon scale varies (2 of 4 smaller); copper-brown rather than bronze
+IMG-FK-I2,FLUX.2-Klein-4B-4bit edit (mflux),icon_edit_1024,,,,,19,pass,4 steps 4.01 s/it = 16 s; same shield shape/emblem/palette/outline; cracks + arrow added; readable at 64 px
+INK-P3a2,Inkling-2-Mini-oQ4e-mtp (oMLX),c99_ringbuffer,109,,47.8,16.78,42.6,invalid,default thinking effort 0.9 used all 1500 tokens; rerun with reasoning_effort
+INK-P3,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),c99_ringbuffer_effort_none,109,,63.6,16.78,23.4,pass,-Werror ok; 21 asserts incl 300-cycle wrap pass; still thinks ~2.5K chars at effort none; cloud Haiku 4.7s/Sonnet 12.4s/Opus 12.5s
+INK-P3l,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),c99_ringbuffer_effort_low,111,,65.6,16.78,20.2,pass,-Werror ok; 17 asserts pass
+INK-P7n,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),crepo_oklch_effort_none,1302,,58.2,16.78,69.7,fail,4000 tokens all thinking; no code
+INK-P7l,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),crepo_oklch_effort_low,1304,,60.6,16.78,73.7,pass,ALL PASS repo check (compile -Werror + roundtrip + mix tests); cloud Haiku 9.7s/Sonnet 14.9s/Opus 13.1s all pass
+INK-P4,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),screenshot_review_x3,158-248,,53,16.78,14-20,partial,ui_dropdown: misses the open Weapon dropdown covering Pos/Rot; calls collapsed Display/Text headers clipped and misreads '24 men' as '24 mo'; gore/deployment: real tiny card text + Fighting panel overlap; generic 'clipped edges'. Between Haiku and Sonnet
+INK-P5a,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),barks,62,,54.1,16.78,11.6,invalid,600-token cap spent on word-counting thinking; rerun 3000
+INK-P1,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),commit_msg,28467,1312,43.4,16.78,29.9,pass,TTFT 21.7 s cold prefill; accurate 3 bullets (mixer + HEARD log + hover cue); subject lacks repo style; cloud first token Haiku 2.0/Sonnet 2.1/Opus 2.8 s (wall 3.3/4.5/5.3 s)
+INK-P6a,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),long_ctx_cache_miss,182964,866,21.4,16.78,229.9,invalid,cold prefill 183K tok: TTFT 211 s; 400-token cap spent on thinking (effort none still thinks) so no answer
+INK-P6b,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),long_ctx_cache_hit,182964,,24.1,16.78,18.9,pass-cache,oMLX paged SSD prefix cache: 182963/182964 cached; TTFT 2.36 s (90x faster than cold); cloud Haiku cache hit first token 4.9 s
+INK-P5,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),barks,62,,56.3,16.78,25.8,pass,9 lines; none over 8 words; 0 repeated words; no anachronism (first local pass; Haiku fails; Sonnet/Opus pass); 1441 tok mostly thinking
+INK-P6c,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),long_ctx_one_line,182964,,30.0,16.78,27.4,pass,cache hit TTFT 0.93 s; correct: no commit in window added sounds (same as Haiku/Sonnet/Opus); answer after 2.3K chars thinking; cloud Haiku 4.9 s
+INK-P2a,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),long_ctx_commit_list,183002,,38.2,16.78,68.2,invalid,cache hit TTFT 2.8 s; 2500-token cap spent on thinking (enumerating commits correctly with full hashes); rerun 8000
+IMG-ZI,Z-Image-Turbo-mflux-4bit (mflux),icon_1024_4seeds,,,,,115,pass,9 steps 2.78 s/it = 25 s/image; batch of 4 incl load 115 s (3.4x slower than Klein); same flat outlined style + sun emblem on all 4; color drifts (3 teal patina 1 tan bronze); readable at 64 px
+X-SFX,stable-audio-3-small-sfx (mlx-audio 0.4.3),sfx_44k_stereo_x4,,,,,0-3,pass,3-4 s clips in <=3 s each incl load; clash = single 0.1 s transient; volley rise+impact at 1.0-1.3 s then tail; war cry 3 s swell; 44.1 kHz stereo; quality only measured by envelope (listen in report)
+OM-P6a,Qwen3.6-35B-A3B-4bit (oMLX),long_ctx_cache_miss,159861,882,43.2,,182.1,fail,cold TTFT 181 s (882 tok/s prefill avg over 160K); answer wrong: names 9e81e3f (cloud + Inkling: none in window)
+OM-P6b,Qwen3.6-35B-A3B-4bit (oMLX),long_ctx_cache_hit,159861,,43.5,,2.1,pass-cache,same wrong answer; paged SSD prefix cache 159854/159861 hit: TTFT 1.3 s (139x faster); Haiku cache hit first token 4.9 s
+OM-P1,Qwen3.6-35B-A3B-4bit (oMLX warm server),commit_msg,24705,2204,91.4,,11.7,pass,warm server: no load; TTFT 11.2 s = prefill; cloud Haiku first token 2.0 s (wall 3.3 s)
+PAR-v1,Qwen3.6-35B-A3B-4bit (oMLX),par_1_2_4_8_ctx20k,6.6K/agent,,,,3.7-16.3,invalid,"answers only ~58 tok and run-to-run prefix reuse; redesigned as batch8 (decode n=1..15, unique 20K ctx, shared 60K prefix)"
+INK-P2c,Inkling-2-Mini-oQ4e-mtp (oMLX MTP),long_ctx_commit_list,183002,,34.6,16.78,233.1,fail,cache hit TTFT 1.9 s; 8000 tokens all thinking (23K chars) and no final answer; effort none does not stop thinking on this task
+PAR-dec,Qwen3.6-35B-A3B-4bit (oMLX),decode_512tok_n1_2_4_8_15,42/agent,,123.4,,4.3-26.8,pass,aggregate out tok/s n1 120 / n2 169 / n4 228 / n8 292 / n15 287; per-agent 123 / 87 / 60 / 38 / 37; TTFT med <1 s; saturates at ~8 agents
+PAR-uniq20k,Qwen3.6-35B-A3B-4bit (oMLX),unique_7K_tok_ctx_n1_4_8_15,7.6K/agent,,112.9,,5.2-60.4,pass,"prefill-bound: aggregate out tok/s 49 / 58 / 60 / 64; TTFT median 3 / 9.7 / 16.9 / 27.6 s (max 55 s at n15); ~1,800 prompt tok/s total throughput"
+PAR-shared60k,Qwen3.6-35B-A3B-4bit (oMLX),shared_21K_tok_prefix_n4_8_15,21.4K/agent,,36.9,,10.6-27.4,pass,prefix cache hit 99.9%: aggregate out tok/s 97 / 139 / 140; TTFT median 3.6 / 1.5 / 2.3 s; per-agent 37 / 20 / 19 tok/s
+ROLE-haiku,claude-haiku-5-5 (cloud omp smol),scout_backtick,~9.4K,,,,10.4,pass,3 tool calls; full chain devices.c:61 -> input.c:168 -> state.c:72; fields console.field/console.on; typing line off by one (61 vs 62)
+ROLE-q36,Qwen3.6-35B-A3B-4bit (oMLX via tunnel),scout_backtick,16.7K new + 164K cached,1813,,,37.3,partial,15 turns 19 tool calls (8 retries finding struct Console); misses devices.c; core toggle correct; wrong lines for typing (70 vs 62) and Console struct (97-111 vs 115-129); pads list with console_apply fields
+ROLE-ink,Inkling-2-Mini-oQ4e-mtp (oMLX via tunnel),scout_backtick,23.5K new + 153K cached,3157,,,106.1,pass,11 turns 13 tool calls; full chain with every line correct (devices.c:61 input.c:168 state.c:62/72-74 state.h:75/106); 10x Haiku wall time
+X-3D,Hunyuan3D-2.1 MLX shape (dgrauet port),figurine_and_shield_to_mesh,,,,,133-203,fail,DiT 50 steps runs (2.7 s/step f16 8.5 GB; 4.1 s/step f32 16.6 GB) but VAE SDF has no surface at r65 on all 3 inputs (f16+f32): empty mesh; needs torch-free __init__ stubs and a missing config.json
+G26-P4,gemma-4-26b-a4b-it-4bit (mlx-vlm),screenshot_review_x3,356-360,107-197,83.3,635,4.2-9.8,fail,~4-10 s per image at 83 tok/s; findings generic or invented (UI: invents hex label 439742E; misses open dropdown over Pos/Rot); battle shots: 0-1 real
+G26-P3,gemma-4-26b-a4b-it-4bit (mlx-vlm),ring_buffer_c99,110,1500,79.1,503,21.6,fail,compile error (invented syntax size_t_empty_check:)
+G26-P7,gemma-4-26b-a4b-it-4bit (mlx-vlm),color_c_repo_change,1389,3000,71.3,1439,45.4,fail,hit 3000-token cap; link fails (missing symbols)
+G26-P5,gemma-4-26b-a4b-it-4bit (mlx-vlm),barks,56,92,85.7,148,3.8,fail,Steel meets bone anachronism (bronze age); otherwise short and distinct
+G26-P1,gemma-4-26b-a4b-it-4bit (mlx-vlm),commit_msg,27107,65,38.9,1612,20.9,pass,accurate bullets; lowercase subject without Area: prefix like Qwen3.6
+LIM-THERM,Qwen3.6-35B-A3B-4bit (oMLX MTP),10-min sustained decode loop,109,71727,123.0->122.7,-,600,pass,123 requests back to back; GPU 80->88 C avg (max 92.7 C); fan 1030->2270 of 4900 rpm; GPU 18.5->19.3 W; chip+sys 46.5->47.7 W; GPU clock flat 1619 MHz; no throttling
+PAR-MIX,Qwen3.6 + Inkling + Gemma 31B (oMLX),3 models concurrently,-,-,Q36 67.8 / INK 51.2,-,31.2,partial,Qwen3.6 slowed 123->68 tok/s while Inkling decoded 51 tok/s; Gemma 31B refused (507: 55.1 GB projected > 52.1 GB ceiling) while both resident
+LIM-MEM,gemma-4-31b-it-4bit (oMLX),load with 2 models resident,360,176,14.8,-,20.9,pass,oMLX evicted Qwen3.6 (freed 19 GB) to fit Gemma 31B; swap stayed 35 MB; memory free 38%; TTFT 9.1 s incl. load
+OM-ctx,Qwen3.6-35B-A3B-4bit (mlx-vlm),max context (needle + repeat),263898,628,27.9,29.0,425.6,pass,"264K tokens (just over the 262K model limit) fits with 29.0 GB peak and 1.25 GB swap in use; prefill 856 tok/s at 90K falling to 362 tok/s at 262K (~420 s before the first token); all 3 answers right (needle, first hash, count 2)"
+Q38T-P4,Qwen3.8-27B-4bit thinking budget 2500 (mlx-vlm),screenshot_review,204-354,125-348,18.0,17.06,43-158,partial,"728-2772 tokens out; gore 3 real (tiny card text x2, clusters merge at squint) + 2 generic; deployment 3 real + 1 invented (panels cut off); ui still misses the open dropdown; same quality as no-thinking at 2-6x the wall time"
+G4T-P4,gemma-4-31b-it-4bit thinking budget 2500 (mlx-vlm),screenshot_review,359-363,255-259,14.0,19.66,77-243,partial,"ui: first local model to catch the open Weapon dropdown covering Pos/Rot (+ L/H tiny labels real; 2 weak), 77 s; gore: 2 findings (tiny card text real; blue outlines vs blue units half-real), 180 s; deployment: thinking looped ('Let's look at...') to the 3300-token cap, no answer, 243 s. --thinking-budget not enforced for Gemma's <|channel> thought tokens"
+G4TB-P4,"gemma-4-31b-it-4bit thinking budget 1500, tokens <|channel>/<channel|> (mlx-vlm)",screenshot_review,359-363,249-260,14.2,19.49,117-120,pass,"best local vision: ui catches the open Weapon dropdown covering Pos/Rot AND the color picker (as Opus), + H/L labels real; deployment 3 real (tiny stat text, tiny icons, cramped Fighting/Reset panel: all in Opus list); gore 3 of 4 real or half-real, 1 weak; nothing clearly invented. ~1,500 thinking + ~120 answer tokens, 2 min per image (Opus 8-11 s)"
+ROLE-task-sonnet,claude-sonnet-5-5 high (cloud omp task role),omp_task_edit_2_files,,,,,14.5,pass,"6 tool calls (read read grep grep grep edit), 0 errors; check.sh ALL PASS (default thinking: 9.1 s, 3 calls, pass)"
+ROLE-task-haiku,claude-haiku-5-5 low (cloud omp),omp_task_edit_2_files,,,,,17.0,pass,"9 tool calls, 0 errors; ALL PASS"
+ROLE-task-q36,Qwen3.6-35B-A3B-4bit (oMLX via tunnel),omp_task_edit_2_files,,,,,24.4,pass,"13 tool calls, 5 failed edits (wrong omp hashline edit syntax, recovered) + 1 report_issue; ALL PASS. 1.7x Sonnet wall"
+ROLE-task-ink,Inkling-2-Mini-oQ4e-mtp (oMLX via tunnel),omp_task_edit_2_files,,,,,141.0,pass,"14 tool calls, 8 greps, tried a 'shell' tool that was not offered (rejected by omp), 2 errors; ALL PASS. 10x Sonnet wall"
+Q36T-P4,Qwen3.6-35B-A3B-4bit thinking budget 1500 (mlx-vlm),screenshot_review,162-312,62-943,98.3,21.28,22-29,partial,"thinking fixes the NONE answers: battle shots get 2-3 real each (tiny card text, cramped Fighting panel, faint outline) plus duplicates/weak; ui_dropdown invents 5 'clipped text' items and misses the open dropdown. ~1,900 tokens at 98 tok/s, 22-29 s per image"
+PAR-MIX2,"Qwen3.6-35B-A3B + Gemma 4 31B (oMLX, together)",concurrency,109+360,-,42.2+12.7,~40 (36% free),15.0+12.4,pass,"both fit (memory free 36%, no swap); Qwen3.6 drops 124 -> 42 tok/s while dense Gemma 31B decodes (14.9 -> 12.7): the dense model eats the shared bandwidth; TTFT 0.15/0.31 s warm cached"
+G26T-P4,gemma-4-26b-a4b-it-4bit thinking budget 1500 (mlx-vlm),screenshot_review,359-363,622,77.0,16.2,25-30,partial,MoE vision with thinking: ui_dropdown hints the dropdown overlaps the color legend (half-catch) but adds 4 invented spacing items; battle shots 1 real each (tiny card text) + generic. Below Gemma 31B thinking.
+IMG-QI,Qwen-Image-2.1-mflux-q4 (mflux),image_gen,-,-,-,20.45,101+290,pass,"I1 x4 seeds 1024^2, 30 steps at 3.0 s/step = ~90 s/image (+11 s load); all 4 bronze round shields with sun motif, consistent palette, readable at 64 px; seeds 2/4 sun emblem drifts toward a petal/star shape. 12x slower than FLUX.2 Klein (7.4 s)"
+G26-P2,gemma-4-26b-a4b-it-4bit (mlx-vlm),long_ctx_commit_list,177975,800.8,-,-,631.6 (killed),fail,"prefill 3:42 at 801 tok/s; listed 9e81e3f (real hash, file list with duplicates and a typo path), then looped '_corner_corner...' until killed at 4000-token budget"
+Q38-P2,Qwen3.8-27B-4bit (mlx-vlm),long_ctx_commit_list,159895,245.7,10.2,31.61,1046.4,fail,"prefill 10.8 min; real full hashes, 4 of 8 right (9e81e3f 535e085 237da3d 5c0149c) + 1 wrong (6c71026 Progress frame); lists every changed file incl. PNGs/webp, so the 4000-token budget ran out after 5 commits"
+CNX-P3,Qwen3-Coder-Next-4bit (mlx-vlm),c99_ring_buffer,105,228.3,78.9,45.10,15.5,fail,"implementation correct; own main() test wrong (expects pop == i-256 after pushing 256+i), aborts like Qwen3.8-27B"
+CNX-P7,Qwen3-Coder-Next-4bit (mlx-vlm),repo_color_change,1207,1399.1,77.2,46.33,25.2,pass,ALL PASS on the Mac harness
+CNX-P5,Qwen3-Coder-Next-4bit (mlx-vlm),barks,51,250.4,79.6,45.02,11.9,fail,"'iron tips' (anachronism), 'no more' x3"
+CNX-P1,Qwen3-Coder-Next-4bit (mlx-vlm),commit_msg,23333,1371.7,72.1,47.58,27.5,fail,"subject only, no bullets (13 tokens); lowercase; accurate"
+ROLE-task-cnx,"Qwen3-Coder-Next-4bit (oMLX via tunnel, omp task role)",omp_task_edit_color,-,-,-,-,22.7,fail,"5 tool calls (3 read, 2 edit), 0 tool errors; edit replaced color_linear_to_srgb's body and declaration, returns uint8_t from srgb8_to_linear, hue via HMM_AngleDeg (radians); compile fail"
+SPD-base-P3,"Qwen3.6-35B-A3B-4bit (mlx-vlm, temp 0)",c99_ring_buffer,109,471.6,105.6,20.69,8.8,pass,baseline for DFlash
+SPD-base-P7,"Qwen3.6-35B-A3B-4bit (mlx-vlm, temp 0)",repo_color_change,1270,2330.2,103.6,21.76,13.8,pass,baseline for DFlash
+SPD-df1-P3,Qwen3.6-35B-A3B-4bit + z-lab DFlash drafter,c99_ring_buffer,109,516.5,68.6,23.23,11.0,fail,slower than base (68.6 vs 105.6 tok/s); output differs from base at temp 0 and its test aborts
+SPD-df1-P7,Qwen3.6-35B-A3B-4bit + z-lab DFlash drafter,repo_color_change,1270,2342.0,98.2,23.43,14.5,pass,"71.9% of drafts accepted, 8.8 tokens/round, still 5% slower than base"
+SPD-df2,Qwen3.6-35B-A3B-4bit + mlx-community DFlash2-4bit,-,-,-,-,-,1.9,blocked,drafter download incomplete (no safetensors); not retried since DFlash1 gave no gain
+SPD-pf4k-P1,Qwen3.6-35B-A3B-4bit --prefill-step-size 4096,commit_msg,24705,2260.6,83.4,24.07,13.5,pass,"+7% prefill vs default (2113), +1.2 GB peak (24.07 vs 22.91 GB)"
+SPD-pf512-P1,Qwen3.6-35B-A3B-4bit --prefill-step-size 512,commit_msg,24705,1730.9,90.3,21.74,16.5,pass,-18% prefill
+SPD-mlxlm-P1,Qwen3.6-35B-A3B-4bit (mlx_lm.generate),commit_msg,24705,2069.3,88.9,21.92,14.0,pass,same speed as mlx_vlm (2113 / 83.8)
+SPD-kv4-P2,Qwen3.6-35B-A3B-4bit --kv-bits 4,long_ctx_commit_list,159895,660.5,18.0,34.40,260.9,fail,"worse on every axis vs fp16 KV (906 / 41.2 tok/s, 26.4 GB)"
+SPD-kv8-P2,Qwen3.6-35B-A3B-4bit --kv-bits 8,long_ctx_commit_list,159895,641.5,16.8,35.30,269.5,fail,same: slower and more memory
+G4MTP-P4,"gemma-4-31b-it-4bit + gemma-4-31B-it-assistant-bf16 MTP drafter, thinking 1500 (mlx-vlm)",screenshot_review,359-363,255-270,28.0-29.2,21.78,52.8-61.1,pass,"same findings quality as G4TB-P4 (ui: dropdown covers Pos/Rot); 2.0x decode (14.2 -> 28-29 tok/s), 67-72% of drafts accepted, +2.3 GB"
+G4MTP-P3,"gemma-4-31b-it-4bit + gemma-4-31B-it-assistant-bf16 MTP drafter, temp 0",c99_ring_buffer,110,262.0,38.2,21.55,18.5,pass,"2.5x decode vs base 15.0 tok/s (43.2 s -> 18.5 s), 96% of drafts accepted"
+G4BASE-P3,"gemma-4-31b-it-4bit, temp 0",c99_ring_buffer,110,232.9,15.0,19.30,43.2,pass,baseline for MTP
+G4MTP-P2,gemma-4-31b-it-4bit + MTP assistant drafter (mlx-vlm),long_ctx_commit_list,177975,151.2,5.9,41.17,1568.6,fail,"5/8 commits (best local P2), no invented hashes (738ed85 full hash missing its last char), same wrong test scene for every commit; 19.6 min prefill, 95% drafts accepted"
+G4MTP-P7,gemma-4-31b-it-4bit + MTP assistant drafter (mlx-vlm),repo_c_color,1389,370.1,34.3,21.85,42.0,pass,harness ALL PASS; 96.8% drafts accepted; base 93.8 s / 13.8 tok/s -> 2.2x
+G4MTP-P1,gemma-4-31b-it-4bit + MTP assistant drafter (mlx-vlm),commit_msg,27107,273.2,12.1,25.69,106.6,pass,"correct format, accurate audio/mixer summary; 99 s of the 107 s is prefill, so MTP does not help (40.7% accepted)"
+VID-LTX,LTX 2.3 22B distilled q4 (ltx-2-mlx),video_v1_121f,,,,25.08,79.1,pass,"704x448 24 fps 121 frames (5.0 s) + audio; 8+3 distilled steps (3.1 s, 11.7 s/step), VAE decode 8.7 s at 28.1 GB Metal peak; on prompt, coherent, line advances; estimate 10-12 min"
+Q388-P4-ui,Qwen3.8-27B-8bit,screenshot_review,164,243.0,10.0,30.07,29.4,fail,misses the dropdown overlap; Levy clipping invented; same as 4-bit
+Q388-P4-gore,Qwen3.8-27B-8bit,screenshot_review,314,319.9,10.0,30.39,43.6,partial,"dense tiny card text, low contrast, red blood vs red team; generic like 4-bit"
+Q388-P4-dep,Qwen3.8-27B-8bit,screenshot_review,314,320.6,10.0,30.39,43.3,partial,"card text, thin selection outline; red-army overlap weak; like 4-bit"
+Q388-P3,Qwen3.8-27B-8bit,c99_ring_buffer,109,213.3,9.9,29.94,51.7,pass,compiles and own asserts pass (4-bit failed its own test)
+Q388-P7,Qwen3.8-27B-8bit,repo_c_color,1270,375.8,9.9,31.62,123.1,pass,harness ALL PASS
+Q388-P5,Qwen3.8-27B-8bit,barks,55,136.7,10.1,29.85,12.7,fail,"9 lines, <=8 words, no anachronism, but 'the' repeated across lines"
+Q388-P1,Qwen3.8-27B-8bit,commit_msg,24705,365.0,9.4,34.23,78.4,pass,accurate subject + 4 bullets
+VID-WAN,"Wan 2.2 TI2V 5B mixed q8/bf16 (mlx-gen 0.40.4, --low-ram)",video_v1_49f,,,,20.09,192.2,partial,"704x448 24 fps 49 frames (2.0 s), no audio, 20 steps; mist, shields and spears on prompt but soldiers malformed (shields without bodies); LTX is 2.4x faster for a 2.5x longer clip with audio"
+Q36-P2MR,Qwen3.6-35B-A3B-4bit,long_ctx_mapreduce_12calls,159895,,,,195.4,pass,"one call per commit (0.3K-85K tok each), temp 0, max 300 tok; 8/8 commits + 4/4 correct NO, 0 invented hashes; files 112/261 (300-token cap); first answer at 92 s"
+Q38-P3L,Qwen3.8-27B-4bit,c99_compile_loop,,,,,127.5,fail,"3 rounds, same wrong assert (v == 256.0f after wraparound) every round"
+G26-P3L,gemma-4-26b-a4b-it-4bit,c99_compile_loop,,,,,69.1,pass,"pop() asserts fail rounds 1-2, pass in round 3"
+X3D-R2,Hunyuan3D-2.1 MLX port,3d_retry,,,,16.64,143.9,fail,"latents healthy, VAE coarse logits constant -0.998: no surface; port bug, blocked"
+IP5,rembg (u2net/isnet/birefnet-lite) CPU,cutout,,,,,4.8,pass,"warm 2.2-4.8 s per 1024 px icon; u2net + birefnet-lite clean, isnet hollowed one"
+Q36-P4T,Qwen3.6-35B-A3B-4bit,screenshot_tiles_x4,,,,,~150,partial,"4 x 60% tiles 2x; gore_clash 4/5, deployment 3/5, ui_dropdown 2/5 (misses overlap); tile-edge false 'clipped' findings"
+G4-P4T,gemma-4-31b-it-4bit,screenshot_tiles_x4,,,,,653,fail,"ui_dropdown only: loses the overlap its whole-image run found; 153-180 s per tile with GPU shared"
+Q36-P5L,Qwen3.6-35B-A3B-4bit,barks_checker_loop,,,,,12.0,pass,"round 1 'steel', round 2 passes (9 lines, <=8 words, no repeats)"
+VID-WANI2V,Wan 2.2 TI2V 5B 8-bit,video_i2v_49f,,,,20.89,224,pass,"FLUX Klein first frame -> i2v; whole soldiers every frame, little camera motion, 2 s no audio"
+G4-P5L,gemma-4-31b-it-4bit,barks_checker_loop,,,,,18.9,pass,"round 2 valid by hand check; checker counted bare section headers as lines (harness bug) so rounds 2-4 auto-failed"
+IP1-R2,FLUX.2 Klein 4B q4 edit (explicit instruction),screenshot_rerender_x5,,,,3.86,10.5,pass,"5 distinct looks, composition + panel kept; squads thinner, painterly garbles 2 labels"
+IP2-R2,FLUX.2 Klein 4B q4 edit (explicit instruction),grim_variants_x6,,,,3.86,13.5,partial,"more spread than round 1; 3 of 6 still near-identical"
+E4-L1,Qwen3.6-35B-A3B-4bit,agent_repo_task,371446,,,,290.5,fail,"rating 2; missed the two SETTING_SKID_SPEED rows in world.c step/high tables so the build fails; also dropped hud.c indentation; answer claims all verified; 18 "
+E4-L2,Qwen3.6-35B-A3B-4bit,agent_repo_task,4805624,,,,1033.7,fail,"rating 2; ranks 1/4 real fixes, reasonable analysis, but the fix does not compile (undeclared World members) and ran out of time"
+E4-L3,Qwen3.6-35B-A3B-4bit,agent_repo_task,2315706,,,,900.1,fail,"rating 1; timed out at 900 s (attempt 1 aborted by oMLX memory guard); found only the left-vector helper, but also dropped a `* drain` factor in gore_render.c ("
+E4-L4,Qwen3.6-35B-A3B-4bit,agent_repo_task,4251445,,,,779.6,fail,"rating 1; edited build.sh and broke its syntax (dropped a `;;` in the case), so nothing builds on the Mac; no lockstep plan; test file breaks the *_test_unit.c "
+E4-L1,claude-sonnet-5-5,agent_repo_task,45747,,,,17.6,pass,"rating 5; exact rename in 4 files (15 lines), no leftovers, hash same, builds; 17.6 s"
+E4-L2,claude-sonnet-5-5,agent_repo_task,2517998,,,,267.4,pass,"rating 3; ranks 3/4 real fixes but top pick is build flags, not any of the 4 real fixes; build/hash fine"
+E4-L3,claude-sonnet-5-5,agent_repo_task,163701,,,,55.0,pass,"rating 4; 2/4 real helpers, 3 extra valid dedups (quat_flat replaces 3 copies), hash same, builds"
+E4-L4,claude-sonnet-5-5,agent_repo_task,439518,,,,144.1,pass,"rating 4; compiles, new lockstep test passes (only the 5 failures that already exist at HEAD remain), no heap; hash differs by design (State grew); also refacto"
+E4-L1,claude-opus-5-5,agent_repo_task,59605,,,,30.0,pass,"rating 5; exact rename in 4 files (15 lines), identical to Sonnet, no leftovers, hash same, builds; 30 s"
+E4-L2,claude-opus-5-5,agent_repo_task,4017109,,,,569.9,pass,"rating 3; ranks 3/4 real fixes (adds grid bucketing advice) but top pick is build flags; smaller, safer edit than Sonnet; build/hash fine"
+E4-L3,claude-opus-5-5,agent_repo_task,277533,,,,114.8,pass,"rating 4; 2/4 real helpers, 3 extra dedups, hash same, builds"
+E4-L4,claude-opus-5-5,agent_repo_task,966586,,,,404.9,pass,"rating 3; compiles, no heap, but its own divergence-sensitivity assertion (command_test_unit.c:61) fails on the Mac; the lockstep equality part passes; could no"
+IP1-R3,Qwen-Image-Edit-2511 q4,screenshot_rerender_x5,,,,,345,fail,"1/5 looks keeps composition; camera/scale/labels drift; 302-437 s per image; IP2-R3 skipped"
+IP2-R3,Z-Image Turbo q4 (t2i per-variant lighting),grim_variants_x6,,,,,17.8,pass,"6 distinct variants, squads intact; panels garbled; ties cloud 4/5"
+IP2-R3b,FLUX.2 Klein 4B q4 (edit raw frame, strong prompts, 2 seeds),grim_variants_x12,,,,,11.8,fail,"distinct + panel ok but squads shrink to 3-6 figures"
+E2-R3a,Gemma 4 31B + MTP (verify each finding TRUE/FALSE),screenshot_review_x3,,,,,287,fail,"verifier approved 12/12 incl. invented; no filtering"
+E2-R3b,Gemma 4 31B + MTP ('only if certain' + verify),screenshot_review_x3,,,,,47,fail,"0 invented but finds 2 of 22 real problems; NONE on 2 screens"
+X-3D-R3,Hunyuan3D-2mini PyTorch MPS f16,image_to_3d_x3,,,,5.1,52,pass,"figurine clean mesh 47 s; shield needs alpha, too thick"
+IP4-R3,Gemma 4 31B + MTP (half-row crops 2x),icon_curation_x3,,,,,97,fail,"3/5: accurate real cells, invents icons in empty cells"
+IP4-R3b,Qwen3.6-35B-A3B (half-row crops 2x),icon_curation_x3,,,,,104,fail,"2/5: drops half-rows, invents in empty cells"
+R4-IP4,Qwen3.6-35B-A3B-4bit,icon_curation_cell,,,,,94.9,pass,168 cells 0.5 s/cell + 8.3 s load; no invented icons; score 4
+R4-E2,gemma-4-31b-it-4bit (3-seed consensus),screenshot_review_x3,,,,,60-183 per seed,partial,"0 invented; UI 3 real, deploy 3 real, gore 0; 2 seeds OOM"
+R4-IP4s,Qwen3.6-35B-A3B-4bit,icon_curation_cell_solo,,,,,68.0,pass,solo timing rerun: 65.6 s + 2.4 s load for 168 cells
+E4-R2-L1,Qwen3-Coder-Next (omp replace + build feedback),agent_rename,,,,,197.0,pass,score 5 green build rounds 0
+E4-R2-L3,Qwen3-Coder-Next (omp replace + build feedback),agent_refactor,,,,,361.4,pass,score 3 green after 1 feedback round; 1 of 4 helpers
+E4-R2-L2,Qwen3-Coder-Next (omp replace + build feedback),agent_perf_hunt,,,,,1717.8,fail,score 2 type errors; Metal OOM / oMLX guard mid-run even solo
+E4-R2-L4,Qwen3-Coder-Next (omp replace + build feedback),agent_lockstep,,,,,909.1,fail,score 3 builds but own tick==600 asserts fail; Metal OOM

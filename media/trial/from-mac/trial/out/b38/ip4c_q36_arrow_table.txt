@@ -1,0 +1,53 @@
+r1c1 | 0001 silh-2094457 | three black cones | yes | yes
+r1c2 | 0002 silh-2024593 | hammer | yes | yes
+r1c3 | 0003 silh-2024325 | horizontal arrow pointing right | yes | yes
+r1c4 | 0004 silh-1773942 | four black arrows pointing right | yes | yes
+r1c5 | 0005 silh-2905795 | four directional arrows pointing outward | yes | yes
+r1c6 | 0006 silh-1767541 | umbrella silhouette | no | yes
+r1c7 | 0007 kgx-devicefit | curved arrow pointing left onto a rectangle | no | yes
+r1c8 | 0005 kgx-devicefit | device with curved arrow | yes | yes
+r1c9 | 0009 silh-159111 | five-pointed star silhouette | no | yes
+r1c10 | 0010 silh-0007 | black X mark | no | yes
+r1c11 | 0011 silh-0025 | large black X mark | yes | yes
+r1c12 | 0012 silh-2025534 | trident symbol | yes | yes
+r1c13 | 0013 silh-1417557 | upward-pointing arrow | no | yes
+r1c14 | 0014 kgi-arrowup | Upward-pointing arrow | yes | yes
+r1c15 | 0015 kgx-upload | upward arrow above a base | no | yes
+r1c16 | 0016 kgx-download | downward arrow pointing to a bar | no | yes
+r1c17 | 0017 kgi-arrowdown | downward pointing arrow | no | yes
+r1c18 | n 0015 silh-40505 | black diamond shape | no | yes
+r2c1 | 0019 silh-0051 | two stacked diamonds | no | yes
+r2c2 | 0020 silh-2525275 | diamond on stick | no | yes
+r2c3 | 0021 silh-504425 | left-pointing arrow sign | no | yes
+r2c4 | 0022 silh-230724 | directional signpost with two arrows | no | yes
+r2c5 | 0023 silh-2713355 | directional signpost with two arrows | no | yes
+r2c6 | 0024 silh-973993 | directional sign with arrows | no | yes
+r2c7 | 0025 kgi-extright | right-pointing arrow emerging from bracket | yes | yes
+r2c8 | 0026 kgi-exitleft | left-pointing arrow with bracket | no | yes
+r2c9 | 0027 kgi-fastforward | two right-pointing arrows | no | yes
+r2c10 | 0025 kgi-arrowright | right-pointing arrow | no | yes
+r2c11 | 0029 kgi-arrowleft | left-pointing arrow | no | yes
+r2c12 | 0030 kgi-forward | right-pointing triangle | yes | yes
+r2c13 | 0031 kg-backward | left-pointing arrow | no | yes
+r2c14 | 0032 silh-1157122 | black right-pointing arrow | yes | yes
+r2c15 | 0033 silh-1535555 | right-pointing arrow | yes | yes
+r2c16 | 0034 silh-1535095 | black arrow pointing left | yes | yes
+r2c17 | 0035 kgi-upleft | large black arrow pointing up-left | yes | yes
+r2c18 | 0036 siln-0055 | road merging right | yes | yes
+r3c1 | 0037 silh-6654 | curved arrow pointing right | yes | yes
+r3c2 | 0035 kgi-upright | bold black arrow pointing up-right | yes | yes
+r3c3 | 0039 kgi-downleft | diagonal arrow pointing down-left | yes | yes
+r3c4 | 0040 kgi-downright | bold black arrow pointing down-right | yes | yes
+r3c5 | 0041 kgi-return | curved arrow pointing left | combat-related: no | flat single-color clean silhouette: yes
+r3c6 | 0042 kgx-mouseleft | computer mouse cursor | no | yes
+r3c7 | 043 kgx-mouseright | shield with mouse cursor | no | yes
+r3c8 | t 0044 silh-37424 | stylized letter L shape | no | yes
+r3c9 | 0045 silh-6747 | tall black triangle | combat-related: no | flat single-color clean silhouette: yes
+r3c10 | 0046 silh-145597 | black triangle shape | no | yes
+r3c11 | 0047 silh-5602 | black triangle shape | combat-related: no | flat single-color clean silhouette: yes
+r3c12 | 0045 kg↑-up | upward-pointing triangle | no | yes
+r3c13 | 0049 silh-0525 | inverted triangle | combat-related: no | flat single-color clean silhouette: yes
+r3c14 | 0050 kgi-down | downward-pointing triangle | no | yes
+r3c15 | 0051 silh-24325010 | four upward arrows above a base | yes | yes
+r3c16 | 0052 kgx-cloudupload | cloud with upward arrow | no | yes
+r3c17 | D053 silh-1345555 | stylized 'YA' logo | no | yes

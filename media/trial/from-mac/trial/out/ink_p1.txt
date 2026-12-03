@@ -1,0 +1,4 @@
+Add spatial audio mixer and HEARD log
+- Enable SDL audio, load and mix per-cue sounds, and record test-screen WAV captures
+- Feed audio_hear into the main loop and render a HEARD log in the console HUD
+- Track UI hover hot-key and route it through audio_hear to drive hover and select cues

@@ -1,0 +1,783 @@
+{
+  "cutout_fk": {
+    "space": "briaai/BRIA-RMBG-2.0",
+    "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0",
+    "api": "/image",
+    "parameters": {
+      "image": "IMG-FK/fk_i1_1_seed_1.png"
+    },
+    "inputs": {
+      "IMG-FK/fk_i1_1_seed_1.png": "4800ad01db02e46733646f6de2a78bbd38953ccea9f0443caf8241601deed06c"
+    },
+    "started_at": "2026-12-02T03:17:55.543312+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "wall_s": 5.369,
+    "files": [
+      {
+        "path": "media/CLOUD/cutout_fk.png",
+        "sha256": "d551689a106f5c77408690d6384fd6b75aca93a2e6a44f8139aaadfc305f95ff"
+      },
+      {
+        "path": "media/CLOUD/cutout_fk_64.png",
+        "sha256": "2722b392ccedbcd9e73dbbb56c47f8fbb8af5151637428107595b7c77574e653"
+      }
+    ],
+    "status": "ok"
+  },
+  "cutout_zi": {
+    "space": "briaai/BRIA-RMBG-2.0",
+    "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0",
+    "api": "/image",
+    "parameters": {
+      "image": "IMG-ZI/zi_i1_seed_1.png"
+    },
+    "inputs": {
+      "IMG-ZI/zi_i1_seed_1.png": "e7b72b3a36382d5c9aae4333e861304d59e2489514fc3625b78d4634f9fc45d2"
+    },
+    "started_at": "2026-12-02T03:18:00.939543+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "wall_s": 9.529,
+    "files": [
+      {
+        "path": "media/CLOUD/cutout_zi.png",
+        "sha256": "f5c1feb43cff4308fb2f8469053093e9b3358d55be4402b371292a757db9fb8f"
+      },
+      {
+        "path": "media/CLOUD/cutout_zi_64.png",
+        "sha256": "b651b085bc37eff5c6d6f258cb964784b32a149d9a66774a36d379d03507966a"
+      }
+    ],
+    "status": "ok"
+  },
+  "cutout_qi": {
+    "space": "briaai/BRIA-RMBG-2.0",
+    "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0",
+    "api": "/image",
+    "parameters": {
+      "image": "IMG-QI/qi_i1.png"
+    },
+    "inputs": {
+      "IMG-QI/qi_i1.png": "f46371ecaec5786f1cd7e0b50bea5c73bd86b8edb0c4f3fd197098249d27888c"
+    },
+    "started_at": "2026-12-02T03:18:10.479114+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "wall_s": 5.654,
+    "files": [
+      {
+        "path": "media/CLOUD/cutout_qi.png",
+        "sha256": "926ea07362007fc60add3483c0bc3e92cbcc4ccab5e07adb05d4bcdf6fdc64cb"
+      },
+      {
+        "path": "media/CLOUD/cutout_qi_64.png",
+        "sha256": "ace217fb1b30b21d3698b1c728d92c36b6effaa3c3aaa962bd7cce072539fa54"
+      }
+    ],
+    "status": "ok"
+  },
+  "sfx_clash": {
+    "space": "stabilityai/stable-audio-3",
+    "url": "https://huggingface.co/spaces/stabilityai/stable-audio-3",
+    "api": "/infer",
+    "parameters": {
+      "variant": "small-sfx",
+      "prompt": "bronze sword striking a wooden shield, close, dry, single hit",
+      "duration": 3,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "pingpong",
+      "seed": 1
+    },
+    "inputs": {},
+    "started_at": "2026-12-02T03:18:19.425489+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "wall_s": 5.272,
+    "files": [
+      {
+        "path": "media/CLOUD/sfx_clash.wav",
+        "sha256": "7f1edf71e4a8a3c24eb5766926649a6c68d82d224aac8fca5bc0849bb0d1a7bf"
+      }
+    ],
+    "status": "ok"
+  },
+  "sfx_clash_2": {
+    "space": "stabilityai/stable-audio-3",
+    "url": "https://huggingface.co/spaces/stabilityai/stable-audio-3",
+    "api": "/infer",
+    "parameters": {
+      "variant": "small-sfx",
+      "prompt": "bronze sword striking a wooden shield, close, dry, single hit",
+      "duration": 3,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "pingpong",
+      "seed": 2
+    },
+    "inputs": {},
+    "started_at": "2026-12-02T03:18:24.699618+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "status": "error",
+    "wall_s": 1.982,
+    "error": "You have exceeded your free ZeroGPU quota (90s requested vs. 0s left). Try again in 0:00:00. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU"
+  },
+  "sfx_volley": {
+    "space": "stabilityai/stable-audio-3",
+    "url": "https://huggingface.co/spaces/stabilityai/stable-audio-3",
+    "api": "/infer",
+    "parameters": {
+      "variant": "small-sfx",
+      "prompt": "volley of arrows whooshing overhead then thudding into earth",
+      "duration": 4,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "pingpong",
+      "seed": 1
+    },
+    "inputs": {},
+    "started_at": "2026-12-02T03:18:26.681868+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "status": "error",
+    "wall_s": 1.199,
+    "error": "You have exceeded your free ZeroGPU quota (90s requested vs. 0s left). Try again in 0:00:00. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU"
+  },
+  "sfx_cry": {
+    "space": "stabilityai/stable-audio-3",
+    "url": "https://huggingface.co/spaces/stabilityai/stable-audio-3",
+    "api": "/infer",
+    "parameters": {
+      "variant": "small-sfx",
+      "prompt": "distant crowd of ancient soldiers shouting a war cry, open field",
+      "duration": 4,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler": "pingpong",
+      "seed": 1
+    },
+    "inputs": {},
+    "started_at": "2026-12-02T03:18:27.881365+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "status": "error",
+    "wall_s": 2.548,
+    "error": "You have exceeded your free ZeroGPU quota (90s requested vs. 0s left). Try again in 0:00:00. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU"
+  },
+  "mesh_fig": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/fig_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/fig_in.png": "c6803a7b264fb33d245f1088da04f182e0bc6cffaab39b318dda51cfd36c5777"
+    },
+    "started_at": null,
+    "timing_scope": "initial successful probe: includes client initialization, upload, queue, inference and download; exact start timestamp not captured",
+    "price_usd": null,
+    "score": null,
+    "status": "ok",
+    "wall_s": 13.946,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_fig.glb",
+        "sha256": "07e273dce533dfffeb7d2a4c167ecfa87969e23af51269df5e0f82fd77a84a36"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "number_of_faces": 311638,
+      "number_of_vertices": 105009,
+      "time": {
+        "shape generation": 6.267123460769653,
+        "export to trimesh": 0.04738116264343262,
+        "total": 6.31728196144104
+      }
+    },
+    "rerun_error": "Subsequent repeat blocked by ZeroGPU quota"
+  },
+  "mesh_shield": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/shield_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/shield_in.png": "70e989eeb31d5bea7d3c6920225a780b193e6791e519b89b0a7dd41e9fe2e70a"
+    },
+    "started_at": "2026-12-02T03:18:34.920946+00:00",
+    "timing_scope": "predict call including upload, queue, inference and artifact download; excludes client initialization",
+    "price_usd": null,
+    "score": null,
+    "status": "error",
+    "wall_s": 1.998,
+    "error": "'You have exceeded your ZeroGPU runs limit. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU'"
+  },
+  "video": {
+    "space": "alexnasa/ltx-2-TURBO",
+    "url": "https://huggingface.co/spaces/alexnasa/ltx-2-TURBO",
+    "api": "/generate_video",
+    "parameters": {
+      "prompt": "Low-angle shot of a line of bronze-age spearmen advancing across a misty field at dawn, round shields, banners flapping, slow dolly forward, cinematic",
+      "mode": "Text-to-Video",
+      "enhance_prompt": false,
+      "seed": 1,
+      "height": 448,
+      "width": 704,
+      "camera_lora": "No LoRA",
+      "duration": "service default"
+    },
+    "inputs": {},
+    "started_at": null,
+    "timing_scope": "initial successful probe: includes client initialization, queue, inference and download; exact start timestamp not captured",
+    "price_usd": null,
+    "score": null,
+    "status": "ok",
+    "wall_s": 27.959,
+    "files": [
+      {
+        "path": "media/CLOUD/video.mp4",
+        "sha256": "4113939b8cf656f6fea49c98012aaca733f8f6c9b27413970dc295ae8b7a83fd"
+      }
+    ],
+    "output": {
+      "width": 1408,
+      "height": 896,
+      "duration_s": 3.041667,
+      "audio_sample_rate": 24000
+    },
+    "rerun_error": "Subsequent repeat blocked by ZeroGPU quota"
+  },
+  "mesh_david": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/david_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/david_in.png": "55cf5da85474db4caf5b0322ecbdcdead5f41b1992d807d0cb0cf1fab5d8ef8c"
+    },
+    "started_at": "2026-12-02T23:11:31.718569+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "anonymous",
+    "wall_s": 27.815,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_david.glb",
+        "sha256": "728aceb71e70464fb4b005e30851010d837f4e338fff670bc2585b059f0a9a11"
+      },
+      {
+        "path": "media/CLOUD/mesh_david.jpg",
+        "sha256": "e47771efb150151ba357ae18e1e7f6508dc56435cb4c2fa505166c9dc339bd17"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 243680,
+      "number_of_vertices": 74370,
+      "time": {
+        "shape generation": 6.712992429733276,
+        "export to trimesh": 0.03440499305725098,
+        "total": 6.750195503234863
+      }
+    },
+    "status": "ok"
+  },
+  "wan_i2v_fast": {
+    "space": "naxyiudu228/wan22-ti2v-5b",
+    "url": "https://huggingface.co/spaces/naxyiudu228/wan22-ti2v-5b",
+    "api": "/generate_video",
+    "parameters": {
+      "image": "VID-WAN/wan_i2v_first.png",
+      "prompt": "Low-angle shot of a line of bronze-age spearmen advancing across a misty field at dawn, round shields, banners flapping, slow dolly forward, cinematic",
+      "negative_prompt": "",
+      "duration_seconds": 2.0416666666666665,
+      "height": 448,
+      "width": 704,
+      "guidance": 0.0,
+      "steps": 4,
+      "seed": 1,
+      "randomize_seed": false
+    },
+    "inputs": {
+      "VID-WAN/wan_i2v_first.png": "c656369b8371b8f2e730b51cbb4deb7de3b707bf46f02901f07ed94cef19b2d6"
+    },
+    "started_at": "2026-12-03T03:41:50.885514+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 19.659,
+    "files": [
+      {
+        "path": "media/CLOUD/wan_i2v_fast.mp4",
+        "sha256": "f4f09852e8b525e1a7a9397729f03d2232bab108dae0e57a6b6ff3e811b9c6ff"
+      },
+      {
+        "path": "media/CLOUD/wan_i2v_fast_sheet.png",
+        "sha256": "948a849294775032c81124c0505110f4a0aef3afa8e7881870c78216de722472"
+      }
+    ],
+    "video": {
+      "width": 704,
+      "height": 448,
+      "duration": "2.041667",
+      "nb_frames": "49"
+    },
+    "server": {
+      "seed": 1
+    },
+    "status": "ok"
+  },
+  "mesh_discobolus": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/discobolus_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/discobolus_in.png": "9319538d1a205b771a286f11ef32fb5d87c9e73fdb852bd1e43d42a1d2b473c3"
+    },
+    "started_at": "2026-12-02T23:12:01.589431+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "anonymous",
+    "wall_s": 23.111,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_discobolus.glb",
+        "sha256": "a77e765845656fdb47be18952989a856e91253f6af57b9cfb9ac2bddb3876e19"
+      },
+      {
+        "path": "media/CLOUD/mesh_discobolus.jpg",
+        "sha256": "c632b4fcfbeccc7bfede38a4627b3415a00c216eae4b58dcc233171f7a7007d2"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 335316,
+      "number_of_vertices": 98862,
+      "time": {
+        "shape generation": 5.908242464065552,
+        "export to trimesh": 0.06435942649841309,
+        "total": 5.9754719734191895
+      }
+    },
+    "status": "ok"
+  },
+  "mesh_riace": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/riace_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/riace_in.png": "793b58c328b862516f88a0bbaede1414e70a9258d26f9eac2c10a92d7e112fd7"
+    },
+    "started_at": "2026-12-03T03:40:18.483053+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 12.089,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_riace.glb",
+        "sha256": "9972ec71c613d0c61f8ed8bb2c1484db99d2baf23f7e4309ab90b26262110233"
+      },
+      {
+        "path": "media/CLOUD/mesh_riace.jpg",
+        "sha256": "3a54f777cef57bb1951783ae1da38b0cc9c59f8e7bd5884fc499b7df2ccf4e3d"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 128560,
+      "number_of_vertices": 39452,
+      "time": {
+        "shape generation": 5.802916526794434,
+        "export to trimesh": 0.016942739486694336,
+        "total": 5.822097539901733
+      }
+    },
+    "status": "ok"
+  },
+  "mesh_augustus": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/augustus_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/augustus_in.png": "96a5fa3ad4b0e965efbc6ee2909565d81cf4934812f680dffcb842afca23e414"
+    },
+    "started_at": "2026-12-03T03:40:31.183643+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 10.886,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_augustus.glb",
+        "sha256": "7b0333d65ab28bf12ac5806304573ea5de3ef07ab324e69769e158e6697ba03c"
+      },
+      {
+        "path": "media/CLOUD/mesh_augustus.jpg",
+        "sha256": "d20052a6d64b748865946a2f0abf1521cc21caec879a5c75e49a22c62f348e53"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 355402,
+      "number_of_vertices": 108510,
+      "time": {
+        "shape generation": 5.823004722595215,
+        "export to trimesh": 0.047676801681518555,
+        "total": 5.872771978378296
+      }
+    },
+    "status": "ok"
+  },
+  "mesh_thinker": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/thinker_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/thinker_in.png": "474a4919781b9b8881431121eabcb2012212e8caa8725835481780c70b8f02c4"
+    },
+    "started_at": "2026-12-03T03:40:43.778096+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 12.27,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_thinker.glb",
+        "sha256": "ccca8803b192520a730c992a1a4dd7045a284eefa1cb2557d1c8cd0037d35405"
+      },
+      {
+        "path": "media/CLOUD/mesh_thinker.jpg",
+        "sha256": "84bb7d0582876bce446a14ea7b3c59f09ea196de4281a575716e82659acbcdb3"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 639612,
+      "number_of_vertices": 174021,
+      "time": {
+        "shape generation": 5.955073833465576,
+        "export to trimesh": 0.08515596389770508,
+        "total": 6.042361736297607
+      }
+    },
+    "status": "ok"
+  },
+  "mesh_nike": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/nike_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/nike_in.png": "0cbb43fdeb82a846fabc773abd685fc656ed5f19cff4912991f8e383155205b0"
+    },
+    "started_at": "2026-12-03T03:40:59.202868+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 11.44,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_nike.glb",
+        "sha256": "03346dc4912a4fe0a71835779665585401b020aa0f94cd086ac34a4b43ab5ce0"
+      },
+      {
+        "path": "media/CLOUD/mesh_nike.jpg",
+        "sha256": "e2610951363d8ef7aca51e5d0acca44bf87d19b3b806f6a13b493c596e5b4c93"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 491700,
+      "number_of_vertices": 141400,
+      "time": {
+        "shape generation": 5.782924175262451,
+        "export to trimesh": 0.07129716873168945,
+        "total": 5.85645055770874
+      }
+    },
+    "status": "ok"
+  },
+  "mesh_perseus": {
+    "space": "tencent/Hunyuan3D-2",
+    "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+    "api": "/shape_generation",
+    "parameters": {
+      "image": "X-3D/perseus_in.png",
+      "steps": 30,
+      "guidance": 5.0,
+      "seed": 1,
+      "octree": 256,
+      "remove_background": false,
+      "chunks": 8000
+    },
+    "inputs": {
+      "X-3D/perseus_in.png": "abb27dec43fa95f4bf483315c94f91245a0755af036050f8142ab3d6700d6db9"
+    },
+    "started_at": "2026-12-03T03:41:13.193395+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 11.316,
+    "files": [
+      {
+        "path": "media/CLOUD/mesh_perseus.glb",
+        "sha256": "38476e57eb457f66d9b78d1d5068b9771491d263a2b355688631d9ad0075c1b6"
+      },
+      {
+        "path": "media/CLOUD/mesh_perseus.jpg",
+        "sha256": "1d2810cb2a140baaa58e45c93bbdcc5721c8d6acfe331abe4aed47fbc4c15023"
+      }
+    ],
+    "server": {
+      "model": {
+        "shapegen": "tencent/Hunyuan3D-2/hunyuan3d-dit-v2-0",
+        "texgen": "tencent/Hunyuan3D-2"
+      },
+      "params": {
+        "caption": "",
+        "steps": 30,
+        "guidance_scale": 5.0,
+        "seed": 1,
+        "octree_resolution": 256,
+        "check_box_rembg": false,
+        "num_chunks": 8000
+      },
+      "number_of_faces": 415310,
+      "number_of_vertices": 121167,
+      "time": {
+        "shape generation": 5.912142038345337,
+        "export to trimesh": 0.07393455505371094,
+        "total": 5.988354921340942
+      }
+    },
+    "status": "ok"
+  },
+  "wan_t2v_fast": {
+    "space": "naxyiudu228/wan22-ti2v-5b",
+    "url": "https://huggingface.co/spaces/naxyiudu228/wan22-ti2v-5b",
+    "api": "/generate_video",
+    "parameters": {
+      "image": null,
+      "prompt": "Low-angle shot of a line of bronze-age spearmen advancing across a misty field at dawn, round shields, banners flapping, slow dolly forward, cinematic",
+      "negative_prompt": "",
+      "duration_seconds": 2.0416666666666665,
+      "height": 448,
+      "width": 704,
+      "guidance": 0.0,
+      "steps": 4,
+      "seed": 1,
+      "randomize_seed": false
+    },
+    "inputs": {},
+    "started_at": "2026-12-03T03:41:26.739551+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "wall_s": 23.857,
+    "files": [
+      {
+        "path": "media/CLOUD/wan_t2v_fast.mp4",
+        "sha256": "c5d09c1d2bc7d5559a7526e3365d909e4bcb52d9327bc96cce7743432dd93ccf"
+      },
+      {
+        "path": "media/CLOUD/wan_t2v_fast_sheet.png",
+        "sha256": "c5de40799145476782a61016238cc7113860e7c99a13d5b90b52a80f195ea2a1"
+      }
+    ],
+    "video": {
+      "width": 704,
+      "height": 448,
+      "duration": "2.041667",
+      "nb_frames": "49"
+    },
+    "server": {
+      "seed": 1
+    },
+    "status": "ok"
+  },
+  "wan_t2v_official": {
+    "space": "Tamnni/Wan2.2-TI2V-5B-Demo",
+    "url": "https://huggingface.co/spaces/Tamnni/Wan2.2-TI2V-5B-Demo",
+    "api": "/generate_video",
+    "parameters": {
+      "prompt": "Low-angle shot of a line of bronze-age spearmen advancing across a misty field at dawn, round shields, banners flapping, slow dolly forward, cinematic",
+      "height": 448,
+      "width": 704,
+      "num_frames": 49,
+      "steps": 20,
+      "guidance": 5.0,
+      "seed": 1
+    },
+    "inputs": {},
+    "started_at": "2026-12-03T03:42:10.666160+00:00",
+    "timing_scope": "includes client initialization on first call, upload, queue, inference and download",
+    "price_usd": null,
+    "score": null,
+    "auth": "hf-token",
+    "status": "error",
+    "wall_s": 3.391,
+    "error": "You have exceeded your free ZeroGPU quota (285s requested vs. 235s left). Try again in 23:58:09. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU"
+  }
+}

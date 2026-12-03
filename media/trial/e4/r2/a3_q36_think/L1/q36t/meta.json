@@ -1,0 +1,32 @@
+{
+ "task": "L1",
+ "approach": "Qwen3.6 thinking ON (medium)",
+ "model": "q36t",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "rounds_used": 0,
+ "wall_s": 583.8,
+ "tool_calls": 93,
+ "tool_errors": 19,
+ "input_tokens": 2059834,
+ "output_tokens": 24694,
+ "files_touched": [
+  "src/rendering/hud.c",
+  "src/state/state.h",
+  "src/state/world.c",
+  "src/test/test.c"
+ ],
+ "diff_added": 100,
+ "diff_removed": 179,
+ "guards": "ok",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "leftovers_skid_speed": 0,
+ "has_reel_speed": true,
+ "green": false,
+ "rating": 2,
+ "one_line_reason": "not green (test_unit_build=FAIL, mac=FAIL); leftovers 0; rounds 0; "
+}

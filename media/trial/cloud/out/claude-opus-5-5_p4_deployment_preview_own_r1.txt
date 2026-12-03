@@ -1,0 +1,9 @@
+1. **Bottom-left unit cards over the playfield.** The card row covers the selected blue infantry block and its selection outline (bottom-left to center-left). Fix: reserve a bottom HUD strip or auto-pan the camera so selected units stay above the cards.
+
+2. **Unreadable card stats.** The numbers and icons on all ten unit cards (bottom-left and bottom-right) are about 6 px and low contrast, so they turn to mush. Fix: enlarge the stat text to at least 10–12 px with a dark backing, or show only 2–3 key stats and move the rest to a tooltip.
+
+3. **Faint selection and movement outlines.** The thin pale-blue lines around the selected blue unit (bottom-center) and the right-side red group vanish when blurred. Fix: thicken them to 2–3 px, add a dark outer stroke, and use a semi-transparent fill.
+
+4. **Same card highlight for both teams.** Selected or active cards use an identical orange/gold frame on the blue and red sides (bottom corners), which muddles team ownership. Fix: tint the card frames in team colors and use a separate, shape-based marker (glow or icon) for selection.
+
+5. **Fighting/Reset panel crowding units.** The panel (bottom-center) sits flush against the blue cards and over the battlefield edge, and its "Space" key hint is tiny and gray. Fix: give the panel a gap from the cards, align it to the HUD baseline, and enlarge and brighten the keybind label.

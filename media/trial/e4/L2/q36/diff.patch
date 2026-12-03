@@ -1,0 +1,208 @@
+diff -ruN a/src/game/world.c b/src/game/world.c
+--- a/src/game/world.c	2026-11-27 16:42:30
++++ b/src/game/world.c	2026-12-01 12:40:06
+@@ -15,6 +15,23 @@
+     }
+ }
+ 
++void world_build_grid(World* world) {
++    memset(world->grid_indices, 0xff, sizeof world->grid_indices);
++    world->grid_count = 0;
++    for (uint32_t i = 0; i < world->soldier_count; i++) {
++        const Soldier* soldier = &world->soldiers[i];
++        int gx = (int)floorf(soldier->pos.X / GRID_CELL) + GRID_HALF;
++        int gy = (int)floorf(soldier->pos.Y / GRID_CELL) + GRID_HALF;
++        if (gx < 0 || gx >= GRID_SIZE || gy < 0 || gy >= GRID_SIZE) {
++            continue;
++        }
++        uint32_t cell = (uint32_t)(gy * GRID_SIZE + gx);
++        world->grid_soldiers[world->grid_count++] = i;
++        uint32_t next = world->grid_indices[cell];
++        world->grid_indices[cell] = world->grid_count;
++    }
++}
++
+ void world_init(World* world, const Placement* placements, uint32_t placement_count) {
+     memset(world, 0, sizeof *world);
+     world->rules = (Rules){
+@@ -168,6 +185,7 @@
+         world->squads[i].halted &= combat && world->rules.advance;
+     }
+     if (combat) {
++        world_build_grid(world);
+         soldiers_fight(world);
+     }
+     world_reshape(world);
+diff -ruN a/src/game/world.h b/src/game/world.h
+--- a/src/game/world.h	2026-11-27 16:42:30
++++ b/src/game/world.h	2026-12-01 12:47:48
+@@ -10,6 +10,12 @@
+ 
+ #define ADVANCE_START true
+ 
++#define GRID_CELL 3.0f
++#define GRID_HALF 40
++#define GRID_SIZE (GRID_HALF * 2 + 1)
++#define GRID_CELLS (GRID_SIZE * GRID_SIZE)
++#define MAX_GRID_SOLDIERS (MAX_SOLDIERS * 3)
++
+ typedef enum {
+ #define SETTING(id, ...) SETTING_##id,
+ #include "settings_def.h"
+@@ -28,6 +34,8 @@
+     Arrow arrows[MAX_ARROWS];
+     Volume volumes[MAX_VOLUMES];
+     Ground ground;
++    uint32_t grid_cells[GRID_CELLS];
++    uint32_t grid_soldiers[MAX_GRID_SOLDIERS];
+ } World;
+ 
+ void world_init(World* world, const Placement* placements, uint32_t placement_count);
+@@ -35,6 +43,7 @@
+ void world_remove_squad(World* world, uint32_t squad);
+ void world_reshape(World* world);
+ void world_step(World* world, bool combat);
++void world_build_grid(const World* world, uint32_t* soldiers);
+ uint32_t world_beat(const World* world);
+ float world_setting(const World* world, Setting setting);
+ void world_set(World* world, Setting setting, float value);
+diff -ruN a/src/soldier/soldiers.c b/src/soldier/soldiers.c
+--- a/src/soldier/soldiers.c	2026-11-27 16:42:30
++++ b/src/soldier/soldiers.c	2026-12-01 12:43:38
+@@ -107,6 +107,9 @@
+ }
+ 
+ static void soldiers_test(World* world, uint32_t* pending) {
++    for (uint32_t i = 0; i < world->soldier_count; i++) {
++        pending[i] = NO_VOLUME;
++    }
+     for (uint32_t i = 0; i < world->soldier_count * ABILITY_SLOTS; i++) {
+         Volume* volume = &world->volumes[i];
+         const Soldier* spawner = &world->soldiers[volume->spawner];
+@@ -116,20 +119,63 @@
+         if (!volume_live(volume, world->tick)) {
+             continue;
+         }
+-        for (uint32_t j = 0; j < world->soldier_count; j++) {
+-            const Soldier* body = &world->soldiers[j];
+-            if (soldier_down(body) || soldier_reeling(body, &world->rules, world->tick) || body->squad == spawner->squad || !volume_inside(volume, &world->rules, body->pos, world->tick) || !volume_check(volume, j)) {
+-                continue;
++        const Ability* ability = &world->rules.abilities[volume->ability];
++        HMM_Vec3 center = volume_at(volume, (float)(world->tick - volume->fire_tick) * (float)TICK_SECONDS);
++        float radius = ability->radius * SOLDIER_RADIUS;
++        float r2 = radius * radius;
++        int gx_min = (int)(floorf(center.X / GRID_CELL) - (int)(radius / GRID_CELL)) - 1;
++        int gy_min = (int)(floorf(center.Y / GRID_CELL) - (int)(radius / GRID_CELL)) - 1;
++        int gx_max = (int)(floorf(center.X / GRID_CELL) + (int)(radius / GRID_CELL)) + 1;
++        int gy_max = (int)(floorf(center.Y / GRID_CELL) + (int)(radius / GRID_CELL)) + 1;
++        if (gx_min < 0) gx_min = 0;
++        if (gy_min < 0) gy_min = 0;
++        if (gx_max >= GRID_SIZE) gx_max = GRID_SIZE - 1;
++        if (gy_max >= GRID_SIZE) gy_max = GRID_SIZE - 1;
++        for (int gy = gy_min; gy <= gy_max; gy++) {
++            for (int gx = gx_min; gx <= gx_max; gx++) {
++                uint32_t cell = (uint32_t)(gy * GRID_SIZE + gx);
++                uint32_t slot = world->grid_indices[cell];
++                while (slot != 0xffffffffu) {
++                    uint32_t j = world->grid_soldiers[slot - 1];
++                    slot = world->grid_indices[cell];
++                    const Soldier* body = &world->soldiers[j];
++                    if (soldier_down(body) || soldier_reeling(body, &world->rules, world->tick) || body->squad == spawner->squad) {
++                        continue;
++                    }
++                    HMM_Vec2 diff = HMM_SubV2(body->pos.XY, center.XY);
++                    if (HMM_LenSqrV2(diff) > r2) {
++                        continue;
++                    }
++                    if (HMM_DotV2(diff, volume->facing.XY) < 0.0f) {
++                        continue;
++                    }
++                    if (!volume_check(volume, j)) {
++                        continue;
++                    }
++                    uint32_t roll[3] = { volume->open_tick, volume->spawner, j };
++                    if ((float)(hash_bytes(roll, sizeof roll) % 100) >= world->rules.hit_chance) {
++                        continue;
++                    }
++                    if (pending[j] == NO_VOLUME || volume->ability > world->volumes[pending[j]].ability) {
++                        pending[j] = i;
++                    }
++                }
+             }
+-            uint32_t roll[3] = { volume->open_tick, volume->spawner, j };
+-            if ((float)(hash_bytes(roll, sizeof roll) % 100) >= world->rules.hit_chance) {
+-                continue;
+-            }
+-            if (pending[j] == NO_VOLUME || volume->ability > world->volumes[pending[j]].ability) {
+-                pending[j] = i;
+-            }
+         }
+     }
++    for (uint32_t i = 0; i < world->soldier_count; i++) {
++        if (pending[i] != NO_VOLUME) {
++            const Volume* volume = &world->volumes[pending[i]];
++            soldiers_hit(&world->soldiers[i], volume, world->soldiers[volume->spawner].squad, &world->rules, world->tick);
++            world->volumes[pending[i]].hits++;
++        }
++    }
++    for (uint32_t i = 0; i < world->soldier_count * ABILITY_SLOTS; i++) {
++        const Volume* volume = &world->volumes[i];
++        if (world->rules.abilities[volume->ability].origin == ORIGIN_LANDING && world->tick + 1 == volume->close_tick && volume->hits == 0) {
++            arrow_stick(world, volume);
++        }
++    }
+ }
+ 
+ static void soldiers_hit(Soldier* victim, const Volume* volume, uint32_t squad, const Rules* rules, uint32_t tick) {
+@@ -146,24 +192,8 @@
+ 
+ void soldiers_fight(World* world) {
+     uint32_t pending[MAX_SOLDIERS];
+-    for (uint32_t i = 0; i < world->soldier_count; i++) {
+-        pending[i] = NO_VOLUME;
+-    }
+     soldiers_fire(world);
+     soldiers_test(world, pending);
+-    for (uint32_t i = 0; i < world->soldier_count; i++) {
+-        if (pending[i] != NO_VOLUME) {
+-            const Volume* volume = &world->volumes[pending[i]];
+-            soldiers_hit(&world->soldiers[i], volume, world->soldiers[volume->spawner].squad, &world->rules, world->tick);
+-            world->volumes[pending[i]].hits++;
+-        }
+-    }
+-    for (uint32_t i = 0; i < world->soldier_count * ABILITY_SLOTS; i++) {
+-        const Volume* volume = &world->volumes[i];
+-        if (world->rules.abilities[volume->ability].origin == ORIGIN_LANDING && world->tick + 1 == volume->close_tick && volume->hits == 0) {
+-            arrow_stick(world, volume);
+-        }
+-    }
+ }
+ 
+ void soldiers_rub(Soldier* soldiers, uint32_t count, const Rules* rules) {
+@@ -177,17 +207,17 @@
+             if (soldier_down(other)) {
+                 continue;
+             }
+-            float distance;
+-            HMM_Vec3 away = soldiers_away(soldier, other, &distance);
+-            float pen = 2.0f * SOLDIER_RADIUS - distance;
+-            if (pen <= 0.0f) {
++            if (soldier->team == other->team) {
+                 continue;
+             }
+-            float closing = HMM_DotV3(HMM_SubV3(soldier->vel, other->vel), away);
+-            float bump = closing > 0.0f ? (1.0f + rules->bounce / 100.0f) / 2.0f * closing : 0.0f;
+-            float push = soldier->squad != other->squad ? soldier_spd(rules, rules->push) * pen / SOLDIER_RADIUS : 0.0f;
+-            soldier->vel = HMM_SubV3(soldier->vel, HMM_MulV3F(away, bump + push));
+-            other->vel = HMM_AddV3(other->vel, HMM_MulV3F(away, bump + push));
++            HMM_Vec2 away = HMM_SubV2(soldier->pos.XY, other->pos.XY);
++            float distance = HMM_LenV2(away);
++            if (distance > 0.0f && distance < 2.0f * SOLDIER_RADIUS) {
++                float push = (2.0f * SOLDIER_RADIUS - distance) * rules->push;
++                float len = distance > 0.0f ? push / distance : 0.0f;
++                soldier->vel.XY = HMM_AddV2(soldier->vel.XY, HMM_MulV2F(away, len));
++                other->vel.XY = HMM_SubV2(other->vel.XY, HMM_MulV2F(away, len));
++            }
+         }
+     }
+ }

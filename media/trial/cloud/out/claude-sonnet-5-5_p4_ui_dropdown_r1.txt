@@ -1,0 +1,9 @@
+1. **Weapon dropdown, Pos/Rot rows and color picker (lower middle):** The open list covers the green right-hand fields of Pos/Rot and the top of the color sliders, so those values are cut off mid-field. *Fix: open the list upward or give it a clear offset, and keep the Pos/Rot fields fully visible or dimmed while the list is open.*
+
+2. **Color picker label and sliders (bottom left, "NMYYGLE" and L/C/H):** The hex label is tiny and garbled, and the L/C/H letters and slider tracks are too small to read. *Fix: use at least a 10–11px font, show a proper "#RRGGBB" string, and make the slider rows taller.*
+
+3. **Pos/Rot fields (middle, "x 4.5", "r 45°"):** Thin light text sits on a dark red field, so contrast is low and the values blur out when squinting. The red and green fields also don't match, so the pair reads as a mismatched set. *Fix: use light text on a neutral dark field, and reserve red and green for axis indicators only.*
+
+4. **Selected states (Banners button, Line segment, Morale bar):** All three use the same orange-brown, and the Morale bar's "Morale 65%" text sits on that fill at low contrast. In a squint test the selected toggles can't be told apart from the bar or the section headers. *Fix: give selected states a distinct bright accent plus a border, and put the Morale text on a high-contrast backing.*
+
+5. **Levy stepper and "?" help icons (upper middle, left column):** The "–  24 men" stepper shows no "+" control, so it looks clipped at the right edge. The "?" icons are tiny and dim, and the tab labels at the top are cramped with only a faint active state. *Fix: show both stepper buttons inside the panel bounds, enlarge and brighten the help icons, and add padding and a stronger underline to the active tab.*

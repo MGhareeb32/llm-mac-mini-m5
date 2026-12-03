@@ -1,0 +1,73 @@
+r1c1 | 0001 kbg-dice_shield | shield icon | yes | yes
+r1c2 | 0002 kbg-tag_shield | shield with infinity symbol | yes | yes
+r1c3 | 0003 kbg-tag_shield4 | black shield with white number 4 | yes | yes
+r1c4 | 0004 kbg-tag_shield6 | shield with number 6 | yes | yes
+r1c5 | 0005 kbg-tag_shield | black shield with number 9 | yes | yes
+r1c6 | 0005 kbg-tag_shield | black shield with number 8 | yes | yes
+r1c7 | 0007 kbg-tag_shield | black shield with white number 3 | yes | yes
+r1c8 | 0005 kbg-tag_shield | black shield with number 5 | yes | yes
+r1c9 | 0009 kbg-tag_shield | shield with number 2 | yes | yes
+r1c10 | 0010 kbg-tag_shield | Shield with number 7 | yes | yes
+r1c11 | 011 kbg-tag_shield | shield with number one | yes | yes
+r1c12 | 0012 kbg-tag_shield | shield with number 10 | yes | yes
+r1c13 | 0013 silh-160911 | shield silhouette | yes | yes
+r1c14 | 0014 silh-1970470 | shield icon | yes | yes
+r1c15 | 0015 silh-154669 | two black shields | yes | yes
+r1c16 | 0016 silh-147515 | chalice or goblet | no | yes
+r1c17 | 0017 silh-1722711 | shield with ribbon banner | yes | yes
+r1c18 | 0015 silh-1724522 | shield with ribbon banner | yes | yes
+r2c1 | 0019 silh-1723916 | shield with ribbon banner | yes | yes
+r2c2 | 0020 silh-2453295 | shield with ribbon banner | yes | yes
+r2c3 | 0021 silh-2535466 | castle tower silhouette | yes | yes
+r2c4 | 0022 silh-40493 | shield with ribbon | yes | yes
+r2c5 | 0023 silh-1139354 | shield icon | yes | yes
+r2c6 | 0024 silh-154053 | shield shape | yes | yes
+r2c7 | 0025 silh-161514 | shield shape | yes | yes
+r2c8 | 0026 silh-1295200 | shield icon | yes | yes
+r2c9 | 0027 silh-145663 | castle tower silhouette | yes | yes
+r2c10 | 0025 silh-1376974 | shield shape | yes | yes
+r2c11 | 0029 silh-145325 | shield shape | yes | yes
+r2c12 | 0030 silh-535705 | shield shape | yes | yes
+r2c13 | 0031 silh-145276 | shield shape | yes | yes
+r2c14 | 0032 silh-145355 | shield shape | yes | yes
+r2c15 | 0033 silh-42055 | black shield silhouette | yes | yes
+r2c16 | 0034 silh-155430 | shield silhouette | yes | yes
+r2c17 | 0035 silh-151232 | shield silhouette | yes | yes
+r2c18 | 0036 silh-150525 | shield shape | yes | yes
+r3c1 | 0037 silh-1295534 | shield shape | yes | yes
+r3c2 | 0035 silh-1295464 | shield shape | yes | yes
+r3c3 | 0039 silh-1295465 | shield shape | yes | yes
+r3c4 | 0040 silh-305792 | black shield silhouette | yes | yes
+r3c5 | 0041 silh-296555 | shield shape | yes | yes
+r3c6 | 0042 silh-297293 | shield silhouette | yes | yes
+r3c7 | 0043 silh-42053 | shield shape | yes | yes
+r3c8 | 0044 silh-294315 | shield shape | yes | yes
+r3c9 | 0045 silh-31559 | shield silhouette | yes | yes
+r3c10 | 0046 silh-1725552 | shield silhouette | yes | yes
+r3c11 | 0047 silh-152531 | black shield icon | yes | yes
+r3c12 | 0045 silh-2672323 | shield icon | yes | yes
+r3c13 | 0049 silh-95525 | shield | yes | yes
+r3c14 | 0050 kbg-tag_shield | Simple black shield shape | yes | yes
+r3c15 | 0051 kbg-shield | black shield silhouette | yes | yes
+r3c16 | 0052 silh-305112 | black shield silhouette | yes | yes
+r3c17 | 0053 silh-47155 | black shield silhouette | yes | yes
+r3c18 | 0054 silh-1726661 | shield icon | yes | yes
+r4c1 | 0055 silh-147555 | shield icon | yes | yes
+r4c2 | 0056 silh-1056702 | black shield icon | yes | yes
+r4c3 | 0057 silh-294573 | shield icon | yes | yes
+r4c4 | 0055 silh-1376979 | shield icon | yes | yes
+r4c5 | 0059 silh-155557 | black shield silhouette | yes | yes
+r4c6 | 0050 silh-304752 | shield silhouette | yes | yes
+r4c7 | 0051 silh-297613 | shield silhouette | yes | yes
+r4c8 | 0052 silh-1341374 | shield icon | yes | yes
+r4c9 | 0053 silh-307412 | black shield silhouette | yes | yes
+r4c10 | 0054 silh-147554 | shield silhouette | yes | yes
+r4c11 | 0055 silh-35271 | shield silhouette | yes | yes
+r4c12 | 0056 silh-2024344 | shield shape | yes | yes
+r4c13 | 0057 silh-1710301 | shield shape | yes | yes
+r4c14 | 0055 silh-147491 | shield with laurel wreath | yes | yes
+r4c15 | 0059 silh-149690 | shield with laurel wreath | yes | yes
+r4c16 | 0070 silh-40567 | shield with crown and laurels | yes | yes
+r4c17 | 0071 silh-1762562 | shield with crossed swords | yes | yes
+r4c18 | 0072 silh-1492555 | three black bug-like silhouettes | yes | yes
+r5c1 | 0073 silh-1415243 | crown, shield, and badge icons | no | yes

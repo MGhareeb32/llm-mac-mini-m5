@@ -1,0 +1,35 @@
+{
+ "task": "L3",
+ "approach": "Qwen3.6 thinking ON (medium)",
+ "model": "q36t",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "rounds_used": 0,
+ "wall_s": 308.4,
+ "tool_calls": 99,
+ "tool_errors": 7,
+ "input_tokens": 1181637,
+ "output_tokens": 10250,
+ "files_touched": [
+  "src/gore/gore_render.c",
+  "src/soldier/soldier.c",
+  "src/squad/cavalry.c",
+  "src/squad/squad.c",
+  "src/utils/quat.c",
+  "src/utils/quat.h"
+ ],
+ "diff_added": 11,
+ "diff_removed": 7,
+ "guards": "FAIL",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "new_functions": [
+  "vec3_left"
+ ],
+ "green": false,
+ "rating": 1,
+ "one_line_reason": "not green (guards=FAIL, test_unit_build=FAIL, mac=FAIL); new fns: vec3_left; rounds 0; "
+}

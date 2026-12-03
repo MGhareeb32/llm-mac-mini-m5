@@ -1,0 +1,140 @@
+diff -ruN a/src/rendering/hud.c b/src/rendering/hud.c
+--- a/src/rendering/hud.c	2026-11-24 21:40:54
++++ b/src/rendering/hud.c	2026-12-01 14:15:00
+@@ -110,7 +110,7 @@
+     [SETTING_RUB_SLIDE] = { CLAY_STRING_CONST("Rub slide"), CLAY_STRING_CONST("Speed fully overlapping soldiers push apart with"), "%.2f m/s" },
+     [SETTING_BUMP_KEEP] = { CLAY_STRING_CONST("Bump keep"), CLAY_STRING_CONST("Share of slide the faster soldier keeps when he bumps into someone"), "%.2f" },
+     [SETTING_DAMPING] = { CLAY_STRING_CONST("Damping"), CLAY_STRING_CONST("Part of a slide kept from one tick to the next"), "%.2f" },
+-    [SETTING_SKID_SPEED] = { CLAY_STRING_CONST("Skid speed"), CLAY_STRING_CONST("Hit soldiers sliding faster keep facing and clip"), "%.1f m/s" },
++    [SETTING_REEL_SPEED] = { CLAY_STRING_CONST("Reel speed"), CLAY_STRING_CONST("Hit soldiers sliding faster keep facing and clip"), "%.1f m/s" },
+     [SETTING_BACK_STEP_DISTANCE] = { CLAY_STRING_CONST("Back-step distance"), CLAY_STRING_CONST("Slots behind a soldier closer than this are reached walking backwards"), "%.1f m" },
+     [SETTING_BACK_STEP_SPEED] = { CLAY_STRING_CONST("Back-step speed"), CLAY_STRING_CONST("Walking-backwards speed as a share of top speed"), "%.2f" },
+ };
+diff -ruN a/src/state/state.h b/src/state/state.h
+--- a/src/state/state.h	2026-11-24 21:40:54
++++ b/src/state/state.h	2026-12-01 14:14:12
+@@ -54,7 +54,7 @@
+ #define RULES_RUB_SLIDE 1.0f
+ #define RULES_BUMP_KEEP 0.25f
+ #define RULES_DAMPING 0.8f
+-#define RULES_SKID_SPEED 0.5f
++#define RULES_REEL_SPEED 0.5f
+ #define RULES_BACK_STEP_DISTANCE 3.0f
+ #define RULES_BACK_STEP_SPEED 0.5f
+ #define NO_SLOT UINT32_MAX
+@@ -86,7 +86,7 @@
+     SETTING_RUB_SLIDE,
+     SETTING_BUMP_KEEP,
+     SETTING_DAMPING,
+-    SETTING_SKID_SPEED,
++    SETTING_REEL_SPEED,
+     SETTING_BACK_STEP_DISTANCE,
+     SETTING_BACK_STEP_SPEED,
+     SETTING_COUNT,
+@@ -97,7 +97,7 @@
+     float rub_slide;
+     float bump_keep;
+     float damping;
+-    float skid_speed;
++    float reel_speed;
+     float back_step_distance;
+     float back_step_speed;
+ } Rules;
+diff -ruN a/src/state/world.c b/src/state/world.c
+--- a/src/state/world.c	2026-11-24 21:40:54
++++ b/src/state/world.c	2026-12-01 14:14:54
+@@ -52,7 +52,7 @@
+         .rub_slide = RULES_RUB_SLIDE,
+         .bump_keep = RULES_BUMP_KEEP,
+         .damping = RULES_DAMPING,
+-        .skid_speed = RULES_SKID_SPEED,
++        .reel_speed = RULES_REEL_SPEED,
+         .back_step_distance = RULES_BACK_STEP_DISTANCE,
+         .back_step_speed = RULES_BACK_STEP_SPEED,
+     };
+@@ -349,7 +349,7 @@
+ static void soldier_slide(Soldier* soldier, const Rules* rules) {
+     soldier->pos = HMM_AddV3(soldier->pos, HMM_MulV3F(soldier->slide, (float)TICK_SECONDS));
+     soldier->slide = HMM_MulV3F(soldier->slide, rules->damping);
+-    soldier->skidding = soldier->skidding && HMM_LenV3(soldier->slide) > rules->skid_speed;
++    soldier->skidding = soldier->skidding && HMM_LenV3(soldier->slide) > rules->reel_speed;
+ }
+ 
+ static HMM_Vec3 away_from(const Soldier* from, const Soldier* soldier, float* distance) {
+@@ -420,7 +420,7 @@
+         HMM_Vec3 away = away_from(soldier, target, &distance);
+         target->hp -= soldier->damage;
+         target->slide = HMM_AddV3(target->slide, HMM_MulV3F(away, rules->hit_slide));
+-        target->skidding = HMM_LenV3(target->slide) > rules->skid_speed;
++        target->skidding = HMM_LenV3(target->slide) > rules->reel_speed;
+         if (target->hp > 0.0f) {
+             target->target = NO_SOLDIER;
+             target->moving = 0;
+@@ -436,7 +436,7 @@
+     HMM_Vec3 given = HMM_MulV3F(fast->slide, 1.0f - rules->bump_keep);
+     fast->slide = HMM_SubV3(fast->slide, given);
+     slow->slide = HMM_AddV3(slow->slide, given);
+-    if (fast->skidding && HMM_LenV3(slow->slide) > rules->skid_speed) {
++    if (fast->skidding && HMM_LenV3(slow->slide) > rules->reel_speed) {
+         slow->skidding = true;
+     }
+ }
+@@ -539,7 +539,7 @@
+     [SETTING_RUB_SLIDE] = 0.25f,
+     [SETTING_BUMP_KEEP] = 0.05f,
+     [SETTING_DAMPING] = 0.05f,
+-    [SETTING_SKID_SPEED] = 0.1f,
++    [SETTING_REEL_SPEED] = 0.1f,
+     [SETTING_BACK_STEP_DISTANCE] = 0.5f,
+     [SETTING_BACK_STEP_SPEED] = 0.05f,
+ };
+@@ -552,7 +552,7 @@
+     [SETTING_RUB_SLIDE] = 20.0f,
+     [SETTING_BUMP_KEEP] = 1.0f,
+     [SETTING_DAMPING] = 0.95f,
+-    [SETTING_SKID_SPEED] = 10.0f,
++    [SETTING_REEL_SPEED] = 10.0f,
+     [SETTING_BACK_STEP_DISTANCE] = 20.0f,
+     [SETTING_BACK_STEP_SPEED] = 1.0f,
+ };
+@@ -567,7 +567,7 @@
+     case SETTING_RUB_SLIDE: return world->rules.rub_slide;
+     case SETTING_BUMP_KEEP: return world->rules.bump_keep;
+     case SETTING_DAMPING: return world->rules.damping;
+-    case SETTING_SKID_SPEED: return world->rules.skid_speed;
++    case SETTING_REEL_SPEED: return world->rules.reel_speed;
+     case SETTING_BACK_STEP_DISTANCE: return world->rules.back_step_distance;
+     case SETTING_BACK_STEP_SPEED: return world->rules.back_step_speed;
+     default: return 0.0f;
+@@ -598,8 +598,8 @@
+         world->rules.bump_keep = value;
+     } else if (setting == SETTING_DAMPING) {
+         world->rules.damping = value;
+-    } else if (setting == SETTING_SKID_SPEED) {
+-        world->rules.skid_speed = value;
++    } else if (setting == SETTING_REEL_SPEED) {
++        world->rules.reel_speed = value;
+     } else if (setting == SETTING_BACK_STEP_DISTANCE) {
+         world->rules.back_step_distance = value;
+     } else if (setting == SETTING_BACK_STEP_SPEED) {
+diff -ruN a/src/test/test.c b/src/test/test.c
+--- a/src/test/test.c	2026-11-24 21:40:54
++++ b/src/test/test.c	2026-12-01 14:15:17
+@@ -623,7 +623,7 @@
+             CHECK(soldier->facing.X == facing[k].X && soldier->facing.Y == facing[k].Y);
+             CHECK(soldier->anim == anim[k] && soldier->target == aim[k] && !soldier->moving);
+             CHECK(soldier->anim_time != was_time[k] || soldier->anim_time == anim_seconds(soldier->anim));
+-            CHECK(soldier->skidding == (HMM_LenV3(soldier->slide) > world.rules.skid_speed));
++            CHECK(soldier->skidding == (HMM_LenV3(soldier->slide) > world.rules.reel_speed));
+         }
+     }
+     CHECK(!hitter->skidding && !target->skidding);
+@@ -645,7 +645,7 @@
+             rubbed = HMM_MAX(rubbed, HMM_LenV3(world.soldiers[i].slide));
+         }
+     }
+-    CHECK(rubbed > world.rules.skid_speed);
++    CHECK(rubbed > world.rules.reel_speed);
+     for (uint32_t i = 0; i < world.soldier_count; i++) {
+         const Soldier* soldier = &world.soldiers[i];
+         CHECK(!soldier->moving);

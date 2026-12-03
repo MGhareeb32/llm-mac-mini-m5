@@ -1,0 +1,27 @@
+## 1. Combat-related icons
+
+| Row | Column | Caption | What it shows |
+|---|---|---|---|
+| 1 | 2 | 0002 silh-2024593 | Long thin shaft with a pointed head at the right end, likely a spear or arrow |
+| 1 | 3 | 0003 silh-2024325 | Thin arrow, a shaft with a point (projectile-style) |
+| 1 | 4 | 0004 silh-1773942 | Three small arrow- or bolt-like objects stacked horizontally (uncertain, drawn partly in outline) |
+| 1 | 5 | 0005 silh-2905795 | Several scattered axes or hatchets |
+| 1 | 12 | 0012 silh-2025534 | Trident |
+| 2 | 14 | 0032 silh-1157122 | Arrow or dart shape with a pointed tip and tail, pointing right |
+
+**Uncertain or excluded:**
+- 0010 silh-6667 and 0011 silh-6625 are plain X / crossed shapes. They could be read as crossed blades, but they show no weapon detail, so I left them out.
+- The many directional arrows (0014, 0017, 0025–0031, 0033–0040, etc.) are UI navigation arrows, not weapon arrows.
+- The sheet has no armor or shields, and no clear combat-action icons.
+
+## 2. Style
+
+The sheet is consistently monochrome and svg-like: flat black silhouettes on white, with no shading or color.
+
+Icons that depart somewhat from the clean, solid-silhouette style:
+- **0004 silh-1773942**: drawn with outlines and white interiors rather than a solid fill, and visually busy.
+- **0005 silh-2905795**: several small, detailed scattered objects, so it reads less cleanly as one silhouette.
+- **0002 silh-2024593 and 0003 silh-2024325**: very thin line drawings, which are weak at small sizes.
+- **0007 and 0008 kgx-devicetilt**: outlined rectangles rather than solid shapes (still flat, single color).
+
+None of the icons use multiple colors or gradients.

@@ -1,0 +1,9 @@
+1. **Weapon dropdown list (right panel, below "Weapon")**: The open list covers the Pos and Rot rows and the color swatch. Fix: anchor the list to open upward or give it a higher z-order with an opaque background and drop shadow.
+
+2. **Pos and Rot value fields (middle-right, "Pos" and "Rot" rows)**: The red-tinted fields with light text have weak contrast and vanish under the squint test. Fix: use a darker field background or brighter text, and make the field fill a neutral dark tone.
+
+3. **Color swatch sliders (lower-left block, next to the orange swatch)**: The tiny "R G B" / "H S V" labels are too small to read and crowd the slider tracks. Fix: increase label size to at least 10 px and add spacing between each label and its slider.
+
+4. **"Line / Wedge / Swarm" segmented control (under the Buttons header)**: The unselected segment labels are dim gray on dark brown and fade in the squint test. Fix: raise the unselected label contrast to at least 4.5:1.
+
+5. **Morale bar (below Levy)**: The "Morale 65%" label sits on an orange fill with light text, which blends into the bar at small sizes. Fix: add a dark text shadow or switch the label to a dark color on the orange fill.

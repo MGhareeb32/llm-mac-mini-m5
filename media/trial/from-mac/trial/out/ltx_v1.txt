@@ -1,0 +1,44 @@
+[Loading text encoder (Gemma)] ...
+[Loading text encoder (Gemma)] done in 2.4s
+[Encoding prompt] ...
+[Encoding prompt] done in 3.7s
+[Loading transformer (transformer-distilled.safetensors)] ...
+[Loading transformer (transformer-distilled.safetensors)] done in 1.1s
+two-stage half-res snaps dims to multiples of 64; output will be 704x448 (requested 704x480). Use --single-stage for exact dims.
+[estimate] denoising: 8 steps x 1 passes over 1232 video + 126 audio tokens = 8 forwards
+Mode: Distilled Two-Stage (half-res + upscale + distilled refine)
+  Model: dgrauet/ltx-2.3-mlx-q4
+Denoising:   0%|          | 0/8 [00:00<?, ?it/s]                                                [estimate] denoising: ~34 s remaining (4.8 s/forward) (first step includes warm-up)
+Denoising:   0%|          | 0/8 [00:04<?, ?it/s]Denoising:  12%|█▎        | 1/8 [00:04<00:33,  4.85s/it]                                                        [estimate] denoising: ~18 s remaining (3.1 s/forward) (refined)
+Denoising:  12%|█▎        | 1/8 [00:07<00:33,  4.85s/it]Denoising:  25%|██▌       | 2/8 [00:07<00:22,  3.80s/it]Denoising:  38%|███▊      | 3/8 [00:10<00:17,  3.46s/it]Denoising:  50%|█████     | 4/8 [00:14<00:13,  3.30s/it]Denoising:  62%|██████▎   | 5/8 [00:17<00:09,  3.21s/it]Denoising:  75%|███████▌  | 6/8 [00:20<00:06,  3.16s/it]Denoising:  88%|████████▊ | 7/8 [00:23<00:03,  3.12s/it]Denoising: 100%|██████████| 8/8 [00:26<00:00,  3.10s/it]Denoising: 100%|██████████| 8/8 [00:26<00:00,  3.28s/it]
+[estimate] denoising: 3 steps x 1 passes over 4928 video + 126 audio tokens = 3 forwards
+Denoising:   0%|          | 0/3 [00:00<?, ?it/s]                                                [estimate] denoising: ~24 s remaining (11.9 s/forward) (first step includes warm-up)
+Denoising:   0%|          | 0/3 [00:11<?, ?it/s]Denoising:  33%|███▎      | 1/3 [00:11<00:23, 11.87s/it]                                                        [estimate] denoising: ~12 s remaining (11.6 s/forward) (refined)
+Denoising:  33%|███▎      | 1/3 [00:23<00:23, 11.87s/it]Denoising:  67%|██████▋   | 2/3 [00:23<00:11, 11.72s/it]Denoising: 100%|██████████| 3/3 [00:35<00:00, 11.74s/it]Denoising: 100%|██████████| 3/3 [00:35<00:00, 11.75s/it]
+[Loading decoders (VAE + audio + vocoder)] ...
+[Loading decoders (VAE + audio + vocoder)] done in 0.0s
+[Decoding video + audio + muxing] ...
+[vae-decode tiling] untiled est. 26.7 GB budget=32.0 GB
+[vae-decode tiling] peak Metal memory 28.14 GB
+[Decoding video + audio + muxing] done in 8.7s
+
+Saved to: vid/ltx_v1.mp4
+Time: 78.7s
+       79.08 real         4.69 user        10.77 sys
+         14497333248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1771765  page reclaims
+                2122  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               13165  voluntary context switches
+               76544  involuntary context switches
+        151562716333  instructions retired
+         56705998199  cycles elapsed
+         25078402216  peak memory footprint

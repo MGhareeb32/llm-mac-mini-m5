@@ -1,0 +1,17 @@
+=== pin 19:55:37
+ + tokenizers==0.21.4
+ - transformers==5.25.0
+ + transformers==4.48.3
+=== run mps f16 19:55:41
+You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+2026-12-01 19:55:44,504 - hy3dgen.shapgen - INFO - Try to load model from local path: /Users/me/.cache/hy3dgen/tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini
+2026-12-01 19:55:44,504 - hy3dgen.shapgen - INFO - Model path not exists, try to download from huggingface
+2026-12-01 19:55:44,508 - hy3dgen.shapgen - INFO - Loading model from /Users/me/.cache/huggingface/hub/models--tencent--Hunyuan3D-2mini/snapshots/f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6/hunyuan3d-dit-v2-mini/model.fp16.safetensors
+PointCrossAttentionEncoder INFO: pc_sharpedge_size is given, using pc_size=5120, pc_sharpedge_size=5120
+{"tag": "shield_mps_f16", "load_s": 18.8, "gen_s": 58.9, "verts": 915016, "faces": 1830044, "mps_gb": 5.06}
+{"tag": "fig_mps_f16", "load_s": 18.8, "gen_s": 47.0, "verts": 121511, "faces": 243142, "mps_gb": 5.06}
+ModuleNotFoundError: No module named 'fast_simplification'
+ModuleNotFoundError: No module named 'fast_simplification'
+-rw-r--r--  1 me  staff   4376632 Dec  1 19:57 ../out_hy2_fig_mps_f16.glb
+-rw-r--r--  1 me  staff  32941520 Dec  1 19:57 ../out_hy2_shield_mps_f16.glb
+BATCH35_DONE

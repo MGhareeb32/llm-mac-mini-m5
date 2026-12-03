@@ -1,0 +1,32 @@
+/Users/me/.local/share/uv/tools/mlx-vlm/lib/python3.15/site-packages/transformers/audio_utils.py:860: UserWarning: At least one mel filter has all zero values. The value for `num_mel_filters` (128) may be set too high. Or, the value for `num_frequency_bins` (257) may be set too low.
+  warnings.warn(
+==========
+Files: [] 
+
+Prompt: <bos><|turn>user
+Write barks for a bronze-age spearman squad: 3 lines each at high, wavering, and broken morale. Max 8 words per line, no modern idioms, no repeated words across lines.<turn|>
+<|turn>model
+<|channel>thought
+<channel|>
+
+Prefill:   0%|          | 0/56 [00:00<?, ?tok/s]
+Prefill:  98%|█████████▊| 55/56 [00:00<00:00, 287.00tok/s]
+Prefill:  98%|█████████▊| 55/56 [00:00<00:00, 286.77tok/s]
+**High Morale**
+Hold the line!
+Push them back!
+Glory to the King!
+
+**Wavering Morale**
+Steady your hands!
+Stay close together!
+Do not yield!
+
+**Broken Morale**
+The line snaps!
+Save yourselves!
+Fall back now!
+==========
+Prompt: 56 tokens, 166.329 tokens-per-sec
+Generation: 66 tokens, 15.322 tokens-per-sec
+Peak memory: 18.734 GB

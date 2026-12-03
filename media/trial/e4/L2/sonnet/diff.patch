@@ -1,0 +1,110 @@
+--- a/build.sh	2026-11-27 16:42:30
++++ b/build.sh	2026-12-01 12:01:30
+@@ -38,6 +38,9 @@
+ )
+ 
+ FLAGS=(-std=c11 -O0 -g3 -Wall -Wextra -Werror -ffp-contract=off)
++RELEASE_FLAGS=(-std=c11 -O2 -g -DNDEBUG -Wall -Wextra -Werror -ffp-contract=off)
++BUILD_FLAGS=("${RELEASE_FLAGS[@]}")
++VARIANT=
+ LINUX_PACKAGES=(
+     libdbus-1-3 libdbus-1-dev libegl-dev libegl1 libgl-dev libgl1 libgles-dev libglvnd-core-dev libglvnd-dev
+     libglvnd0 libglx-dev libglx0 libopengl-dev libopengl0 libpthread-stubs0-dev libudev-dev libudev1 libx11-6
+@@ -107,7 +110,7 @@
+     local JOBS=() output=$1 objects=() source object
+     shift
+     for source in "$@"; do
+-        object=build/obj/$TARGET/${source%.*}.o
++        object=build/obj/$TARGET$VARIANT/${source%.*}.o
+         objects+=("$object")
+         if [ "$source" = third_party/third.c ]; then
+             spawn compile "$source" "$object" "${COMPILE[@]}" "${THIRD[@]}"
+@@ -457,8 +460,8 @@
+ }
+ 
+ build() {
+-    local JOBS=() gen=build/gen/$TARGET
+-    COMPILE=("${CC[@]}" "${FLAGS[@]}" -D"$BACKEND" "${INCLUDES[@]}"
++    local JOBS=() gen=build/gen/$TARGET$VARIANT
++    COMPILE=("${CC[@]}" "${BUILD_FLAGS[@]}" -D"$BACKEND" "${INCLUDES[@]}"
+         -I"$gen" -Ibuild/gen -isystem third_party/hmm -isystem third_party/sokol -isystem third_party/cgltf
+         -isystem third_party/clay -isystem "$SDL3/$TARGET/include")
+     mkdir -p "$gen" "${OUTPUT%/*}"
+@@ -476,9 +479,8 @@
+     log "$TARGET: $OUTPUT ($(du -sh "${OUTPUT%/*}" | cut -f1))"
+ }
+ 
+-mac() {
++mac_target() {
+     TARGET=mac
+-    CC=(clang -mmacosx-version-min=11.0 -fsanitize=address,undefined)
+     LD=("${CC[@]}")
+     SLANG=metal_macos
+     BACKEND=SOKOL_METAL
+@@ -489,10 +491,23 @@
+         -framework ForceFeedback -framework Foundation -framework GameController -framework IOKit -framework Metal
+         -framework QuartzCore -framework UniformTypeIdentifiers)
+     INPUTS=("$SDL3/mac/lib")
+-    OUTPUT=build/out/mac/game
+     build
+ }
+ 
++mac() {
++    CC=(clang -mmacosx-version-min=11.0)
++    OUTPUT=build/out/mac/game
++    mac_target
++}
++
++mac_debug() {
++    VARIANT=_debug
++    BUILD_FLAGS=("${FLAGS[@]}")
++    CC=(clang -mmacosx-version-min=11.0 -fsanitize=address,undefined)
++    OUTPUT=build/out/mac_debug/game
++    mac_target
++}
++
+ linux() {
+     TARGET=linux
+     CC=(zig cc -target x86_64-linux-gnu.2.28 -idirafter "$SYSROOT/usr/include" -idirafter "$SYSROOT/usr/include/x86_64-linux-gnu")
+@@ -533,12 +548,12 @@
+ web() {
+     TARGET=web
+     wasm_cc
+-    LD=("$EMCC" --use-port=sdl3)
++    LD=("$EMCC" --use-port=sdl3 -O2)
+     SLANG=glsl300es
+     BACKEND=SOKOL_GLES3
+     THIRD=()
+     PLATFORM=(src/device/gpu_gl.c)
+-    LINK=(-sASSERTIONS=2 -sSAFE_HEAP=1 -sSTACK_OVERFLOW_CHECK=2 --profiling-funcs -sMIN_WEBGL_VERSION=2
++    LINK=(--profiling-funcs -sMIN_WEBGL_VERSION=2
+         -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sFORCE_FILESYSTEM=1 --shell-file src/device/shell.html
+         --pre-js build/gen/web/assets.js)
+     INPUTS=(src/device/shell.html build/gen/web/assets.js)
+@@ -607,7 +622,7 @@
+ test_screen() {
+     local script=() names=() lines=() changed=() failures=() words scene name screen screens=0 total=0 count=0
+     local compared=0 status=0
+-    mac
++    mac_debug
+     rm -rf "$SCREENS/.last"
+     mkdir -p "$SCREENS/.last"
+     [ "$1" = accept ] || script+=(compare:test_screen)
+@@ -620,7 +635,7 @@
+         read -r -d '' -a words < "$scene" || true
+         script+=("scene:$SCREENS/$name" "${words[@]}")
+     done
+-    MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 build/out/mac/game "${script[@]}" || status=1
++    MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 build/out/mac_debug/game "${script[@]}" || status=1
+     for name in "${names[@]}"; do
+         changed=()
+         screens=0
+@@ -675,7 +690,7 @@
+ 
+ compile_commands() {
+     local dir dirs=()
+-    for dir in build/obj/mac build/obj/test_unit; do
++    for dir in build/obj/mac build/obj/mac_debug build/obj/test_unit; do
+         [ ! -d "$dir" ] || dirs+=("$dir")
+     done
+     [ ${#dirs[@]} -gt 0 ] || return 0

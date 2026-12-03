@@ -1,0 +1,9 @@
+1. **Bottom-left and bottom-right unit cards: unreadable stat text.** The numbers and icons (about 6–7 px) blur into noise and fail the squint test. *Fix:* Raise the stat font to at least 11 px, show only 2–3 key stats, and move the rest to a hover tooltip.
+
+2. **Right-center melee: the pink/salmon highlight on the selected red unit blends with the red team color.** Hover/selection reads as just more red soldiers. *Fix:* Use a neutral highlight (white or yellow outline plus a ground ring) that doesn't share a hue with either team.
+
+3. **Center and right: the pale blue formation rectangles and destination dot markers have very low contrast against the light green terrain.** They disappear when blurred. *Fix:* Thicken the outlines to 2–3 px, add a dark drop shadow or inner fill at about 20% opacity, and darken the dots.
+
+4. **Top-left and center clashes: blue and red units interpenetrate into one mixed blob.** Team silhouettes merge, and the desaturated red-brown vs. navy separates poorly at a squint. *Fix:* Increase value contrast between teams (brighter blue, warmer saturated red) and add small team-colored ground decals under each soldier.
+
+5. **Bottom-center "Fighting / Reset [Space]" panel: the "Space" keycap label and checkbox are tiny, and the panel sits flush against the unit-card rows.** The panel looks cramped. *Fix:* Enlarge the keycap text, add 12–16 px gutters between the panel and both card groups, and vertically center its contents.

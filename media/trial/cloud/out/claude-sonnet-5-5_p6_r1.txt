@@ -1,0 +1,7 @@
+None of the commits shown added sounds. The audio code (`src/audio/audio.c`, with sounds like `SOUND_BOW` and `SOUND_NEIGH`) already exists in all of them. The three that touch it only adapt it:
+
+- `9e81e3f`: renames `ABILITY_KICK`, `ABILITY_VOLLEY` and `ABILITY_DASH` to `ABILITY_MELEE`, `ABILITY_RANGED` and `ABILITY_MOUNTED`.
+- `535e085`: renames `Volume` to `Hitcircle`.
+- `1d46839`: switches the charge-sound check from `fire_tick` to `move_tick`.
+
+The commit that introduced the sounds must be earlier than the history you pasted.

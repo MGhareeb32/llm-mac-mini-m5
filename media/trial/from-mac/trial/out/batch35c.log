@@ -1,0 +1,9 @@
+<string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+keyed 198776
+=== run shieldk 19:59:49
+{"tag": "shieldk_mps_f16", "load_s": 22.1, "gen_s": 50.8, "verts": 216998, "faces": 434048, "mps_gb": 5.06}
+-rw-r--r--  1 me  staff  7813348 Dec  1 20:01 ../out_hy2_shieldk_mps_f16.glb
+-rw-r--r--  1 me  staff    65251 Dec  1 20:01 ../out_hy2_shieldk_mps_f16.jpg
+-rw-r--r--  1 me  staff   203262 Dec  1 20:01 ../out_hy2_shieldk_mps_f16.png
+-rw-r--r--  1 me  staff    92996 Dec  1 19:59 ../shieldk_in.png
+BATCH35C_DONE

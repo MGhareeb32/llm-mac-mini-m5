@@ -1,0 +1,6 @@
+Add spatial audio engine with SDL3 mixer and event-driven sounds
+
+- Derive sound cues from world state each tick (hits, deaths, footsteps, volleys, UI), binned and capped per sound, and positioned by pan, distance, and a Schroeder-style reverb send
+- Add a software mixer that loads WAVs, plays voices and looping beds, and ducks and limits the output. It can record to a WAV through a new `record:` screen-script token
+- Enable SDL audio in the build, with ALSA and PulseAudio sysroot packages. SDL now installs under `$SDL3/audio`, and the sysroot stamp tracks the package list
+- Show a HEARD log in the console HUD, and add `ui_hovered`/`ui_hot` so UI hover triggers a sound. Include unit tests and an audio screen script

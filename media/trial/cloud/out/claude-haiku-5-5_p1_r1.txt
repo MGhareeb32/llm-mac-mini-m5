@@ -1,0 +1,6 @@
+Add audio: sound placement, mixer, and HEARD log
+
+- Add audio model that turns world events (hits, volleys, footsteps, UI actions) into cues, binned per sound and placed with distance, pan, and reverb sends
+- Add SDL3 mixer with voice pool, looped beds, a feedback delay reverb, and a soft limiter; wire it into main_advance, SDL_AppIterate, and SDL_AppInit
+- Build SDL3 audio and link platform audio frameworks; track sysroot packages so changes to LINUX_PACKAGES trigger a re-fetch
+- Show a HEARD panel in the console and add unit and scripted tests, including a record: script command to dump a WAV

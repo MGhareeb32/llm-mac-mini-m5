@@ -1,0 +1,46 @@
+{
+ "task": "L2",
+ "model": "q36",
+ "model_id": "Qwen3.6-35B-A3B-4bit",
+ "wall_s": 1033.7,
+ "tool_calls": 88,
+ "tool_calls_by_name": {
+  "edit": 10,
+  "glob": 3,
+  "grep": 19,
+  "read": 52,
+  "write": 4
+ },
+ "tool_errors": 11,
+ "input_tokens": 4805624,
+ "output_tokens": 17282,
+ "cost_usd": 0.0,
+ "files_touched": [
+  "src/game/world.c",
+  "src/game/world.h",
+  "src/soldier/soldiers.c"
+ ],
+ "diff_added": 93,
+ "diff_removed": 36,
+ "guards": "ok",
+ "build_test_unit": "FAIL",
+ "test_unit": null,
+ "hash_same": null,
+ "mac_compiles": "FAIL",
+ "patch_applies": "ok",
+ "native_sha": null,
+ "commit": "2479af7 (e000b77^)",
+ "real_fixes_ranked": {
+  "fog_noise_texture": "not named (GPU rank 6 generic: shadow pass + double soldier draw)",
+  "sight_on_beat": "rank 2 (soldier_sight N^2)",
+  "cheap_rub_reject": "not named (soldiers_test rank 1 instead)",
+  "cavalry_lane_reject": "not named"
+ },
+ "real_fixes_ranked_n": 1,
+ "top_ranked_is_real_fix": false,
+ "fix_applied": "spatial grid in soldiers.c/world.c/world.h; half-finished (inconsistent field names grid_count/grid_indices vs grid_cells), does not compile; turn 2 hit the 900 s cap",
+ "two_turn_method": "two omp invocations in one session dir with --continue",
+ "timeout_900s_turn2": true,
+ "rating": 2,
+ "one_line_reason": "ranks 1/4 real fixes, reasonable analysis, but the fix does not compile (undeclared World members) and ran out of time"
+}
