@@ -154,7 +154,7 @@ function projectResults(project){
  return `<section class="glass panel project"><h2>${title}</h2><p>${e(project.goal)}</p><div class="pick-list">${results}</div><p class="small job-note"><b>Opus</b> · ${e(jobCost(project.id,'opus').note)}. ${e(costNotes[project.id]||'')}</p></section>`;
 }
 function projectViewer(project,run){
- const src=run.site+'/index.html?v=viewer4';
+ const src=run.site+'/index.html?v=polish1';
  const title=projectName(project);
  document.title=title+' · '+name(run.model)+' | '+siteTitle;
  $('main').innerHTML=`<section class="demo-frame"><div class="demo-toolbar glass"><div>${modelBadge(run.model)} <span>${e(title)}</span></div><a class="action" href="#projects">← Agent Projects</a></div><iframe src="${e(src)}" title="${e(title+' by '+name(run.model))}" allowfullscreen></iframe></section>`;

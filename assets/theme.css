@@ -1,18 +1,18 @@
 :root {
  color-scheme:light; font-size:100%;
  --font:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
- --brand:1.25rem; --title:1.125rem; --body:.9375rem; --label:.8125rem; --meta:.75rem;
+ --brand:1.25rem; --title:1.125rem; --body:.9375rem; --label:.875rem; --meta:.75rem;
  --space-half:.125rem; --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem;
  --page-gutter:var(--space-6); --layout-gap:var(--space-4); --panel-pad:var(--space-4);
  --stack-gap:var(--space-2); --row-pad:var(--space-1) var(--space-2);
  --table-row-height:1.75rem; --control-height:2rem; --control-pad:var(--space-1) var(--space-3);
- --ink:#262b30; --secondary:#464c52; --muted:#565e65; --paper:#fff;
- --line:#c6cbcf; --line-strong:#9ca4aa; --wash:#e8ebed; --hover:#dde2e6;
+ --ink:#252a2e; --secondary:#3e474d; --muted:#525b62; --paper:#fff;
+ --line:#c6ccd0; --line-strong:#98a1a8; --wash:#e8ecee; --hover:#dce2e6;
  --surface:#f5f6f7; --accent:#343d45; --on-accent:#fff;
  --local-bg:#e0ebf5; --cloud-bg:#efe5f2; --local:#375e84; --cloud:#745383;
- --best:#176041; --worst:#993939;
+ --best:#175638; --worst:#8a3033; --cost-opacity:.86;
  --radius:13px; --control-radius:7px;
- --backdrop:#d2d6da;
+ --backdrop:#d9dde0;
  --glass:#f3f5f6; --inset:#fafbfc; --glass-edge:#ffffffb8; --blur:none;
  --table-sheet:#e5e9ec; --table-head:#e1e6ea; --table-label:#edf0f2; --table-band:#cdd3d8;
  --table-baseline:#cfd7dd; --table-baseline-head:#c5ced5; --table-rule:#bac2c8;
@@ -24,18 +24,21 @@
  :root { font:-apple-system-body; font-family:var(--font); --body:1rem; }
 }
 @media (pointer:coarse) {
- :root { --body:1.0625rem; --label:.9375rem; --control-height:2.75rem; }
+ :root { --body:1.0625rem; --label:.9375rem; --meta:.8125rem; --control-height:2.75rem; }
+}
+@media (prefers-contrast:more), (forced-colors:active) {
+ :root { --cost-opacity:1; }
 }
 @media not (prefers-reduced-transparency:reduce) {
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   :root {
-   --glass:rgb(249 250 251 / 74%);
+   --glass:rgb(249 250 251 / 78%);
    --inset:rgb(255 255 255 / 48%);
    --blur:blur(16px);
-   --table-sheet:rgb(136 143 149 / 16%);
+   --table-sheet:rgb(136 143 149 / 12%);
    --table-head:rgb(209 214 218 / 88%);
    --table-label:rgb(238 240 242 / 88%);
-   --table-band:rgb(146 153 159 / 34%);
+   --table-band:rgb(146 153 159 / 29%);
    --table-baseline:rgb(93 104 113 / 17%);
    --table-baseline-head:rgb(191 198 204 / 92%);
    --table-rule:rgb(74 80 87 / 18%);
@@ -76,11 +79,11 @@
 :where(.action,.segment,.project-ui button,.field,.project-ui select):enabled:hover,
 a:where(.action,.segment):hover { background:var(--hover); border-color:var(--line-strong); }
 :is(.primary,.segment[aria-current],.segment[aria-selected=true],.segment[aria-pressed=true],
- .pick-row[aria-pressed=true],.project-ui button.active) {
+ .pick-row[aria-pressed=true],.pick-row[aria-current=page],.project-ui button.active) {
  background:var(--accent); color:var(--on-accent); border-color:var(--accent); box-shadow:none;
 }
 :is(.primary,.segment[aria-current],.segment[aria-selected=true],.segment[aria-pressed=true],
- .pick-row[aria-pressed=true],.project-ui button.active):hover {
+ .pick-row[aria-pressed=true],.pick-row[aria-current=page],.project-ui button.active):hover {
  background:color-mix(in srgb,var(--accent) 90%,var(--backdrop)); color:var(--on-accent); border-color:var(--accent);
 }
 :where(input[type=range],input[type=checkbox],progress) { accent-color:var(--accent); }
